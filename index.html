@@ -1020,6 +1020,58 @@
     background: var(--surface-2);
   }
 
+  /* Google Drive Sync Modal & Status UI */
+  .sync-status-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .sync-status-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .sync-status-label { color: var(--text-muted); font-weight: 600; }
+  .sync-status-val { font-weight: 700; color: var(--text); }
+  .sync-btn-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .sync-badge-fast {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .settings-sync-bar {
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+  }
+
   /* ==================== スマホ向け大幅コンパクト化 ==================== */
   @media (max-width: 768px) {
     header { padding: 0 8px; }
@@ -1082,6 +1134,7 @@
         <button class="usage-pill-btn" id="btnUsageModal" title="本日のトークン使用量・残り回数目安を表示">
           📊 <span id="headerUsageText">0/500・0</span>
         </button>
+        <button class="icon-btn" id="btnSyncModal" title="Google Drive 同期">☁️</button>
         <button class="icon-btn" id="btnTheme" title="テーマ切替">🌓</button>
         <button class="icon-btn" id="btnSettings" title="API・設定">
           ⚙️<span class="settings-label-text"> 設定</span>
@@ -1697,7 +1750,14 @@
     </div>
 
     <div class="section-divider">
-      <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:8px;">📦 データバックアップ（My辞書・電子辞書・用語集・履歴）</label>
+      <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:8px;">☁️ Google Drive 同期 ＆ 📦 ローカルバックアップ</label>
+      <div class="settings-sync-bar">
+        <div>
+          <div style="font-weight:700; color:var(--primary);">Google Drive 半自動同期</div>
+          <div id="settingsSyncSummary" style="font-size:0.72rem; color:var(--text-muted);">最終書出: 未実行 / 最終読込: 未実行</div>
+        </div>
+        <button class="btn-primary" id="btnOpenSyncFromSettings" style="padding:5px 10px; font-size:0.78rem;">☁️ 同期パネルを開く</button>
+      </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:8px;">
         <button class="btn-outline" id="btnExportJson">⬇ JSON書き出し</button>
         <label class="btn-outline" style="cursor:pointer;">
@@ -1711,6 +1771,57 @@
         <button class="btn-primary" id="btnRunPasteRestore" style="margin-top:6px; padding:6px 12px; font-size:0.8rem;">復元を実行</button>
       </div>
       <div class="help-text">※スマホでJSONファイルが見つからない場合は「テキスト貼付復元」をご利用ください。</div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== Google Drive 同期モーダル ==================== -->
+<div class="modal-backdrop" id="syncModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 style="font-size:1.02rem;">☁️ Google Drive 半自動同期</h3>
+      <button class="mini-btn" id="btnCloseSync">✕</button>
+    </div>
+
+    <div class="sync-status-box">
+      <div class="sync-status-row">
+        <span class="sync-status-label">最終書き出し日時</span>
+        <span class="sync-status-val" id="syncLastExport">未実行</span>
+      </div>
+      <div class="sync-status-row">
+        <span class="sync-status-label">最終読み込み日時</span>
+        <span class="sync-status-val" id="syncLastImport">未実行</span>
+      </div>
+      <div class="sync-status-row">
+        <span class="sync-status-label">この端末の最終更新</span>
+        <span class="sync-status-val" id="syncLastUpdate">未記録</span>
+      </div>
+      <div class="sync-status-row" id="syncHandleStatus" style="display:none; padding-top:4px; border-top:1px dashed var(--border);">
+        <span class="sync-badge-fast">⚡ ワンクリック上書き有効</span>
+        <button class="mini-btn" id="btnResetSyncHandle">保存先を再選択</button>
+      </div>
+    </div>
+
+    <div class="sync-btn-row">
+      <button class="btn-primary" id="btnSyncExport" style="justify-content:center; padding:10px 10px;">☁️ Driveへ書き出し</button>
+      <label class="btn-outline" style="justify-content:center; cursor:pointer; padding:10px 10px; border-color:var(--primary); color:var(--primary); font-weight:700;">
+        📥 Driveから読み込み
+        <input type="file" id="syncImportFile" accept="*/*" style="display:none;">
+      </label>
+    </div>
+
+    <div id="syncRollbackArea" style="display:none; margin-bottom:10px;">
+      <button class="mini-btn" id="btnSyncRollback" style="width:100%; justify-content:center; padding:6px 10px; color:var(--warning); border-color:var(--warning);">
+        ↩️ 直前の読み込みを取り消す（一時退避データへ戻す）
+      </button>
+    </div>
+
+    <div class="help-text" style="line-height:1.6;">
+      ・同期用ファイル名は <strong>lingoflow_sync.json</strong> 固定です（Google Driveの専用フォルダ例: <code>LingoFlow_Sync</code> に保存すると管理しやすくなります）。<br>
+      ・<strong>PC (Chrome/Edge)</strong>：初回に保存先を選ぶと、同じタブ内では2回目以降<strong>1クリックで直接上書き</strong>できます。<br>
+      ・<strong>スマホ</strong>：OSの共有メニューが開くので「Google Driveに保存」を選んでください。<br>
+      ・読み込むデータが現在の端末より古い場合は、上書き前に警告ダイアログを表示します。<br>
+      ・APIキーは同期ファイルに含まれません（各端末のブラウザ内にのみ保持されます）。
     </div>
   </div>
 </div>
@@ -1765,7 +1876,9 @@
     GLOSSARY: 'lf_glossary',
     HISTORY: 'lf_history',
     PREFS: 'lf_prefs',
-    USAGE: 'lf_usage_stats'
+    USAGE: 'lf_usage_stats',
+    SYNC_META: 'lf_sync_meta',
+    ROLLBACK_BACKUP: 'lf_rollback_backup'
   };
 
   const SRS_DAYS = [0, 1, 3, 7, 14, 30];
@@ -1826,6 +1939,34 @@
       return merged;
     } catch { return defaultUsage(); }
   }
+  function loadSyncMeta() {
+    try {
+      return {
+        lastExportedAt: null,
+        lastImportedAt: null,
+        lastUpdatedAt: null,
+        ...JSON.parse(localStorage.getItem(KEYS.SYNC_META) || '{}')
+      };
+    } catch {
+      return { lastExportedAt: null, lastImportedAt: null, lastUpdatedAt: null };
+    }
+  }
+
+  function detectDeviceHint() {
+    const ua = navigator.userAgent || '';
+    return /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ? 'Mobile' : 'PC';
+  }
+
+  function fmtDateTime(isoStr) {
+    if (!isoStr) return '未実行';
+    const d = new Date(isoStr);
+    if (isNaN(d.getTime())) return '未実行';
+    return d.toLocaleString('ja-JP', {
+      year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit'
+    });
+  }
+
 
   // ===== State =====
   let state = {
@@ -1847,6 +1988,7 @@
     history: JSON.parse(localStorage.getItem(KEYS.HISTORY) || '[]'),
     prefs: loadPrefs(),
     usage: loadUsage(),
+    syncMeta: loadSyncMeta(),
     dictFilter: 'all',
     dictQuery: '',
     fcIndex: 0,
@@ -1899,6 +2041,37 @@
   function isDue(item) { return !item.nextReview || item.nextReview <= todayStr(); }
   function showPinyinEnabled() { return !!state.prefs.showPinyin; }
 
+  let syncFileHandle = null;
+
+  function saveSyncMeta() {
+    localStorage.setItem(KEYS.SYNC_META, JSON.stringify(state.syncMeta));
+  }
+
+  function markDataUpdated() {
+    state.syncMeta.lastUpdatedAt = new Date().toISOString();
+    saveSyncMeta();
+    updateSyncStatusUI();
+  }
+
+  function updateSyncStatusUI() {
+    const expTxt = fmtDateTime(state.syncMeta.lastExportedAt);
+    const impTxt = fmtDateTime(state.syncMeta.lastImportedAt);
+    const updTxt = state.syncMeta.lastUpdatedAt ? fmtDateTime(state.syncMeta.lastUpdatedAt) : '未記録';
+    if ($('syncLastExport')) $('syncLastExport').textContent = expTxt;
+    if ($('syncLastImport')) $('syncLastImport').textContent = impTxt;
+    if ($('syncLastUpdate')) $('syncLastUpdate').textContent = updTxt;
+    if ($('settingsSyncSummary')) {
+      $('settingsSyncSummary').textContent = `最終書出: ${expTxt} / 最終読込: ${impTxt}`;
+    }
+    if ($('syncHandleStatus')) {
+      $('syncHandleStatus').style.display = syncFileHandle ? 'flex' : 'none';
+    }
+    if ($('syncRollbackArea')) {
+      $('syncRollbackArea').style.display = localStorage.getItem(KEYS.ROLLBACK_BACKUP) ? 'block' : 'none';
+    }
+  }
+
+
   // ===== Usage Tracking Logic =====
   function pruneRecentMinute() {
     const cutoff = Date.now() - 60000;
@@ -1930,6 +2103,7 @@
     state.usage.recentMinute.push({ ts: Date.now(), inTok });
 
     localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+    markDataUpdated();
     updateStatusUI();
   }
 
@@ -2905,6 +3079,7 @@ ${pinRule}
     const recent = state.edictCache.filter(x => !x.pinned).slice(0, 30);
     state.edictCache = [...pinned, ...recent];
     localStorage.setItem(KEYS.EDICT_CACHE, JSON.stringify(state.edictCache));
+    markDataUpdated();
     renderEdictChips();
   }
 
@@ -3314,6 +3489,7 @@ ${text}
   // ===== 4. My Dictionary & SRS Logic =====
   function saveDictionary() {
     localStorage.setItem(KEYS.DICT, JSON.stringify(state.dictionary));
+    markDataUpdated();
     updateStatusUI();
   }
 
@@ -3623,6 +3799,7 @@ ${wordsText}
   // ===== 5. Glossary Logic =====
   function saveGlossary() {
     localStorage.setItem(KEYS.GLOSSARY, JSON.stringify(state.glossary));
+    markDataUpdated();
     updateStatusUI();
   }
   $('btnAddGlossary').addEventListener('click', () => {
@@ -3671,6 +3848,7 @@ ${wordsText}
     });
     if (state.history.length > 50) state.history = state.history.slice(0, 50);
     localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history));
+    markDataUpdated();
   }
 
   function renderHistory() {
@@ -3732,6 +3910,7 @@ ${wordsText}
     $('limitTpmInput').value = state.prefs.limitTpm || 250000;
     $('pasteJsonBox').style.display = 'none';
 
+    updateSyncStatusUI();
     $('settingsModal').classList.add('show');
   }
   $('btnSettings').addEventListener('click', openSettings);
@@ -3765,6 +3944,7 @@ ${wordsText}
       limitTpm: Math.max(1000, Number($('limitTpmInput').value) || 250000)
     };
     localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+    markDataUpdated();
 
     updateStatusUI();
     if (state.lastResult) renderTranslationResult();
@@ -3791,22 +3971,14 @@ ${wordsText}
     }
   });
 
-  function applyImportedJson(rawStr) {
-    const data = JSON.parse(rawStr);
-    if (Array.isArray(data.dictionary)) { state.dictionary = data.dictionary; saveDictionary(); }
-    if (Array.isArray(data.edictCache)) { state.edictCache = data.edictCache; saveEdictCache(); }
-    if (Array.isArray(data.glossary)) { state.glossary = data.glossary; saveGlossary(); }
-    if (Array.isArray(data.history)) { state.history = data.history; localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history)); }
-    if (data.prefs) { state.prefs = { ...defaultPrefs(), ...data.prefs }; localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); }
-    if (data.usage) { state.usage = { ...defaultUsage(), ...data.usage }; localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage)); }
-    updateStatusUI(); renderDictionary(); renderEdictChips(); renderGlossary(); renderHistory();
-    showToast('データを復元しました');
-  }
-
-  $('btnExportJson').addEventListener('click', () => {
-    const payload = {
+  function buildBackupPayload() {
+    const nowIso = new Date().toISOString();
+    return {
       app: 'LingoFlow',
-      exportedAt: new Date().toISOString(),
+      syncVersion: 1,
+      exportedAt: nowIso,
+      lastUpdatedAt: state.syncMeta.lastUpdatedAt || nowIso,
+      deviceHint: detectDeviceHint(),
       dictionary: state.dictionary,
       edictCache: state.edictCache,
       glossary: state.glossary,
@@ -3814,14 +3986,242 @@ ${wordsText}
       prefs: state.prefs,
       usage: state.usage
     };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  }
+
+  function downloadJsonBlob(jsonStr, fileName) {
+    const blob = new Blob([jsonStr], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `lingoflow_backup_${todayStr()}.json`;
+    a.download = fileName;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('JSONバックアップを書き出しました');
+  }
+
+  function applyImportedJson(rawStr, options = {}) {
+    const { skipTimestampCheck = false, skipRollbackSave = false, isSync = false } = options;
+    const data = JSON.parse(rawStr);
+    if (!data || typeof data !== 'object') {
+      throw new Error('無効なJSONデータです');
+    }
+    const hasKnownKey = ['dictionary', 'edictCache', 'glossary', 'history', 'prefs', 'usage'].some(k => k in data);
+    if (!hasKnownKey) {
+      throw new Error('LingoFlowのバックアップデータではないようです');
+    }
+
+    const incomingIso = data.exportedAt || data.lastUpdatedAt || null;
+    const localIso = state.syncMeta.lastUpdatedAt;
+    if (!skipTimestampCheck && incomingIso && localIso) {
+      const inMs = Date.parse(incomingIso);
+      const locMs = Date.parse(localIso);
+      if (!isNaN(inMs) && !isNaN(locMs) && inMs < locMs) {
+        const devInfo = data.deviceHint ? ` / ${data.deviceHint}` : '';
+        const ok = confirm(
+          `⚠️ 上書き警告\n` +
+          `読み込もうとしているデータ（${fmtDateTime(incomingIso)}${devInfo}）は、` +
+          `現在の端末のデータ（${fmtDateTime(localIso)}）より古いです。\n\n本当に上書きしますか？`
+        );
+        if (!ok) {
+          showToast('読み込みをキャンセルしました');
+          return false;
+        }
+      }
+    }
+
+    if (!skipRollbackSave) {
+      try {
+        localStorage.setItem(KEYS.ROLLBACK_BACKUP, JSON.stringify(buildBackupPayload()));
+      } catch (e) {
+        console.warn('Rollback backup skipped:', e);
+      }
+    }
+
+    if (Array.isArray(data.dictionary)) {
+      state.dictionary = data.dictionary;
+      state.dictionary.forEach(d => {
+        if (typeof d.srsLevel !== 'number') d.srsLevel = d.mastered ? 5 : 0;
+        if (!d.nextReview) d.nextReview = todayStr();
+      });
+      localStorage.setItem(KEYS.DICT, JSON.stringify(state.dictionary));
+    }
+    if (Array.isArray(data.edictCache)) {
+      state.edictCache = data.edictCache;
+      state.edictCache.forEach(e => {
+        if (typeof e.lookupCount !== 'number') e.lookupCount = 1;
+        if (!Array.isArray(e.qaHistory)) e.qaHistory = [];
+      });
+      localStorage.setItem(KEYS.EDICT_CACHE, JSON.stringify(state.edictCache));
+    }
+    if (Array.isArray(data.glossary)) {
+      state.glossary = data.glossary;
+      localStorage.setItem(KEYS.GLOSSARY, JSON.stringify(state.glossary));
+    }
+    if (Array.isArray(data.history)) {
+      state.history = data.history;
+      localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history));
+    }
+    if (data.prefs) {
+      state.prefs = { ...defaultPrefs(), ...data.prefs };
+      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+    }
+    if (data.usage) {
+      state.usage = { ...defaultUsage(), ...data.usage };
+      localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+    }
+
+    const nowIso = new Date().toISOString();
+    state.syncMeta.lastImportedAt = nowIso;
+    state.syncMeta.lastUpdatedAt = incomingIso || nowIso;
+    saveSyncMeta();
+
+    updateStatusUI();
+    updateSyncStatusUI();
+    renderDictionary();
+    renderEdictChips();
+    renderGlossary();
+    renderHistory();
+
+    if (isSync && incomingIso) {
+      const devTag = data.deviceHint ? ` (${data.deviceHint})` : '';
+      showToast(`✅ 同期データを読み込みました [${fmtDateTime(incomingIso)}${devTag}]`);
+    } else {
+      showToast('データを復元しました');
+    }
+    return true;
+  }
+
+  // 既存のローカル日付入りJSON書き出し機能（維持）
+  $('btnExportJson').addEventListener('click', () => {
+    const payload = buildBackupPayload();
+    downloadJsonBlob(JSON.stringify(payload, null, 2), `lingoflow_backup_${todayStr()}.json`);
+    showToast('JSONバックアップをローカルに書き出しました');
+  });
+
+  // ===== Google Drive 半自動同期ロジック =====
+  function openSyncModal() {
+    updateSyncStatusUI();
+    $('syncModal').classList.add('show');
+  }
+
+  $('btnSyncModal').addEventListener('click', openSyncModal);
+  $('btnCloseSync').addEventListener('click', () => $('syncModal').classList.remove('show'));
+  $('btnOpenSyncFromSettings').addEventListener('click', () => {
+    $('settingsModal').classList.remove('show');
+    openSyncModal();
+  });
+
+  $('btnResetSyncHandle').addEventListener('click', () => {
+    syncFileHandle = null;
+    updateSyncStatusUI();
+    showToast('保存先の記憶をリセットしました（次回書き出し時に再選択します）');
+  });
+
+  async function runSyncExport() {
+    const payload = buildBackupPayload();
+    const jsonStr = JSON.stringify(payload, null, 2);
+    const fileName = 'lingoflow_sync.json';
+    const isMobile = detectDeviceHint() === 'Mobile';
+
+    // 1. スマホ向け: Web Share API (共有シートから直接 Google Drive へ保存)
+    if (isMobile && typeof navigator.share === 'function') {
+      try {
+        const file = new File([jsonStr], fileName, { type: 'application/json' });
+        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            files: [file],
+            title: 'LingoFlow 同期データ',
+            text: 'Google Drive の同期フォルダへ保存してください'
+          });
+          state.syncMeta.lastExportedAt = payload.exportedAt;
+          saveSyncMeta();
+          updateSyncStatusUI();
+          showToast('☁️ 共有メニューから書き出しました');
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.warn('Web Share API failed, falling back:', err);
+      }
+    }
+
+    // 2. PC向け: File System Access API (2回目以降はワンクリック直接上書き)
+    if (!isMobile && typeof window.showSaveFilePicker === 'function') {
+      let usedExistingHandle = false;
+      try {
+        if (syncFileHandle) {
+          try {
+            const writable = await syncFileHandle.createWritable();
+            await writable.write(jsonStr);
+            await writable.close();
+            usedExistingHandle = true;
+          } catch (handleErr) {
+            if (handleErr && handleErr.name === 'AbortError') return;
+            syncFileHandle = null;
+          }
+        }
+        if (!usedExistingHandle) {
+          syncFileHandle = await window.showSaveFilePicker({
+            suggestedName: fileName,
+            types: [{ description: 'JSON Files', accept: { 'application/json': ['.json'] } }]
+          });
+          const writable = await syncFileHandle.createWritable();
+          await writable.write(jsonStr);
+          await writable.close();
+        }
+        state.syncMeta.lastExportedAt = payload.exportedAt;
+        saveSyncMeta();
+        updateSyncStatusUI();
+        showToast(usedExistingHandle
+          ? '⚡ lingoflow_sync.json をワンクリック上書き保存しました'
+          : '☁️ lingoflow_sync.json を保存しました（次回からワンクリック上書き可）');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+        console.warn('File System Access API failed, falling back:', err);
+      }
+    }
+
+    // 3. フォールバック: 通常のファイルダウンロード
+    downloadJsonBlob(jsonStr, fileName);
+    state.syncMeta.lastExportedAt = payload.exportedAt;
+    saveSyncMeta();
+    updateSyncStatusUI();
+    showToast('☁️ lingoflow_sync.json を書き出しました');
+  }
+
+  $('btnSyncExport').addEventListener('click', runSyncExport);
+
+  $('syncImportFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        applyImportedJson(ev.target.result, { isSync: true });
+      } catch (err) {
+        showToast('同期ファイルの読み込みに失敗しました: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  $('btnSyncRollback').addEventListener('click', () => {
+    const raw = localStorage.getItem(KEYS.ROLLBACK_BACKUP);
+    if (!raw) {
+      showToast('退避データがありません');
+      updateSyncStatusUI();
+      return;
+    }
+    if (!confirm('直前の読み込みを取り消し、読み込み前のデータに戻しますか？')) return;
+    try {
+      applyImportedJson(raw, { skipTimestampCheck: true, skipRollbackSave: true, isSync: false });
+      localStorage.removeItem(KEYS.ROLLBACK_BACKUP);
+      updateSyncStatusUI();
+      showToast('↩️ 読み込み直前の状態に戻しました');
+    } catch {
+      showToast('退避データの復元に失敗しました');
+    }
   });
 
   $('importJsonFile').addEventListener('change', e => {
@@ -4036,6 +4436,7 @@ ${pinRule}
   syncLangUI();
   updateStatusUI();
   renderEdictChips();
+  updateSyncStatusUI();
 })();
 </script>
 </body>
