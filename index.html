@@ -4,8 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>LingoFlow — AI翻訳・電子辞書＆語学学習アプリ</title>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.8.0/mammoth.browser.min.js" defer></script>
-<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
 <style>
   :root {
     --bg: #f4f6f9;
@@ -26,7 +25,7 @@
     --warning: #f59e0b;
     --warning-soft: #fffbeb;
     --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
-    --radius: 12px;
+    --radius: 11px;
   }
 
   [data-theme="dark"] {
@@ -55,7 +54,7 @@
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Hiragino Sans", "Meiryo", "PingFang SC", sans-serif;
     background: var(--bg);
     color: var(--text);
-    line-height: 1.6;
+    line-height: 1.55;
     min-height: 100vh;
     transition: background 0.2s, color 0.2s;
   }
@@ -67,45 +66,110 @@
     position: sticky;
     top: 0;
     z-index: 50;
-    padding: 0 14px;
+    padding: 0 12px;
   }
   .header-inner {
     max-width: 1220px;
     margin: 0 auto;
-    min-height: 58px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 8px;
+    padding: 7px 0;
     flex-wrap: wrap;
-    padding: 8px 0;
+  }
+  .header-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex: 1 1 auto;
+    min-width: 0;
   }
   .brand {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     font-weight: 800;
-    font-size: 1.15rem;
+    font-size: 1.08rem;
     letter-spacing: -0.02em;
     color: var(--primary);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .brand span.logo-badge {
     background: linear-gradient(135deg, var(--primary), var(--accent));
     color: #fff;
-    width: 28px;
-    height: 28px;
-    border-radius: 8px;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-size: 0.92rem;
+    font-size: 0.82rem;
   }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .usage-pill-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.74rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.15s;
+    white-space: nowrap;
+  }
+  .usage-pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .usage-pill-btn.warn { border-color: var(--warning); background: var(--warning-soft); color: var(--warning); }
+  .usage-pill-btn.danger { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
+
+  .icon-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    height: 30px;
+    padding: 0 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.15s;
+    position: relative;
+    white-space: nowrap;
+  }
+  .icon-btn:hover { background: var(--surface-2); border-color: var(--primary); }
+  .dot-alert {
+    position: absolute;
+    top: -3px;
+    right: -3px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--danger);
+    border: 2px solid var(--surface);
+  }
+
   .nav-tabs {
     display: flex;
-    gap: 4px;
+    gap: 3px;
     background: var(--surface-2);
-    padding: 4px;
-    border-radius: 10px;
+    padding: 3px;
+    border-radius: 9px;
     border: 1px solid var(--border);
     overflow-x: auto;
     max-width: 100%;
@@ -116,15 +180,15 @@
     border: none;
     background: transparent;
     color: var(--text-muted);
-    padding: 6px 12px;
-    border-radius: 7px;
-    font-size: 0.84rem;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
     transition: all 0.15s;
     display: inline-flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     white-space: nowrap;
   }
   .nav-tab.active {
@@ -135,77 +199,24 @@
   .badge-count {
     background: var(--primary-soft);
     color: var(--primary);
-    font-size: 0.7rem;
-    padding: 1px 6px;
+    font-size: 0.66rem;
+    padding: 0 5px;
     border-radius: 99px;
   }
   .badge-due {
     background: var(--warning-soft);
     color: var(--warning);
-    font-size: 0.7rem;
-    padding: 1px 6px;
+    font-size: 0.66rem;
+    padding: 0 5px;
     border-radius: 99px;
     font-weight: 800;
-  }
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-  }
-  .icon-btn {
-    border: 1px solid var(--border);
-    background: var(--surface);
-    color: var(--text);
-    height: 34px;
-    padding: 0 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.84rem;
-    font-weight: 600;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    transition: all 0.15s;
-    position: relative;
-  }
-  .icon-btn:hover { background: var(--surface-2); border-color: var(--primary); }
-  .usage-pill-btn {
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    height: 34px;
-    padding: 0 10px;
-    border-radius: 8px;
-    cursor: pointer;
-    font-size: 0.78rem;
-    font-weight: 700;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: all 0.15s;
-  }
-  .usage-pill-btn:hover { border-color: var(--primary); color: var(--primary); }
-  .usage-pill-btn.warn { border-color: var(--warning); background: var(--warning-soft); color: var(--warning); }
-  .usage-pill-btn.danger { border-color: var(--danger); background: var(--danger-soft); color: var(--danger); }
-
-  .dot-alert {
-    position: absolute;
-    top: -3px;
-    right: -3px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--danger);
-    border: 2px solid var(--surface);
   }
 
   /* Main Layout */
   main {
     max-width: 1220px;
     margin: 0 auto;
-    padding: 16px 14px 64px;
+    padding: 12px 12px 56px;
   }
   .view-section { display: none; }
   .view-section.active { display: block; }
@@ -215,36 +226,37 @@
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 12px 14px;
-    margin-bottom: 14px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: 7px;
   }
   .control-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: 6px;
   }
   .presets {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 4px;
     align-items: center;
   }
   .pill-btn {
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text-muted);
-    padding: 5px 11px;
+    padding: 3px 9px;
     border-radius: 99px;
-    font-size: 0.8rem;
+    font-size: 0.76rem;
     font-weight: 600;
     cursor: pointer;
     transition: all 0.15s;
+    white-space: nowrap;
   }
   .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
   .pill-btn.active {
@@ -264,51 +276,57 @@
   .lang-selectors {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 4px;
   }
   select, input[type="text"], input[type="password"], input[type="number"] {
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 6px 10px;
-    font-size: 0.88rem;
+    border-radius: 7px;
+    padding: 4px 8px;
+    font-size: 0.82rem;
     outline: none;
   }
   select:focus, input:focus, textarea:focus { border-color: var(--primary); }
 
-  /* File Upload Banner inside Source Pane */
+  /* File Upload Banner */
   .file-banner {
     display: none;
-    padding: 8px 14px;
+    padding: 7px 12px;
     background: var(--primary-soft);
     border-bottom: 1px solid var(--border);
-    font-size: 0.82rem;
+    font-size: 0.78rem;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
   }
   .file-banner.show { display: flex; }
   .file-banner-left {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
     font-weight: 700;
     color: var(--primary);
+  }
+  .direct-download-box {
+    background: var(--success-soft);
+    border: 1px solid var(--success);
+    border-radius: 9px;
+    padding: 12px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
   }
 
   /* Two Pane Grid */
   .panes {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-bottom: 14px;
-  }
-  @media (max-width: 768px) {
-    .panes { grid-template-columns: 1fr; }
-    .nav-tabs { order: 3; width: 100%; justify-content: flex-start; }
+    gap: 12px;
+    margin-bottom: 12px;
   }
   .pane {
     background: var(--surface);
@@ -317,42 +335,43 @@
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    min-height: 260px;
+    min-height: 230px;
     overflow: hidden;
   }
   .pane-header {
-    padding: 9px 14px;
+    padding: 7px 11px;
     border-bottom: 1px solid var(--border);
     background: var(--surface-2);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     font-weight: 700;
     color: var(--text-muted);
-    gap: 6px;
+    gap: 5px;
     flex-wrap: wrap;
   }
   .pane-tools {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-wrap: wrap;
   }
   .mini-btn {
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text-muted);
-    padding: 3px 8px;
+    padding: 3px 7px;
     border-radius: 6px;
-    font-size: 0.76rem;
+    font-size: 0.73rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: 3px;
     transition: all 0.15s;
     text-decoration: none;
+    white-space: nowrap;
   }
   .mini-btn:hover { color: var(--primary); border-color: var(--primary); }
   .mini-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
@@ -370,60 +389,60 @@
     border: none;
     background: transparent;
     color: var(--text);
-    padding: 14px;
-    font-size: 1.01rem;
+    padding: 12px;
+    font-size: 0.98rem;
     resize: vertical;
-    min-height: 170px;
+    min-height: 155px;
     outline: none;
     font-family: inherit;
-    line-height: 1.7;
+    line-height: 1.65;
   }
   .target-body {
     flex: 1;
-    padding: 14px;
-    font-size: 1.03rem;
-    line-height: 1.75;
+    padding: 12px;
+    font-size: 1rem;
+    line-height: 1.7;
     white-space: pre-wrap;
     word-break: break-word;
-    min-height: 170px;
+    min-height: 155px;
   }
-  .target-placeholder { color: var(--text-muted); font-size: 0.92rem; }
+  .target-placeholder { color: var(--text-muted); font-size: 0.88rem; }
   .pinyin-box {
-    margin-top: 10px;
-    padding: 10px 12px;
+    margin-top: 8px;
+    padding: 8px 10px;
     background: var(--surface-2);
     border-left: 3px solid var(--primary);
     border-radius: 6px;
-    font-size: 0.9rem;
+    font-size: 0.86rem;
     color: var(--text-muted);
     display: none;
   }
   .pinyin-box.show { display: block; }
 
   .pane-footer {
-    padding: 9px 14px;
+    padding: 7px 11px;
     border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
     flex-wrap: wrap;
     background: var(--surface-2);
   }
-  .char-count { font-size: 0.78rem; color: var(--text-muted); }
+  .char-count { font-size: 0.74rem; color: var(--text-muted); }
 
   .btn-primary {
     background: var(--primary);
     color: #fff;
     border: none;
-    padding: 9px 18px;
+    padding: 8px 15px;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     transition: background 0.15s, transform 0.1s;
   }
   .btn-primary:hover { background: var(--primary-hover); }
@@ -434,14 +453,14 @@
     background: linear-gradient(135deg, var(--accent), var(--primary));
     color: #fff;
     border: none;
-    padding: 9px 16px;
+    padding: 8px 14px;
     border-radius: 8px;
-    font-size: 0.88rem;
+    font-size: 0.84rem;
     font-weight: 700;
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     transition: opacity 0.15s, transform 0.1s;
   }
   .btn-accent:hover { opacity: 0.92; }
@@ -451,9 +470,9 @@
     background: var(--surface);
     color: var(--text);
     border: 1px solid var(--border);
-    padding: 8px 14px;
+    padding: 7px 12px;
     border-radius: 8px;
-    font-size: 0.84rem;
+    font-size: 0.8rem;
     font-weight: 600;
     cursor: pointer;
     display: inline-flex;
@@ -468,120 +487,119 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
   }
-  .token-info { font-size: 0.78rem; color: var(--text-muted); }
+  .token-info { font-size: 0.74rem; color: var(--text-muted); }
   .analysis-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px;
+    padding: 15px;
     box-shadow: var(--shadow);
     display: none;
   }
   .analysis-card.show { display: block; }
-  .analysis-section { margin-bottom: 18px; }
+  .analysis-section { margin-bottom: 16px; }
   .analysis-section:last-child { margin-bottom: 0; }
   .analysis-title {
-    font-size: 0.94rem;
+    font-size: 0.9rem;
     font-weight: 800;
     color: var(--primary);
-    margin-bottom: 10px;
+    margin-bottom: 8px;
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     border-bottom: 1px solid var(--border);
-    padding-bottom: 6px;
+    padding-bottom: 5px;
   }
   .summary-box {
     background: var(--primary-soft);
-    padding: 12px 14px;
+    padding: 10px 12px;
     border-radius: 8px;
-    font-size: 0.92rem;
+    font-size: 0.9rem;
   }
   .good-box {
     background: var(--success-soft);
     border-left: 3px solid var(--success);
-    padding: 10px 14px;
+    padding: 10px 12px;
     border-radius: 8px;
-    font-size: 0.9rem;
+    font-size: 0.88rem;
   }
   .grammar-list {
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: 7px;
   }
   .grammar-item {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 0.9rem;
+    padding: 9px 11px;
+    font-size: 0.88rem;
   }
   .grammar-item strong { color: var(--accent); display: block; margin-bottom: 2px; }
 
   .vocab-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 9px;
   }
   .vocab-card {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
+    border-radius: 9px;
+    padding: 11px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 5px;
   }
   .vocab-top {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
-  .vocab-word { font-weight: 800; font-size: 1.02rem; color: var(--text); }
-  .vocab-reading { font-size: 0.82rem; color: var(--primary); font-weight: 600; }
+  .vocab-word { font-weight: 800; font-size: 0.98rem; color: var(--text); }
+  .vocab-reading { font-size: 0.8rem; color: var(--primary); font-weight: 600; }
   .vocab-pos {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
     background: var(--accent-soft);
     color: var(--accent);
     padding: 1px 6px;
     border-radius: 4px;
     font-weight: 700;
   }
-  .vocab-meaning { font-size: 0.9rem; font-weight: 600; }
-  .vocab-note { font-size: 0.82rem; color: var(--text-muted); }
+  .vocab-meaning { font-size: 0.88rem; font-weight: 600; }
+  .vocab-note { font-size: 0.8rem; color: var(--text-muted); }
   .vocab-example {
-    font-size: 0.82rem;
+    font-size: 0.8rem;
     padding: 6px 8px;
     background: var(--surface);
     border-radius: 6px;
     border: 1px solid var(--border);
   }
-  .alt-list { display: flex; flex-direction: column; gap: 8px; }
+  .alt-list { display: flex; flex-direction: column; gap: 7px; }
   .alt-item {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 12px;
-    font-size: 0.9rem;
+    padding: 9px 11px;
+    font-size: 0.88rem;
   }
 
   /* AI Electronic Dictionary View */
   .edict-search-bar {
     display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-    margin-bottom: 10px;
+    gap: 6px;
+    margin-bottom: 8px;
   }
   .edict-search-bar input {
     flex: 1;
-    min-width: 200px;
-    padding: 10px 14px;
-    font-size: 1rem;
+    min-width: 0;
+    padding: 8px 12px;
+    font-size: 0.96rem;
     background: var(--surface);
   }
   .edict-meta-row {
@@ -589,24 +607,24 @@
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-    font-size: 0.78rem;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-size: 0.74rem;
     color: var(--text-muted);
   }
   .edict-chips {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 5px;
     align-items: center;
   }
   .edict-chip {
     display: inline-flex;
     align-items: center;
-    gap: 5px;
-    padding: 4px 10px;
+    gap: 4px;
+    padding: 3px 8px;
     border-radius: 99px;
-    font-size: 0.78rem;
+    font-size: 0.74rem;
     font-weight: 600;
     background: var(--surface);
     border: 1px solid var(--border);
@@ -620,8 +638,8 @@
     color: var(--warning);
   }
   .chip-cnt {
-    font-size: 0.68rem;
-    padding: 0 5px;
+    font-size: 0.65rem;
+    padding: 0 4px;
     border-radius: 99px;
     background: var(--surface-2);
     color: var(--text-muted);
@@ -636,47 +654,41 @@
   }
   .edict-card.show { display: block; }
   .edict-head {
-    padding: 16px 18px;
+    padding: 13px 15px;
     background: var(--surface-2);
     border-bottom: 1px solid var(--border);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .edict-headword {
-    font-size: 1.65rem;
-    font-weight: 800;
-    line-height: 1.25;
-  }
-  .edict-phonetic {
-    font-size: 0.92rem;
-    color: var(--primary);
-    font-weight: 600;
-    margin-top: 3px;
-  }
+  .edict-headword { font-size: 1.45rem; font-weight: 800; line-height: 1.25; }
+  .edict-phonetic { font-size: 0.86rem; color: var(--primary); font-weight: 600; margin-top: 2px; }
+
+  /* 辞書切替サブタブ（スマホでも1画面に3等分で収まる設計） */
   .edict-subtabs {
     display: flex;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
-    overflow-x: auto;
-    scrollbar-width: none;
+    width: 100%;
   }
-  .edict-subtabs::-webkit-scrollbar { display: none; }
   .edict-subtab {
-    flex: 1;
-    min-width: 130px;
+    flex: 1 1 0;
+    min-width: 0;
     border: none;
     background: transparent;
-    padding: 12px 14px;
-    font-size: 0.88rem;
+    padding: 9px 6px;
+    font-size: 0.82rem;
     font-weight: 700;
     color: var(--text-muted);
     cursor: pointer;
     border-bottom: 3px solid transparent;
     transition: all 0.15s;
+    text-align: center;
     white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .edict-subtab:hover { color: var(--primary); background: var(--surface-2); }
   .edict-subtab.active {
@@ -684,81 +696,55 @@
     border-bottom-color: var(--primary);
     background: var(--primary-soft);
   }
-  .edict-panel { display: none; padding: 18px; }
+  .edict-panel { display: none; padding: 15px; }
   .edict-panel.active { display: block; }
   .sense-group {
-    margin-bottom: 16px;
-    padding-bottom: 14px;
+    margin-bottom: 14px;
+    padding-bottom: 12px;
     border-bottom: 1px dashed var(--border);
   }
   .sense-group:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
-  .sense-list { padding-left: 20px; margin-top: 6px; }
-  .sense-list li { margin-bottom: 5px; font-size: 0.94rem; }
+  .sense-list { padding-left: 18px; margin-top: 5px; }
+  .sense-list li { margin-bottom: 4px; font-size: 0.9rem; }
   .example-row {
     background: var(--surface-2);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
+    padding: 9px 11px;
+    margin-bottom: 7px;
     display: flex;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 10px;
+    gap: 8px;
   }
   .scene-tag {
     display: inline-block;
-    font-size: 0.7rem;
+    font-size: 0.68rem;
     font-weight: 700;
     padding: 1px 6px;
     border-radius: 4px;
     background: var(--accent-soft);
     color: var(--accent);
-    margin-bottom: 3px;
+    margin-bottom: 2px;
   }
 
   /* Usage Modal Dashboard */
-  .stat-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 14px;
-  }
+  .stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
   .stat-box {
     background: var(--surface-2);
     border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
+    border-radius: 9px;
+    padding: 10px;
   }
-  .stat-label { font-size: 0.76rem; color: var(--text-muted); font-weight: 700; }
-  .stat-val { font-size: 1.25rem; font-weight: 800; color: var(--text); margin-top: 2px; }
-  .stat-sub { font-size: 0.75rem; color: var(--text-muted); margin-top: 2px; }
-  .progress-track {
-    width: 100%;
-    height: 8px;
-    background: var(--border);
-    border-radius: 99px;
-    overflow: hidden;
-    margin-top: 6px;
-  }
-  .progress-fill {
-    height: 100%;
-    background: var(--primary);
-    border-radius: 99px;
-    transition: width 0.3s;
-  }
+  .stat-label { font-size: 0.72rem; color: var(--text-muted); font-weight: 700; }
+  .stat-val { font-size: 1.15rem; font-weight: 800; color: var(--text); margin-top: 2px; }
+  .stat-sub { font-size: 0.72rem; color: var(--text-muted); margin-top: 2px; }
+  .progress-track { width: 100%; height: 7px; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 5px; }
+  .progress-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s; }
   .progress-fill.warn { background: var(--warning); }
   .progress-fill.danger { background: var(--danger); }
-  .breakdown-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 0.82rem;
-    margin-bottom: 14px;
-  }
-  .breakdown-table th, .breakdown-table td {
-    padding: 7px 8px;
-    border-bottom: 1px solid var(--border);
-    text-align: left;
-  }
+  .breakdown-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin-bottom: 12px; }
+  .breakdown-table th, .breakdown-table td { padding: 6px 6px; border-bottom: 1px solid var(--border); text-align: left; }
   .breakdown-table th { color: var(--text-muted); font-weight: 700; }
   .breakdown-table td.num, .breakdown-table th.num { text-align: right; }
 
@@ -766,13 +752,13 @@
   .score-pill {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
     background: var(--primary);
     color: #fff;
-    padding: 4px 12px;
+    padding: 3px 11px;
     border-radius: 99px;
     font-weight: 800;
-    font-size: 0.86rem;
+    font-size: 0.82rem;
   }
 
   /* Dictionary, SRS & Quiz */
@@ -781,60 +767,49 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 14px;
+    gap: 8px;
+    margin-bottom: 12px;
     background: var(--surface);
-    padding: 12px 14px;
+    padding: 10px 12px;
     border-radius: var(--radius);
     border: 1px solid var(--border);
   }
   .dict-list {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 10px;
   }
   .dict-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px;
+    padding: 12px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    gap: 7px;
+    gap: 6px;
   }
   .dict-card.mastered { border-left: 4px solid var(--success); }
   .dict-card.due { border-left: 4px solid var(--warning); }
   .lang-tag {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 99px;
     background: var(--primary-soft);
     color: var(--primary);
   }
   .srs-tag {
-    font-size: 0.72rem;
+    font-size: 0.68rem;
     font-weight: 700;
-    padding: 2px 7px;
+    padding: 2px 6px;
     border-radius: 99px;
     background: var(--surface-2);
     color: var(--text-muted);
     border: 1px solid var(--border);
   }
-  .srs-tag.due {
-    background: var(--warning-soft);
-    color: var(--warning);
-    border-color: var(--warning);
-  }
-  .auto-tag {
-    font-size: 0.68rem;
-    font-weight: 700;
-    padding: 1px 6px;
-    border-radius: 99px;
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
+  .srs-tag.due { background: var(--warning-soft); color: var(--warning); border-color: var(--warning); }
+  .auto-tag { font-size: 0.66rem; font-weight: 700; padding: 1px 6px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); }
 
   /* Flashcard & Quiz Wraps */
   .mode-wrap { max-width: 620px; margin: 10px auto; display: none; }
@@ -842,9 +817,9 @@
   .flashcard {
     background: var(--surface);
     border: 2px solid var(--border);
-    border-radius: 16px;
-    min-height: 260px;
-    padding: 26px 20px;
+    border-radius: 14px;
+    min-height: 240px;
+    padding: 22px 18px;
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
@@ -852,198 +827,133 @@
     justify-content: center;
     text-align: center;
     cursor: pointer;
-    transition: border-color 0.2s;
   }
   .flashcard:hover { border-color: var(--primary); }
-  .fc-word { font-size: 1.55rem; font-weight: 800; margin-bottom: 6px; }
-  .fc-reading { font-size: 0.98rem; color: var(--primary); margin-bottom: 12px; }
-  .fc-answer {
-    margin-top: 14px;
-    padding-top: 14px;
-    border-top: 1px dashed var(--border);
-    width: 100%;
-    display: none;
-  }
+  .fc-word { font-size: 1.45rem; font-weight: 800; margin-bottom: 5px; }
+  .fc-reading { font-size: 0.94rem; color: var(--primary); margin-bottom: 10px; }
+  .fc-answer { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--border); width: 100%; display: none; }
   .fc-answer.show { display: block; }
-  .fc-controls { display: flex; justify-content: center; gap: 10px; margin-top: 14px; flex-wrap: wrap; }
+  .fc-controls { display: flex; justify-content: center; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-  /* Quiz UI */
-  .quiz-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 20px;
-    box-shadow: var(--shadow);
-  }
-  .quiz-q { font-size: 1.08rem; font-weight: 700; margin-bottom: 14px; line-height: 1.65; }
-  .quiz-options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+  .quiz-card { background: var(--surface); border: 1px solid var(--border); border-radius: 13px; padding: 18px; box-shadow: var(--shadow); }
+  .quiz-q { font-size: 1.02rem; font-weight: 700; margin-bottom: 12px; line-height: 1.6; }
+  .quiz-options { display: flex; flex-direction: column; gap: 7px; margin-bottom: 12px; }
   .quiz-opt {
-    text-align: left;
-    padding: 11px 14px;
-    border: 1px solid var(--border);
-    background: var(--surface-2);
-    color: var(--text);
-    border-radius: 10px;
-    font-size: 0.94rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.15s;
+    text-align: left; padding: 10px 12px; border: 1px solid var(--border);
+    background: var(--surface-2); color: var(--text); border-radius: 9px;
+    font-size: 0.9rem; font-weight: 600; cursor: pointer;
   }
   .quiz-opt:hover:not(:disabled) { border-color: var(--primary); background: var(--primary-soft); }
   .quiz-opt.correct { background: var(--success-soft); border-color: var(--success); color: var(--success); }
   .quiz-opt.wrong { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
-  .quiz-exp {
-    padding: 12px;
-    border-radius: 8px;
-    background: var(--surface-2);
-    border: 1px solid var(--border);
-    font-size: 0.88rem;
-    display: none;
-    margin-bottom: 12px;
-  }
+  .quiz-exp { padding: 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); font-size: 0.85rem; display: none; margin-bottom: 10px; }
   .quiz-exp.show { display: block; }
 
-  /* Glossary Table */
+  /* Glossary & History */
   .glossary-form {
-    display: grid;
-    grid-template-columns: 1fr 1fr 120px auto;
-    gap: 8px;
-    margin-bottom: 14px;
-    background: var(--surface);
-    padding: 14px;
-    border-radius: var(--radius);
-    border: 1px solid var(--border);
+    display: grid; grid-template-columns: 1fr 1fr 110px auto; gap: 7px;
+    margin-bottom: 12px; background: var(--surface); padding: 12px;
+    border-radius: var(--radius); border: 1px solid var(--border);
   }
-  @media (max-width: 680px) { .glossary-form { grid-template-columns: 1fr; } }
-  .glossary-list { display: flex; flex-direction: column; gap: 8px; }
+  .glossary-list, .history-list { display: flex; flex-direction: column; gap: 8px; }
   .glossary-item {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 10px 14px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    flex-wrap: wrap;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+    padding: 9px 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
   }
-
-  /* History */
-  .history-list { display: flex; flex-direction: column; gap: 10px; }
   .history-item {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 14px;
-    cursor: pointer;
-    transition: border-color 0.15s;
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 10px 12px; cursor: pointer; transition: border-color 0.15s;
   }
   .history-item:hover { border-color: var(--primary); }
-  .history-meta {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-bottom: 6px;
-  }
-  .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; font-size: 0.9rem; }
-  @media (max-width: 640px) { .history-grid { grid-template-columns: 1fr; } }
+  .history-meta { display: flex; justify-content: space-between; font-size: 0.74rem; color: var(--text-muted); margin-bottom: 4px; }
+  .history-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; font-size: 0.88rem; }
 
   /* Modal */
   .modal-backdrop {
-    position: fixed;
-    inset: 0;
-    background: rgba(15, 23, 42, 0.55);
-    display: none;
-    align-items: center;
-    justify-content: center;
-    z-index: 100;
-    padding: 16px;
+    position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
+    display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
   }
   .modal-backdrop.show { display: flex; }
   .modal {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    width: 100%;
-    max-width: 540px;
-    max-height: 90vh;
-    overflow-y: auto;
-    padding: 20px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    width: 100%; max-width: 530px; max-height: 90vh; overflow-y: auto; padding: 18px;
     box-shadow: 0 12px 32px rgba(0,0,0,0.25);
   }
   .modal-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 16px;
-    padding-bottom: 10px;
-    border-bottom: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 14px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
   }
-  .form-group { margin-bottom: 14px; }
-  .form-group label {
-    display: block;
-    font-size: 0.84rem;
-    font-weight: 700;
-    margin-bottom: 5px;
+  .form-group { margin-bottom: 12px; }
+  .form-group label { display: block; font-size: 0.82rem; font-weight: 700; margin-bottom: 4px; }
+  .form-group input[type="text"], .form-group input[type="password"], .form-group input[type="number"], .form-group select, .form-group textarea {
+    width: 100%; padding: 8px 10px; font-size: 0.86rem;
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 8px;
   }
-  .form-group input[type="text"], .form-group input[type="password"], .form-group input[type="number"], .form-group select {
-    width: 100%;
-    padding: 9px 11px;
-  }
-  .help-text { font-size: 0.77rem; color: var(--text-muted); margin-top: 4px; }
-  .section-divider { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 16px; }
-  .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-
-  .toggle-inline {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    cursor: pointer;
-    user-select: none;
-  }
+  .help-text { font-size: 0.74rem; color: var(--text-muted); margin-top: 3px; }
+  .section-divider { border-top: 1px solid var(--border); padding-top: 12px; margin-top: 14px; }
+  .row-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .toggle-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 0.76rem; font-weight: 600; color: var(--text-muted); cursor: pointer; user-select: none; }
 
   /* Toast & Spinner */
   .toast {
-    position: fixed;
-    bottom: 22px;
-    right: 22px;
-    background: #1e293b;
-    color: #fff;
-    padding: 10px 16px;
-    border-radius: 10px;
-    font-size: 0.86rem;
-    font-weight: 600;
-    box-shadow: 0 6px 20px rgba(0,0,0,0.25);
-    opacity: 0;
-    transform: translateY(12px);
-    transition: all 0.25s;
-    z-index: 200;
-    pointer-events: none;
-    max-width: 90vw;
+    position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
+    padding: 9px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.25); opacity: 0; transform: translateY(12px);
+    transition: all 0.25s; z-index: 200; pointer-events: none; max-width: 90vw;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .spinner {
-    width: 15px;
-    height: 15px;
-    border: 2px solid rgba(255,255,255,0.35);
-    border-top-color: #fff;
-    border-radius: 50%;
-    animation: spin 0.7s linear infinite;
-    display: inline-block;
+    width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.35);
+    border-top-color: #fff; border-radius: 50%; animation: spin 0.7s linear infinite; display: inline-block;
   }
   @keyframes spin { to { transform: rotate(360deg); } }
   .empty-state {
-    text-align: center;
-    padding: 36px 16px;
-    color: var(--text-muted);
-    background: var(--surface);
-    border: 1px dashed var(--border);
-    border-radius: var(--radius);
-    font-size: 0.9rem;
+    text-align: center; padding: 30px 14px; color: var(--text-muted);
+    background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); font-size: 0.86rem;
+  }
+
+  /* ==================== スマホ向け大幅コンパクト化 ==================== */
+  @media (max-width: 768px) {
+    header { padding: 0 8px; }
+    .header-inner { padding: 6px 0 5px; gap: 5px; }
+    .header-top-row { width: 100%; }
+    .brand { font-size: 0.96rem; gap: 5px; }
+    .brand span.logo-badge { width: 22px; height: 22px; font-size: 0.72rem; border-radius: 6px; }
+    .usage-pill-btn { height: 26px; padding: 0 6px; font-size: 0.68rem; gap: 3px; }
+    .icon-btn { height: 26px; padding: 0 6px; font-size: 0.76rem; }
+    .settings-label-text { display: none; }
+
+    .nav-tabs { width: 100%; padding: 2px; gap: 2px; border-radius: 8px; }
+    .nav-tab { padding: 4px 8px; font-size: 0.74rem; gap: 3px; }
+
+    main { padding: 8px 8px 48px; }
+    .control-card { padding: 7px 8px; gap: 5px; margin-bottom: 8px; }
+    .control-row { gap: 5px; }
+    #langPresets {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      width: 100%;
+      scrollbar-width: none;
+      padding-bottom: 1px;
+    }
+    #langPresets::-webkit-scrollbar { display: none; }
+    .pill-btn { padding: 3px 8px; font-size: 0.72rem; }
+    .lang-selectors { width: 100%; justify-content: space-between; }
+    .lang-selectors select { flex: 1; padding: 3px 6px; font-size: 0.76rem; }
+
+    .panes { grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px; }
+    .pane { min-height: 195px; }
+    .pane-header { padding: 6px 9px; font-size: 0.75rem; }
+    textarea.main-ta, .target-body { padding: 10px; font-size: 0.94rem; min-height: 120px; }
+    .pane-footer { padding: 6px 9px; }
+
+    .edict-subtab { font-size: 0.74rem; padding: 8px 3px; }
+    .edict-head { padding: 10px 12px; }
+    .edict-headword { font-size: 1.3rem; }
+    .edict-panel { padding: 12px; }
+
+    .glossary-form { grid-template-columns: 1fr; }
+    .history-grid { grid-template-columns: 1fr; }
   }
 </style>
 </head>
@@ -1051,29 +961,30 @@
 
 <header>
   <div class="header-inner">
-    <div class="brand">
-      <span class="logo-badge">LF</span>
-      <span>LingoFlow</span>
+    <div class="header-top-row">
+      <div class="brand">
+        <span class="logo-badge">LF</span>
+        <span>LingoFlow</span>
+      </div>
+      <div class="header-actions">
+        <button class="usage-pill-btn" id="btnUsageModal" title="本日のトークン使用量・残り回数目安を表示">
+          📊 <span id="headerUsageText">0/500・0</span>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="テーマ切替">🌓</button>
+        <button class="icon-btn" id="btnSettings" title="API・設定">
+          ⚙️<span class="settings-label-text"> 設定</span>
+          <span class="dot-alert" id="apiAlertDot" style="display:none;"></span>
+        </button>
+      </div>
     </div>
 
     <div class="nav-tabs">
       <button class="nav-tab active" data-view="translate">翻訳</button>
-      <button class="nav-tab" data-view="edict">📖 辞書</button>
+      <button class="nav-tab" data-view="edict">📖辞書</button>
       <button class="nav-tab" data-view="correct">作文添削</button>
       <button class="nav-tab" data-view="dictionary">My辞書 <span class="badge-count" id="dictCountBadge">0</span><span class="badge-due" id="dueCountBadge" style="display:none;">0</span></button>
       <button class="nav-tab" data-view="glossary">用語集 <span class="badge-count" id="glossCountBadge">0</span></button>
       <button class="nav-tab" data-view="history">履歴</button>
-    </div>
-
-    <div class="header-actions">
-      <button class="usage-pill-btn" id="btnUsageModal" title="本日のトークン使用量・残り回数目安を表示">
-        📊 <span id="headerUsageText">今日 0/500回 ・ 0 tok</span>
-      </button>
-      <button class="icon-btn" id="btnTheme" title="テーマ切替">🌓</button>
-      <button class="icon-btn" id="btnSettings" title="API・自動登録・データ設定">
-        ⚙️ 設定
-        <span class="dot-alert" id="apiAlertDot" style="display:none;"></span>
-      </button>
     </div>
   </div>
 </header>
@@ -1084,13 +995,13 @@
     <div class="control-card">
       <div class="control-row">
         <div class="presets" id="langPresets">
-          <button class="pill-btn active" data-src="auto" data-tgt="ja">自動 → 日</button>
-          <button class="pill-btn" data-src="ja" data-tgt="en">日 → 英</button>
-          <button class="pill-btn" data-src="en" data-tgt="ja">英 → 日</button>
-          <button class="pill-btn" data-src="ja" data-tgt="zh">日 → 中</button>
-          <button class="pill-btn" data-src="zh" data-tgt="ja">中 → 日</button>
-          <button class="pill-btn" data-src="en" data-tgt="zh">英 → 中</button>
-          <button class="pill-btn" data-src="zh" data-tgt="en">中 → 英</button>
+          <button class="pill-btn active" data-src="auto" data-tgt="ja">自動→日</button>
+          <button class="pill-btn" data-src="ja" data-tgt="en">日→英</button>
+          <button class="pill-btn" data-src="en" data-tgt="ja">英→日</button>
+          <button class="pill-btn" data-src="ja" data-tgt="zh">日→中</button>
+          <button class="pill-btn" data-src="zh" data-tgt="ja">中→日</button>
+          <button class="pill-btn" data-src="en" data-tgt="zh">英→中</button>
+          <button class="pill-btn" data-src="zh" data-tgt="en">中→英</button>
         </div>
 
         <div class="lang-selectors">
@@ -1111,21 +1022,20 @@
 
       <div class="control-row">
         <div class="presets" id="tonePresets">
-          <span style="font-size:0.78rem; color:var(--text-muted); margin-right:2px;">トーン:</span>
-          <button class="pill-btn tone active" data-tone="natural">自然・日常</button>
+          <button class="pill-btn tone active" data-tone="natural">自然</button>
           <button class="pill-btn tone" data-tone="business">ビジネス</button>
-          <button class="pill-btn tone" data-tone="technical">技術・専門</button>
+          <button class="pill-btn tone" data-tone="technical">技術</button>
           <button class="pill-btn tone" data-tone="concise">簡潔</button>
         </div>
-        <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <label class="mini-btn" style="cursor:pointer; color:var(--primary); border-color:var(--primary);">
-            📎 ファイル読込 (PDF/Word/Excel)
-            <input type="file" id="docFileInput" accept=".pdf,.docx,.xlsx,.xls,.csv,.txt" style="display:none;">
+            📎 ファイル直接翻訳 (Word/Excel/PPT/PDF)
+            <input type="file" id="docFileInput" accept=".docx,.xlsx,.pptx,.pdf,.txt,.csv" style="display:none;">
           </label>
           <label class="toggle-inline">
-            <input type="checkbox" id="chkUseGlossary" checked> 用語集を適用
+            <input type="checkbox" id="chkUseGlossary" checked> 用語集
           </label>
-          <span style="font-size:0.78rem; color:var(--text-muted);" id="activeModelLabel">モデル: -</span>
+          <span style="font-size:0.72rem; color:var(--text-muted);" id="activeModelLabel"></span>
         </div>
       </div>
     </div>
@@ -1137,9 +1047,9 @@
         <div class="pane-header">
           <span id="srcLabel">原文（自動判別）</span>
           <div class="pane-tools">
-            <button class="mini-btn" id="btnLookupSrc" title="選択した単語を辞書で引く">📖 辞書</button>
-            <button class="mini-btn" id="btnMicSrc" title="音声入力">🎤 音声</button>
-            <button class="mini-btn" id="btnPaste">📋 貼付</button>
+            <button class="mini-btn" id="btnLookupSrc" title="選択した単語を辞書で引く">📖辞書</button>
+            <button class="mini-btn" id="btnMicSrc" title="音声入力">🎤</button>
+            <button class="mini-btn" id="btnPaste">📋貼付</button>
             <button class="mini-btn" id="btnSpeakSrc" title="読み上げ">🔊</button>
             <button class="mini-btn" id="btnClear">✕</button>
           </div>
@@ -1147,14 +1057,13 @@
 
         <div class="file-banner" id="fileBanner">
           <div class="file-banner-left">
-            <span id="fileBannerName">📎 document.pdf</span>
-            <select id="excelSheetSelect" style="display:none; padding:2px 6px; font-size:0.78rem;"></select>
-            <input type="text" id="pdfPageRange" placeholder="ページ指定(任意 例: 1-3)" style="display:none; width:155px; padding:3px 7px; font-size:0.78rem;">
+            <span id="fileBannerName">📎 file</span>
+            <input type="text" id="pdfPageRange" placeholder="ページ指定(任意 例: 1-3)" style="display:none; width:145px; padding:2px 6px; font-size:0.75rem;">
           </div>
           <button class="mini-btn" id="btnRemoveFile" style="color:var(--danger);">✕ 解除</button>
         </div>
 
-        <textarea class="main-ta" id="sourceText" placeholder="ここに翻訳したい文章を入力、または上の「ファイル読込」から PDF / Word / Excel を読み込んでください...&#10;（Ctrl + Enter / Cmd + Enter で即翻訳）"></textarea>
+        <textarea class="main-ta" id="sourceText" placeholder="翻訳したい文章を入力、または上の「ファイル直接翻訳」から Word / Excel / PPT / PDF を選択...&#10;（Ctrl+Enterで即翻訳）"></textarea>
         <div class="pane-footer">
           <span class="char-count" id="charCount">0 文字</span>
           <button class="btn-primary" id="btnTranslate">翻訳する</button>
@@ -1166,11 +1075,11 @@
         <div class="pane-header">
           <span id="tgtLabel">訳文（日本語）</span>
           <div class="pane-tools">
-            <button class="mini-btn" id="btnLookupTgt" title="選択した単語を辞書で引く">📖 辞書で引く</button>
-            <button class="mini-btn" id="btnPinyinToggle" style="display:none;">拼音 Pinyin</button>
-            <button class="mini-btn" id="btnSpeakTgt">🔊 読上</button>
-            <button class="mini-btn" id="btnCopyTgt">📄 コピー</button>
-            <button class="mini-btn" id="btnReverse" title="訳文を原文欄へ送って逆翻訳">↺ 逆翻訳</button>
+            <button class="mini-btn" id="btnLookupTgt" title="選択した単語を辞書で引く">📖辞書で引く</button>
+            <button class="mini-btn" id="btnPinyinToggle" style="display:none;">拼音</button>
+            <button class="mini-btn" id="btnSpeakTgt">🔊</button>
+            <button class="mini-btn" id="btnCopyTgt">📄コピー</button>
+            <button class="mini-btn" id="btnReverse" title="訳文を原文欄へ送って逆翻訳">↺逆翻訳</button>
           </div>
         </div>
         <div class="target-body" id="targetArea">
@@ -1178,10 +1087,10 @@
           <div class="pinyin-box" id="pinyinBox"></div>
         </div>
         <div class="pane-footer">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="mini-btn" id="btnSaveSentence" disabled>⭐ My辞書へ</button>
-            <button class="mini-btn" id="btnDownloadTxt" disabled>⬇ TXT保存</button>
-            <button class="mini-btn" id="btnDownloadXlsx" style="display:none;" disabled>⬇ Excel保存</button>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="mini-btn" id="btnSaveSentence" disabled>⭐My辞書</button>
+            <button class="mini-btn" id="btnDownloadTxt" disabled>⬇TXT</button>
+            <button class="mini-btn" id="btnPrintPdf" style="display:none;" disabled>🖨PDF保存</button>
           </div>
           <span class="token-info" id="tokenInfo"></span>
         </div>
@@ -1191,7 +1100,7 @@
     <!-- Step 2: 解説トリガーバー -->
     <div class="analysis-bar">
       <button class="btn-accent" id="btnAnalyze" disabled>✨ 文法・語彙を解説する（Step 2）</button>
-      <span style="font-size:0.78rem; color:var(--text-muted);" id="autoRuleHint">※単語を選択して「📖 辞書で引く」で電子辞書へ直接ジャンプできます</span>
+      <span style="font-size:0.74rem; color:var(--text-muted);">※単語を選択して「📖辞書で引く」で電子辞書へジャンプ</span>
     </div>
 
     <!-- Step 2: 解説結果パネル -->
@@ -1215,15 +1124,15 @@
     </div>
   </section>
 
-  <!-- ==================== 2. AI電子辞書ビュー（辞書切替タブ式） ==================== -->
+  <!-- ==================== 2. AI電子辞書ビュー ==================== -->
   <section id="view-edict" class="view-section">
     <div class="control-card">
       <div class="edict-search-bar">
-        <input type="text" id="edictInput" placeholder="英単語・中国語・日本語・熟語を入力（例: account / 考虑到 / 見込む）">
-        <button class="btn-primary" id="btnEdictSearch">🔍 辞書を引く</button>
+        <input type="text" id="edictInput" placeholder="単語・熟語を入力（英 / 中 / 日）">
+        <button class="btn-primary" id="btnEdictSearch" style="padding:7px 12px;">🔍 検索</button>
       </div>
       <div class="edict-meta-row">
-        <span id="edictAutoRuleLabel">自動登録ルール: 2回検索した単語をMy辞書へ自動追加</span>
+        <span id="edictAutoRuleLabel">自動登録ルール: 2回検索でMy辞書へ追加</span>
         <span class="token-info" id="edictTokenInfo"></span>
       </div>
       <div class="edict-chips" id="edictChipsArea"></div>
@@ -1232,35 +1141,34 @@
     <div class="edict-card" id="edictCard">
       <div class="edict-head">
         <div>
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
             <span class="lang-tag" id="edLangTag">EN</span>
             <span class="edict-headword" id="edHeadword">-</span>
-            <span class="srs-tag" id="edLookupBadge">検索 1回目</span>
+            <span class="srs-tag" id="edLookupBadge">1回目</span>
           </div>
           <div class="edict-phonetic" id="edPhonetic"></div>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="mini-btn" id="btnEdSpeak">🔊 発音</button>
-          <button class="mini-btn" id="btnEdPin">📌 ピン留め</button>
-          <button class="btn-primary" id="btnEdSaveMyDict" style="padding:6px 12px; font-size:0.82rem;">⭐ My辞書に登録</button>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="mini-btn" id="btnEdSpeak">🔊発音</button>
+          <button class="mini-btn" id="btnEdPin">📌ピン</button>
+          <button class="btn-primary" id="btnEdSaveMyDict" style="padding:5px 10px; font-size:0.76rem;">⭐My辞書</button>
         </div>
       </div>
 
-      <!-- 辞書切替サブタブ -->
+      <!-- 辞書切替サブタブ（3等分でスマホ幅でも見切れない） -->
       <div class="edict-subtabs" id="edictSubtabs">
         <button class="edict-subtab active" data-edtab="basic">📘 基本・例文</button>
-        <button class="edict-subtab" data-edtab="synonyms">⚖️ 類語・ニュアンス</button>
-        <button class="edict-subtab" data-edtab="collocation">🔗 コロケーション・語源</button>
+        <button class="edict-subtab" data-edtab="synonyms">⚖️ 類語・違い</button>
+        <button class="edict-subtab" data-edtab="collocation">🔗 連語・語源</button>
       </div>
 
-      <!-- サブタブ1：基本・例文 -->
       <div class="edict-panel active" id="edPanel-basic">
         <div class="analysis-section">
-          <div class="analysis-title">🎯 コアイメージ（核となる意味）</div>
+          <div class="analysis-title">🎯 コアイメージ</div>
           <div class="summary-box" id="edCoreMeaning"></div>
         </div>
         <div class="analysis-section">
-          <div class="analysis-title">📖 品詞別 語義一覧</div>
+          <div class="analysis-title">📖 品詞別 語義</div>
           <div id="edSenses"></div>
         </div>
         <div class="analysis-section">
@@ -1269,7 +1177,6 @@
         </div>
       </div>
 
-      <!-- サブタブ2：類語・ニュアンス -->
       <div class="edict-panel" id="edPanel-synonyms">
         <div class="analysis-section">
           <div class="analysis-title">⚖️ 類義語・ニュアンス使い分け</div>
@@ -1281,59 +1188,58 @@
         </div>
       </div>
 
-      <!-- サブタブ3：コロケーション・語源 -->
       <div class="edict-panel" id="edPanel-collocation">
         <div class="analysis-section">
-          <div class="analysis-title">🔗 よく使われるコロケーション・イディオム</div>
+          <div class="analysis-title">🔗 コロケーション・イディオム</div>
           <div class="vocab-grid" id="edCollocations"></div>
         </div>
         <div class="analysis-section">
-          <div class="analysis-title">🌱 語源・成り立ち（記憶のフック）</div>
+          <div class="analysis-title">🌱 語源・成り立ち</div>
           <div class="good-box" id="edEtymology"></div>
         </div>
       </div>
     </div>
 
     <div class="empty-state" id="edictEmpty">
-      調べたい単語・フレーズを入力して「🔍 辞書を引く」を押してください。<br>
-      「基本・例文」「類語・ニュアンス」「コロケーション・語源」を1回の検索でまとめて引けます。
+      調べたい単語・フレーズを入力して「🔍 検索」を押してください。<br>
+      「基本・例文」「類語・違い」「連語・語源」をタブで切り替えられます。
     </div>
   </section>
 
-  <!-- ==================== 3. 作文添削ビュー ==================== -->
+  <!-- ==================== 3. 作文添削ビュー（英・中 自動判別） ==================== -->
   <section id="view-correct" class="view-section">
     <div class="control-card">
       <div class="control-row">
-        <div class="presets" id="corrLangPresets">
-          <span style="font-size:0.8rem; font-weight:700; color:var(--text-muted); margin-right:4px;">添削する言語:</span>
-          <button class="pill-btn active" data-clang="en">英語（英作文）</button>
-          <button class="pill-btn" data-clang="zh">中国語（中作文）</button>
-        </div>
         <div class="presets" id="corrTonePresets">
-          <span style="font-size:0.78rem; color:var(--text-muted); margin-right:2px;">目標トーン:</span>
-          <button class="pill-btn tone active" data-ctone="natural">自然・日常</button>
+          <span style="font-size:0.76rem; color:var(--text-muted); margin-right:2px;">トーン:</span>
+          <button class="pill-btn tone active" data-ctone="natural">自然</button>
           <button class="pill-btn tone" data-ctone="business">ビジネス</button>
-          <button class="pill-btn tone" data-ctone="technical">技術・専門</button>
+          <button class="pill-btn tone" data-ctone="technical">技術</button>
         </div>
+        <span style="font-size:0.74rem; color:var(--primary); font-weight:700;" id="corrAutoLangBadge">✨ 英語 / 中国語 自動判別</span>
       </div>
     </div>
 
     <div class="panes">
       <div class="pane">
         <div class="pane-header">
-          <span id="corrInputLabel">あなたの英作文</span>
+          <span id="corrInputLabel">あなたの作文（英語 / 中国語）</span>
           <div class="pane-tools">
-            <button class="mini-btn" id="btnMicCorr">🎤 音声入力</button>
-            <button class="mini-btn" id="btnClearCorr">✕ クリア</button>
+            <select id="corrMicLang" style="padding:2px 5px; font-size:0.72rem;" title="音声入力の言語">
+              <option value="en">🎤EN</option>
+              <option value="zh">🎤ZH</option>
+            </select>
+            <button class="mini-btn" id="btnMicCorr">🎤音声</button>
+            <button class="mini-btn" id="btnClearCorr">✕</button>
           </div>
         </div>
-        <textarea class="main-ta" id="corrText" placeholder="自分で書いた英語または中国語を入力してください...&#10;（マイクボタンで発音テスト兼入力もできます）"></textarea>
-        <div style="padding:8px 14px; border-top:1px solid var(--border); background:var(--surface-2);">
-          <input type="text" id="corrIntent" placeholder="伝えたい日本語の意図（任意：書くとより的確に添削します）" style="width:100%; font-size:0.84rem;">
+        <textarea class="main-ta" id="corrText" placeholder="自分で書いた英語または中国語を入力してください（言語は自動判別します）..."></textarea>
+        <div style="padding:7px 11px; border-top:1px solid var(--border); background:var(--surface-2);">
+          <input type="text" id="corrIntent" placeholder="伝えたい日本語の意図（任意）" style="width:100%; font-size:0.8rem;">
         </div>
         <div class="pane-footer">
           <span class="char-count" id="corrCharCount">0 文字</span>
-          <button class="btn-accent" id="btnRunCorrect">✍️ ネイティブ添削を実行</button>
+          <button class="btn-accent" id="btnRunCorrect">✍️ ネイティブ添削</button>
         </div>
       </div>
 
@@ -1341,25 +1247,25 @@
         <div class="pane-header">
           <span>ネイティブ修正案</span>
           <div class="pane-tools">
-            <button class="mini-btn" id="btnLookupCorr">📖 辞書で引く</button>
-            <button class="mini-btn" id="btnSpeakCorr">🔊 読上</button>
-            <button class="mini-btn" id="btnCopyCorr">📄 コピー</button>
+            <button class="mini-btn" id="btnLookupCorr">📖辞書</button>
+            <button class="mini-btn" id="btnSpeakCorr">🔊</button>
+            <button class="mini-btn" id="btnCopyCorr">📄コピー</button>
           </div>
         </div>
         <div class="target-body" id="corrResultArea">
           <span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>
         </div>
         <div class="pane-footer">
-          <button class="mini-btn" id="btnSaveCorrToDict" disabled>⭐ 修正文をMy辞書へ</button>
+          <button class="mini-btn" id="btnSaveCorrToDict" disabled>⭐My辞書へ</button>
           <span class="token-info" id="corrTokenInfo"></span>
         </div>
       </div>
     </div>
 
     <div class="analysis-card" id="corrDetailCard">
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
         <span class="score-pill" id="corrScorePill">自然度スコア: - / 100</span>
-        <span style="font-size:0.86rem; color:var(--text-muted);" id="corrOverall"></span>
+        <span style="font-size:0.84rem; color:var(--text-muted);" id="corrOverall"></span>
       </div>
       <div class="analysis-section">
         <div class="analysis-title">👍 良かった点</div>
@@ -1370,7 +1276,7 @@
         <ul class="grammar-list" id="corrFixes"></ul>
       </div>
       <div class="analysis-section">
-        <div class="analysis-title">💡 別の自然な表現バリエーション</div>
+        <div class="analysis-title">💡 別の自然な表現</div>
         <div class="alt-list" id="corrAlts"></div>
       </div>
     </div>
@@ -1379,73 +1285,70 @@
   <!-- ==================== 4. My辞書ビュー ==================== -->
   <section id="view-dictionary" class="view-section">
     <div class="dict-toolbar">
-      <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+      <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
         <button class="pill-btn active" data-dict-filter="all">すべて</button>
-        <button class="pill-btn due-pill" data-dict-filter="due">🔥 今日の復習 (<span id="dueFilterCount">0</span>)</button>
+        <button class="pill-btn due-pill" data-dict-filter="due">🔥復習(<span id="dueFilterCount">0</span>)</button>
         <button class="pill-btn" data-dict-filter="en">英語</button>
         <button class="pill-btn" data-dict-filter="zh">中国語</button>
         <button class="pill-btn" data-dict-filter="ja">日本語</button>
-        <input type="text" id="dictSearch" placeholder="単語・意味を検索..." style="width:160px;">
+        <input type="text" id="dictSearch" placeholder="検索..." style="width:130px;">
       </div>
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="btn-outline" id="btnAddManual">＋ 手動追加</button>
-        <button class="btn-primary" id="btnFlashcardMode">🃏 暗記カード</button>
-        <button class="btn-accent" id="btnQuizMode">🧠 AIクイズ</button>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn-outline" id="btnAddManual" style="padding:6px 10px; font-size:0.78rem;">＋追加</button>
+        <button class="btn-primary" id="btnFlashcardMode" style="padding:6px 11px; font-size:0.78rem;">🃏暗記</button>
+        <button class="btn-accent" id="btnQuizMode" style="padding:6px 11px; font-size:0.78rem;">🧠クイズ</button>
       </div>
     </div>
 
-    <!-- フラッシュカード（忘却曲線SRS対応） -->
     <div class="mode-wrap" id="flashcardWrap">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span id="fcProgress" style="font-size:0.86rem; font-weight:700; color:var(--text-muted);">1 / 1</span>
-        <div style="display:flex; gap:6px;">
-          <button class="mini-btn" id="btnFcShuffle">🔀 シャッフル</button>
-          <button class="mini-btn" id="btnFcClose">✕ リストへ戻る</button>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span id="fcProgress" style="font-size:0.84rem; font-weight:700; color:var(--text-muted);">1 / 1</span>
+        <div style="display:flex; gap:5px;">
+          <button class="mini-btn" id="btnFcShuffle">🔀シャッフル</button>
+          <button class="mini-btn" id="btnFcClose">✕戻る</button>
         </div>
       </div>
       <div class="flashcard" id="flashcardBox">
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
+        <div style="display:flex; gap:6px; margin-bottom:8px;">
           <span class="lang-tag" id="fcLangTag">EN</span>
           <span class="srs-tag" id="fcSrsTag">Lv.0</span>
         </div>
         <div class="fc-word" id="fcWord"></div>
         <div class="fc-reading" id="fcReading"></div>
-        <button class="mini-btn" id="btnFcSpeak" onclick="event.stopPropagation()">🔊 発音を聞く</button>
-        <div style="font-size:0.78rem; color:var(--text-muted); margin-top:12px;" id="fcHint">カードをタップして答えを表示</div>
+        <button class="mini-btn" id="btnFcSpeak" onclick="event.stopPropagation()">🔊発音</button>
+        <div style="font-size:0.76rem; color:var(--text-muted); margin-top:10px;" id="fcHint">タップして答えを表示</div>
         <div class="fc-answer" id="fcAnswer">
-          <div style="font-size:1.1rem; font-weight:700; margin-bottom:6px;" id="fcMeaning"></div>
-          <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:6px;" id="fcNote"></div>
-          <div style="font-size:0.84rem; background:var(--surface-2); padding:8px; border-radius:8px;" id="fcExample"></div>
+          <div style="font-size:1.06rem; font-weight:700; margin-bottom:5px;" id="fcMeaning"></div>
+          <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:5px;" id="fcNote"></div>
+          <div style="font-size:0.82rem; background:var(--surface-2); padding:7px; border-radius:7px;" id="fcExample"></div>
         </div>
       </div>
       <div class="fc-controls">
-        <button class="btn-outline" id="btnFcAgain" style="color:var(--danger); border-color:var(--danger);">↺ もう一度（今日）</button>
-        <button class="btn-primary" id="btnFcGood" style="background:var(--success);">✓ 覚えた（次回復習を延長）</button>
+        <button class="btn-outline" id="btnFcAgain" style="color:var(--danger); border-color:var(--danger);">↺ もう一度</button>
+        <button class="btn-primary" id="btnFcGood" style="background:var(--success);">✓ 覚えた</button>
         <button class="btn-outline" id="btnFcSkip">スキップ →</button>
       </div>
     </div>
 
-    <!-- AIクイズ -->
     <div class="mode-wrap" id="quizWrap">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
-        <span id="quizProgress" style="font-size:0.88rem; font-weight:800; color:var(--primary);">AIクイズ</span>
-        <div style="display:flex; gap:8px; align-items:center;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <span id="quizProgress" style="font-size:0.86rem; font-weight:800; color:var(--primary);">AIクイズ</span>
+        <div style="display:flex; gap:6px; align-items:center;">
           <span class="token-info" id="quizTokenInfo"></span>
-          <button class="mini-btn" id="btnQuizClose">✕ リストへ戻る</button>
+          <button class="mini-btn" id="btnQuizClose">✕戻る</button>
         </div>
       </div>
       <div class="quiz-card" id="quizBody"></div>
     </div>
 
-    <!-- 辞書リスト -->
     <div id="dictList" class="dict-list"></div>
   </section>
 
   <!-- ==================== 5. 用語集ビュー ==================== -->
   <section id="view-glossary" class="view-section">
     <div class="control-card">
-      <div style="font-weight:700; font-size:0.94rem;">📖 マイ用語集（固定訳ルール）</div>
-      <div style="font-size:0.82rem; color:var(--text-muted);">
+      <div style="font-weight:700; font-size:0.9rem;">📖 マイ用語集（固定訳ルール）</div>
+      <div style="font-size:0.78rem; color:var(--text-muted);">
         よく使う専門用語・製品名・社内用語を登録しておくと、翻訳時にAIが必ず指定の訳語を優先使用します。
       </div>
     </div>
@@ -1468,8 +1371,8 @@
   <!-- ==================== 6. 履歴ビュー ==================== -->
   <section id="view-history" class="view-section">
     <div class="dict-toolbar">
-      <span style="font-weight:700; font-size:0.92rem;">翻訳履歴（直近50件を自動保存）</span>
-      <button class="mini-btn" id="btnClearHistory" style="color:var(--danger);">🗑 履歴をすべて削除</button>
+      <span style="font-weight:700; font-size:0.88rem;">翻訳履歴（直近50件を自動保存）</span>
+      <button class="mini-btn" id="btnClearHistory" style="color:var(--danger);">🗑 履歴を削除</button>
     </div>
     <div id="historyList" class="history-list"></div>
   </section>
@@ -1479,21 +1382,21 @@
 <div class="modal-backdrop" id="usageModal">
   <div class="modal">
     <div class="modal-header">
-      <h3 style="font-size:1.05rem;">📊 トークン・使用回数カウンター</h3>
+      <h3 style="font-size:1.02rem;">📊 トークン・使用回数カウンター</h3>
       <button class="mini-btn" id="btnCloseUsage">✕</button>
     </div>
 
     <div class="stat-grid">
       <div class="stat-box">
-        <div class="stat-label">本日のリクエスト回数 (RPD目安)</div>
-        <div class="stat-val" id="stTodayReqs">0 / 500 回</div>
-        <div class="stat-sub" id="stTodayRem">残り目安: 500 回</div>
+        <div class="stat-label">本日のリクエスト (RPD目安)</div>
+        <div class="stat-val" id="stTodayReqs">0 / 500</div>
+        <div class="stat-sub" id="stTodayRem">残り目安: 500回</div>
         <div class="progress-track"><div class="progress-fill" id="stRpdBar" style="width:0%"></div></div>
       </div>
       <div class="stat-box">
-        <div class="stat-label">直近1分の入力トークン (TPM目安)</div>
+        <div class="stat-label">直近1分の入力 (TPM目安)</div>
         <div class="stat-val" id="stMinTokens">0</div>
-        <div class="stat-sub" id="stMinRem">残り目安: 250,000 tok</div>
+        <div class="stat-sub" id="stMinRem">残り目安: 250,000</div>
         <div class="progress-track"><div class="progress-fill" id="stTpmBar" style="width:0%"></div></div>
       </div>
       <div class="stat-box">
@@ -1504,34 +1407,34 @@
       <div class="stat-box">
         <div class="stat-label">全期間の累計トークン</div>
         <div class="stat-val" id="stAllTotal">0</div>
-        <div class="stat-sub" id="stAllReqs">累計 0 回（入力 0 / 出力 0）</div>
+        <div class="stat-sub" id="stAllReqs">累計 0回</div>
       </div>
     </div>
 
-    <div style="font-size:0.84rem; font-weight:700; margin-bottom:6px;">機能別の累計内訳</div>
+    <div style="font-size:0.82rem; font-weight:700; margin-bottom:5px;">機能別の累計内訳</div>
     <table class="breakdown-table">
       <thead>
         <tr>
           <th>機能</th>
           <th class="num">回数</th>
-          <th class="num">入力tok</th>
-          <th class="num">出力tok</th>
-          <th class="num">合計tok</th>
+          <th class="num">入力</th>
+          <th class="num">出力</th>
+          <th class="num">合計</th>
         </tr>
       </thead>
       <tbody id="stBreakdownBody"></tbody>
     </table>
 
-    <div class="help-text" style="margin-bottom:14px;">
-      ※APIの仕様上、Google側の正確な残高は直接取得できないため、このブラウザからの送信分を自動集計して「設定画面のRPD/TPM上限目安」から引き算表示しています。無料枠の1日カウントは太平洋時間 0:00（日本時間 17:00頃）にリセットされます。
+    <div class="help-text" style="margin-bottom:12px;">
+      ※このブラウザからの送信分を自動集計し、設定画面の上限目安から引き算表示しています。無料枠の1日カウントは太平洋時間 0:00（日本時間 17:00頃）にリセットされます。
     </div>
 
-    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-      <div style="display:flex; gap:6px; flex-wrap:wrap;">
-        <button class="mini-btn" id="btnResetTodayUsage">本日のカウントをリセット</button>
-        <button class="mini-btn" id="btnResetAllUsage" style="color:var(--danger);">累計をすべてリセット</button>
+    <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="mini-btn" id="btnResetTodayUsage">本日リセット</button>
+        <button class="mini-btn" id="btnResetAllUsage" style="color:var(--danger);">累計リセット</button>
       </div>
-      <button class="btn-outline" id="btnOpenSettingsFromUsage" style="padding:5px 10px; font-size:0.78rem;">⚙️ 上限目安を変更</button>
+      <button class="btn-outline" id="btnOpenSettingsFromUsage" style="padding:4px 9px; font-size:0.76rem;">⚙️ 上限目安を変更</button>
     </div>
   </div>
 </div>
@@ -1540,7 +1443,7 @@
 <div class="modal-backdrop" id="settingsModal">
   <div class="modal">
     <div class="modal-header">
-      <h3 style="font-size:1.05rem;">⚙️ LingoFlow 設定</h3>
+      <h3 style="font-size:1.02rem;">⚙️ LingoFlow 設定</h3>
       <button class="mini-btn" id="btnCloseSettings">✕</button>
     </div>
 
@@ -1550,13 +1453,13 @@
         <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
         <button class="mini-btn" id="btnToggleKey">👁</button>
       </div>
-      <div class="help-text">※キーはこのブラウザ内（localStorage）にのみ保存され、JSONバックアップには含まれません。</div>
+      <div class="help-text">※ブラウザ内（localStorage）にのみ保存され、JSONバックアップには含まれません。</div>
     </div>
 
     <div class="form-group">
       <label for="modelSelect">使用モデル</label>
       <select id="modelSelect">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最速・超低コスト / 翻訳・辞書に最適）</option>
+        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最速・超低コスト）</option>
         <option value="gemini-3.8-flash">gemini-3.8-flash（高精度・バランス型）</option>
         <option value="gemini-4-hydrogen">gemini-4-hydrogen（最新・高速＆高精度）</option>
         <option value="gemini-4-neon">gemini-4-neon（高度なニュアンス・長文向け）</option>
@@ -1570,28 +1473,32 @@
     </div>
 
     <div class="section-divider">
-      <div style="font-size:0.88rem; font-weight:800; margin-bottom:10px; color:var(--primary);">✨ よく使う単語のMy辞書・自動追加ルール</div>
+      <div style="font-size:0.86rem; font-weight:800; margin-bottom:8px; color:var(--primary);">🈳 表示・学習設定</div>
       <div class="form-group">
-        <label for="autoEdictThreshold">「📖 辞書」で繰り返し調べた単語を自動でMy辞書に追加</label>
+        <label class="toggle-inline" style="color:var(--text); font-size:0.82rem;">
+          <input type="checkbox" id="chkShowPinyin"> 中国語のピンインを表示する（OFFでトークン節約）
+        </label>
+      </div>
+      <div class="form-group">
+        <label for="autoEdictThreshold">「📖辞書」で繰り返し調べた単語を自動でMy辞書へ追加</label>
         <select id="autoEdictThreshold">
           <option value="2">2回検索したら自動追加（おすすめ）</option>
           <option value="3">3回検索したら自動追加</option>
           <option value="5">5回検索したら自動追加</option>
           <option value="0">OFF（手動で登録する）</option>
         </select>
-        <div class="help-text">※キャッシュから再表示した回数も含めてカウントし、よく調べる単語を自動で単語帳へ送ります。</div>
       </div>
       <div class="form-group">
-        <label class="toggle-inline" style="color:var(--text); font-size:0.84rem;">
-          <input type="checkbox" id="autoAnalyzeVocab"> 翻訳の「文法・語彙解説」で抽出した重要語彙も自動でMy辞書へ追加する
+        <label class="toggle-inline" style="color:var(--text); font-size:0.82rem;">
+          <input type="checkbox" id="autoAnalyzeVocab"> 翻訳の「文法・語彙解説」の重要語彙も自動でMy辞書へ追加
         </label>
       </div>
     </div>
 
     <div class="section-divider">
       <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span style="font-size:0.88rem; font-weight:800; color:var(--primary);">📊 無料枠の上限目安設定（残り表示用）</span>
-        <button class="mini-btn" id="btnPresetLimits">モデル推奨値を入力</button>
+        <span style="font-size:0.86rem; font-weight:800; color:var(--primary);">📊 無料枠の上限目安（残り表示用）</span>
+        <button class="mini-btn" id="btnPresetLimits">推奨値を入力</button>
       </div>
       <div class="row-2col">
         <div class="form-group">
@@ -1599,28 +1506,32 @@
           <input type="number" id="limitRpdInput" min="1" value="500">
         </div>
         <div class="form-group">
-          <label for="limitTpmInput">1分の入力トークン上限 (TPM)</label>
+          <label for="limitTpmInput">1分の入力上限 (TPM)</label>
           <input type="number" id="limitTpmInput" min="1000" step="1000" value="250000">
         </div>
       </div>
-      <div class="help-text" style="margin-top:-8px; margin-bottom:12px;">Google AI Studio の「レート制限」画面の数値に合わせて変更できます。</div>
     </div>
 
-    <div style="display:flex; gap:8px; margin-bottom:16px;">
+    <div style="display:flex; gap:8px; margin-bottom:14px;">
       <button class="btn-primary" id="btnSaveSettings">設定を保存</button>
       <button class="btn-outline" id="btnTestApi">接続テスト</button>
     </div>
 
     <div class="section-divider">
-      <label style="display:block; font-size:0.86rem; font-weight:700; margin-bottom:8px;">📦 データバックアップ（My辞書・電子辞書・用語集・履歴・統計）</label>
-      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <label style="display:block; font-size:0.84rem; font-weight:700; margin-bottom:8px;">📦 データバックアップ（My辞書・電子辞書・用語集・履歴）</label>
+      <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:8px;">
         <button class="btn-outline" id="btnExportJson">⬇ JSON書き出し</button>
         <label class="btn-outline" style="cursor:pointer;">
-          ⬆ JSON復元
-          <input type="file" id="importJsonFile" accept=".json" style="display:none;">
+          ⬆ ファイルから復元
+          <input type="file" id="importJsonFile" accept="*/*" style="display:none;">
         </label>
+        <button class="btn-outline" id="btnTogglePasteJson">📋 テキスト貼付復元</button>
       </div>
-      <div class="help-text">PCとスマホ間でのデータ移行やバックアップにお使いいただけます。</div>
+      <div id="pasteJsonBox" style="display:none; margin-top:8px;">
+        <textarea id="pasteJsonArea" rows="4" placeholder="JSONファイルの中身をここに貼り付けて「復元を実行」を押してください"></textarea>
+        <button class="btn-primary" id="btnRunPasteRestore" style="margin-top:6px; padding:6px 12px; font-size:0.8rem;">復元を実行</button>
+      </div>
+      <div class="help-text">※スマホでJSONファイルが見つからない場合は「テキスト貼付復元」をご利用ください。</div>
     </div>
   </div>
 </div>
@@ -1629,7 +1540,7 @@
 <div class="modal-backdrop" id="manualDictModal">
   <div class="modal">
     <div class="modal-header">
-      <h3 style="font-size:1.05rem;">＋ My辞書に手動登録</h3>
+      <h3 style="font-size:1.02rem;">＋ My辞書に手動登録</h3>
       <button class="mini-btn" id="btnCloseManual">✕</button>
     </div>
     <div class="form-group">
@@ -1645,8 +1556,8 @@
       <input type="text" id="mWord" placeholder="例: take into account / 考虑到">
     </div>
     <div class="form-group">
-      <label>発音記号 / ピンイン（任意）</label>
-      <input type="text" id="mReading" placeholder="例: kǎo lǜ dào">
+      <label>発音記号 / 読み（任意）</label>
+      <input type="text" id="mReading" placeholder="例: /əˈkaʊnt/">
     </div>
     <div class="form-group">
       <label>意味</label>
@@ -1689,8 +1600,9 @@
 
   // ===== Default Prefs & Usage =====
   const defaultPrefs = () => ({
-    autoEdictThreshold: 2,     // 0=OFF, 2/3/5 lookups
-    autoAnalyzeVocab: false,   // Auto-add Step 2 vocab
+    showPinyin: false,         // デフォルト OFF
+    autoEdictThreshold: 2,
+    autoAnalyzeVocab: false,
     limitRpd: 500,
     limitTpm: 250000
   });
@@ -1706,7 +1618,7 @@
       correct:   { reqs: 0, inTok: 0, outTok: 0 },
       quiz:      { reqs: 0, inTok: 0, outTok: 0 }
     },
-    recentMinute: [] // [{ ts, inTok }]
+    recentMinute: []
   });
 
   function loadPrefs() {
@@ -1741,11 +1653,10 @@
     tgtLang: 'ja',
     tone: 'natural',
     lastResult: null,
-    attachedPdf: null,
-    excelWorkbook: null,
-    excelFileName: '',
-    corrLang: 'en',
+    attachedFile: null,      // { type: 'pdf'|'docx'|'xlsx'|'pptx', name, size, file, base64? }
+    translatedBlob: null,    // { blob, fileName }
     corrTone: 'natural',
+    corrDetectedLang: 'en',
     lastCorr: null,
     currentEdict: null,
     edictCache: JSON.parse(localStorage.getItem(KEYS.EDICT_CACHE) || '[]'),
@@ -1801,8 +1712,8 @@
     if (m === 'custom') return (localStorage.getItem(KEYS.CUSTOM_MODEL) || 'gemini-3.5-flash-lite').trim();
     return m;
   }
-
   function isDue(item) { return !item.nextReview || item.nextReview <= todayStr(); }
+  function showPinyinEnabled() { return !!state.prefs.showPinyin; }
 
   // ===== Usage Tracking Logic =====
   function pruneRecentMinute() {
@@ -1826,9 +1737,7 @@
     state.usage.allTime.inTok += inTok;
     state.usage.allTime.outTok += outTok;
 
-    if (!state.usage.byFeature[featureKey]) {
-      state.usage.byFeature[featureKey] = { reqs: 0, inTok: 0, outTok: 0 };
-    }
+    if (!state.usage.byFeature[featureKey]) state.usage.byFeature[featureKey] = { reqs: 0, inTok: 0, outTok: 0 };
     state.usage.byFeature[featureKey].reqs += 1;
     state.usage.byFeature[featureKey].inTok += inTok;
     state.usage.byFeature[featureKey].outTok += outTok;
@@ -1842,7 +1751,7 @@
 
   function updateStatusUI() {
     $('apiAlertDot').style.display = getApiKey() ? 'none' : 'block';
-    $('activeModelLabel').textContent = `モデル: ${getActiveModel()}`;
+    $('activeModelLabel').textContent = getActiveModel().replace('gemini-', '');
     $('dictCountBadge').textContent = state.dictionary.length;
     $('glossCountBadge').textContent = state.glossary.length;
 
@@ -1856,7 +1765,6 @@
       dueBadge.style.display = 'none';
     }
 
-    // Header usage pill
     if (state.usage.todayDate !== todayStr()) {
       state.usage.todayDate = todayStr();
       state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
@@ -1865,8 +1773,8 @@
     const rpd = Math.max(1, Number(state.prefs.limitRpd || 500));
     const todayReqs = state.usage.today.reqs;
     const todayTotalTok = state.usage.today.inTok + state.usage.today.outTok;
-    const tokLabel = todayTotalTok >= 10000 ? `${(todayTotalTok / 1000).toFixed(1)}k` : fmtNum(todayTotalTok);
-    $('headerUsageText').textContent = `今日 ${todayReqs}/${rpd}回 ・ ${tokLabel} tok`;
+    const tokLabel = todayTotalTok >= 1000 ? `${(todayTotalTok / 1000).toFixed(1)}k` : fmtNum(todayTotalTok);
+    $('headerUsageText').textContent = `${todayReqs}/${rpd}・${tokLabel}`;
 
     const pill = $('btnUsageModal');
     pill.classList.remove('warn', 'danger');
@@ -1874,11 +1782,10 @@
     if (ratio >= 0.9) pill.classList.add('danger');
     else if (ratio >= 0.7) pill.classList.add('warn');
 
-    // Auto-add rule label
     const th = Number(state.prefs.autoEdictThreshold || 0);
     $('edictAutoRuleLabel').textContent = th > 0
-      ? `✨ 自動登録ON: ${th}回検索した単語をMy辞書へ自動追加`
-      : '自動登録: OFF（設定から変更可能）';
+      ? `✨ 自動登録ON: ${th}回検索でMy辞書へ追加`
+      : '自動登録: OFF（設定から変更可）';
   }
 
   function renderUsageModal() {
@@ -1889,8 +1796,8 @@
 
     const rpdPct = Math.min(100, Math.round((u.today.reqs / rpd) * 100));
     const rpdRem = Math.max(0, rpd - u.today.reqs);
-    $('stTodayReqs').textContent = `${fmtNum(u.today.reqs)} / ${fmtNum(rpd)} 回`;
-    $('stTodayRem').textContent = `残り目安: ${fmtNum(rpdRem)} 回 (${100 - rpdPct}%)`;
+    $('stTodayReqs').textContent = `${fmtNum(u.today.reqs)} / ${fmtNum(rpd)}`;
+    $('stTodayRem').textContent = `残り目安: ${fmtNum(rpdRem)}回 (${100 - rpdPct}%)`;
     const rpdBar = $('stRpdBar');
     rpdBar.style.width = `${rpdPct}%`;
     rpdBar.className = 'progress-fill' + (rpdPct >= 90 ? ' danger' : rpdPct >= 70 ? ' warn' : '');
@@ -1898,17 +1805,17 @@
     const minIn = u.recentMinute.reduce((s, x) => s + x.inTok, 0);
     const tpmPct = Math.min(100, Math.round((minIn / tpm) * 100));
     const tpmRem = Math.max(0, tpm - minIn);
-    $('stMinTokens').textContent = `${fmtNum(minIn)} tok`;
-    $('stMinRem').textContent = `残り目安: ${fmtNum(tpmRem)} tok / 分`;
+    $('stMinTokens').textContent = `${fmtNum(minIn)}`;
+    $('stMinRem').textContent = `残り目安: ${fmtNum(tpmRem)} / 分`;
     const tpmBar = $('stTpmBar');
     tpmBar.style.width = `${tpmPct}%`;
     tpmBar.className = 'progress-fill' + (tpmPct >= 90 ? ' danger' : tpmPct >= 70 ? ' warn' : '');
 
-    $('stTodayTotal').textContent = `${fmtNum(u.today.inTok + u.today.outTok)} tok`;
+    $('stTodayTotal').textContent = `${fmtNum(u.today.inTok + u.today.outTok)}`;
     $('stTodayIO').textContent = `入力 ${fmtNum(u.today.inTok)} / 出力 ${fmtNum(u.today.outTok)}`;
 
-    $('stAllTotal').textContent = `${fmtNum(u.allTime.inTok + u.allTime.outTok)} tok`;
-    $('stAllReqs').textContent = `累計 ${fmtNum(u.allTime.reqs)} 回（入 ${fmtNum(u.allTime.inTok)} / 出 ${fmtNum(u.allTime.outTok)}）`;
+    $('stAllTotal').textContent = `${fmtNum(u.allTime.inTok + u.allTime.outTok)}`;
+    $('stAllReqs').textContent = `累計 ${fmtNum(u.allTime.reqs)}回`;
 
     const tbody = $('stBreakdownBody');
     tbody.innerHTML = '';
@@ -1926,34 +1833,24 @@
     });
   }
 
-  $('btnUsageModal').addEventListener('click', () => {
-    renderUsageModal();
-    $('usageModal').classList.add('show');
-  });
+  $('btnUsageModal').addEventListener('click', () => { renderUsageModal(); $('usageModal').classList.add('show'); });
   $('btnCloseUsage').addEventListener('click', () => $('usageModal').classList.remove('show'));
-  $('btnOpenSettingsFromUsage').addEventListener('click', () => {
-    $('usageModal').classList.remove('show');
-    openSettings();
-  });
+  $('btnOpenSettingsFromUsage').addEventListener('click', () => { $('usageModal').classList.remove('show'); openSettings(); });
   $('btnResetTodayUsage').addEventListener('click', () => {
-    if (!confirm('本日のカウントを0にリセットしますか？')) return;
+    if (!confirm('本日のカウントをリセットしますか？')) return;
     state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
     state.usage.recentMinute = [];
     localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
-    updateStatusUI();
-    renderUsageModal();
-    showToast('本日のカウントをリセットしました');
+    updateStatusUI(); renderUsageModal(); showToast('本日のカウントをリセットしました');
   });
   $('btnResetAllUsage').addEventListener('click', () => {
-    if (!confirm('全期間の累計トークン・回数をすべてリセットしますか？')) return;
+    if (!confirm('全期間の累計をリセットしますか？')) return;
     state.usage = defaultUsage();
     localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
-    updateStatusUI();
-    renderUsageModal();
-    showToast('累計統計をリセットしました');
+    updateStatusUI(); renderUsageModal(); showToast('累計統計をリセットしました');
   });
 
-  // ===== Theme =====
+  // ===== Theme & Navigation =====
   function initTheme() {
     document.documentElement.setAttribute('data-theme', localStorage.getItem(KEYS.THEME) || 'light');
   }
@@ -1963,7 +1860,6 @@
     localStorage.setItem(KEYS.THEME, next);
   });
 
-  // ===== Navigation =====
   function switchView(viewName) {
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
     document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${viewName}`));
@@ -1992,7 +1888,7 @@
     activeRec = rec;
     btnEl.classList.add('recording');
     const origText = btnEl.textContent;
-    btnEl.textContent = '⏹ 録音中...';
+    btnEl.textContent = '⏹';
 
     rec.onresult = (e) => {
       const transcript = Array.from(e.results).map(r => r[0].transcript).join('');
@@ -2017,7 +1913,7 @@
     });
   });
   $('btnMicCorr').addEventListener('click', () => {
-    toggleVoiceInput($('btnMicCorr'), $('corrText'), state.corrLang, () => {
+    toggleVoiceInput($('btnMicCorr'), $('corrText'), $('corrMicLang').value, () => {
       $('corrCharCount').textContent = `${$('corrText').value.length} 文字`;
     });
   });
@@ -2081,39 +1977,20 @@
     }
   }
 
-  // ===== File Upload Handler (PDF / Word / Excel / CSV / TXT) =====
+  // ===== Direct Office File Translation Engine (Word / Excel / PPT) =====
   function clearAttachedFile() {
-    state.attachedPdf = null;
-    state.excelWorkbook = null;
-    state.excelFileName = '';
+    state.attachedFile = null;
+    state.translatedBlob = null;
     $('fileBanner').classList.remove('show');
-    $('excelSheetSelect').style.display = 'none';
     $('pdfPageRange').style.display = 'none';
     $('pdfPageRange').value = '';
-    $('btnDownloadXlsx').style.display = 'none';
+    $('btnPrintPdf').style.display = 'none';
     $('docFileInput').value = '';
   }
 
   $('btnRemoveFile').addEventListener('click', () => {
     clearAttachedFile();
     showToast('ファイル添付を解除しました');
-  });
-
-  function loadExcelSheetToSource(sheetName) {
-    if (!state.excelWorkbook) return;
-    const ws = state.excelWorkbook.Sheets[sheetName];
-    const rows = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
-    const tsv = rows
-      .filter(r => r.some(c => String(c).trim() !== ''))
-      .map(r => r.map(c => String(c).replace(/\r?\n/g, ' ')).join('\t'))
-      .join('\n');
-    $('sourceText').value = tsv;
-    $('charCount').textContent = `${tsv.length} 文字（シート: ${sheetName}）`;
-  }
-
-  $('excelSheetSelect').addEventListener('change', e => {
-    loadExcelSheetToSource(e.target.value);
-    showToast(`シート「${e.target.value}」を読み込みました`);
   });
 
   $('docFileInput').addEventListener('change', async (e) => {
@@ -2124,68 +2001,223 @@
 
     try {
       if (ext === 'pdf') {
-        if (file.size > 20 * 1024 * 1024) {
-          showToast('PDFは20MB以下のファイルをご利用ください');
-          return;
-        }
+        if (file.size > 20 * 1024 * 1024) { showToast('PDFは20MB以下をご利用ください'); return; }
         const base64 = await new Promise((resolve, reject) => {
           const reader = new FileReader();
           reader.onload = () => resolve(reader.result.split(',')[1]);
           reader.onerror = reject;
           reader.readAsDataURL(file);
         });
-        state.attachedPdf = { name: file.name, base64, size: file.size };
-        $('fileBannerName').textContent = `📎 PDF: ${file.name} (${(file.size / 1024 / 1024).toFixed(2)} MB)`;
+        state.attachedFile = { type: 'pdf', name: file.name, size: file.size, file, base64 };
+        $('fileBannerName').textContent = `📎 PDF: ${file.name} (${(file.size/1024/1024).toFixed(2)}MB)`;
         $('pdfPageRange').style.display = 'inline-block';
         $('fileBanner').classList.add('show');
+        $('btnPrintPdf').style.display = 'inline-flex';
         $('sourceText').value = '';
-        $('charCount').textContent = 'PDF添付中（そのまま「翻訳する」を押してください）';
-        showToast('PDFを読み込みました。そのまま翻訳できます');
-      } else if (ext === 'docx') {
-        if (typeof mammoth === 'undefined') { showToast('Word解析ライブラリの読み込みに失敗しました'); return; }
-        const arrayBuf = await file.arrayBuffer();
-        const result = await mammoth.extractRawText({ arrayBuffer: arrayBuf });
-        $('sourceText').value = result.value.trim();
-        $('charCount').textContent = `${$('sourceText').value.length} 文字`;
-        $('fileBannerName').textContent = `📘 Word: ${file.name}`;
+        $('charCount').textContent = 'PDF添付中（「翻訳する」で実行）';
+        showToast('PDFを読み込みました');
+      } else if (['docx', 'xlsx', 'pptx'].includes(ext)) {
+        if (typeof JSZip === 'undefined') { showToast('ファイル処理ライブラリの読み込み中です。少し待って再試行してください'); return; }
+        const icons = { docx: '📘 Word', xlsx: '📗 Excel', pptx: '📙 PPT' };
+        state.attachedFile = { type: ext, name: file.name, size: file.size, file };
+        $('fileBannerName').textContent = `${icons[ext]} 直接翻訳モード: ${file.name}`;
         $('fileBanner').classList.add('show');
-        showToast('Wordファイルからテキストを抽出しました');
-      } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
-        if (typeof XLSX === 'undefined') { showToast('Excel解析ライブラリの読み込みに失敗しました'); return; }
-        const arrayBuf = await file.arrayBuffer();
-        const wb = XLSX.read(arrayBuf, { type: 'array' });
-        state.excelWorkbook = wb;
-        state.excelFileName = file.name;
-        const sel = $('excelSheetSelect');
-        sel.innerHTML = '';
-        wb.SheetNames.forEach(name => {
-          const opt = document.createElement('option');
-          opt.value = name;
-          opt.textContent = `シート: ${name}`;
-          sel.appendChild(opt);
-        });
-        sel.style.display = 'inline-block';
-        $('fileBannerName').textContent = `📗 Excel: ${file.name}`;
-        $('fileBanner').classList.add('show');
-        $('btnDownloadXlsx').style.display = 'inline-flex';
-        loadExcelSheetToSource(wb.SheetNames[0]);
-        showToast(`Excelを読み込みました（全${wb.SheetNames.length}シート）`);
-      } else if (ext === 'txt') {
+        $('sourceText').value = '';
+        $('charCount').textContent = '書式維持・直接翻訳モード（「翻訳する」で実行）';
+        showToast(`${file.name} を直接翻訳モードでセットしました`);
+      } else if (['txt', 'csv'].includes(ext)) {
         const text = await file.text();
         $('sourceText').value = text;
         $('charCount').textContent = `${text.length} 文字`;
-        $('fileBannerName').textContent = `📄 TXT: ${file.name}`;
+        $('fileBannerName').textContent = `📄 ${file.name}`;
         $('fileBanner').classList.add('show');
         showToast('テキストファイルを読み込みました');
       } else {
-        showToast('対応形式は PDF / Word(.docx) / Excel(.xlsx, .xls, .csv) / TXT です');
+        showToast('対応形式: .docx / .xlsx / .pptx / .pdf / .txt / .csv');
       }
     } catch (err) {
-      showToast('ファイル読み込みエラー: ' + err.message);
+      showToast('ファイル読込エラー: ' + err.message);
     }
     e.target.value = '';
   });
 
+  async function translateSegmentsBatch(texts, tgtLang, tone, onProgress) {
+    // Filter non-empty, non-pure-number/symbol segments while preserving index mapping
+    const targets = [];
+    texts.forEach((t, idx) => {
+      const trimmed = t.trim();
+      if (!trimmed) return;
+      if (/^[\d\s.,:%+\-/$¥€()\[\]#@!?*=~]+$/.test(trimmed)) return;
+      targets.push({ idx, text: t });
+    });
+    if (targets.length === 0) return { translatedMap: {}, inTok: 0, outTok: 0 };
+
+    // Chunk into batches (~45 items or ~3200 chars each)
+    const chunks = [];
+    let cur = [], curChars = 0;
+    for (const item of targets) {
+      if (cur.length >= 45 || (curChars + item.text.length > 3200 && cur.length > 0)) {
+        chunks.push(cur);
+        cur = []; curChars = 0;
+      }
+      cur.push(item);
+      curChars += item.text.length;
+    }
+    if (cur.length > 0) chunks.push(cur);
+
+    const glossaryRule = buildGlossaryInstruction(tgtLang);
+    const zhRule = tgtLang === 'zh' ? '訳文は必ず中国語（簡体字）で出力してください。' : '';
+    const translatedMap = {};
+    let totalIn = 0, totalOut = 0;
+
+    for (let c = 0; c < chunks.length; c++) {
+      if (onProgress) onProgress(c + 1, chunks.length);
+      const chunk = chunks[c];
+      const payload = chunk.map(x => ({ id: x.idx, text: x.text }));
+      const prompt = `あなたはプロのドキュメント翻訳者です。
+以下のJSON配列内の各要素の "text" を「${LANG_NAMES[tgtLang]} (${tgtLang})」へ翻訳してください。
+トーン: ${TONE_DESC[tone]}
+${zhRule}${glossaryRule}
+ルール:
+- すべての "id" を欠かさずそのまま維持して返すこと。
+- すでにターゲット言語になっている固有名詞・型番・記号は無理に変えず自然に残すこと。
+- 必ず以下のJSON形式のみで返答すること:
+{ "items": [ { "id": 数値, "text": "翻訳後テキスト" } ] }
+
+入力データ:
+${JSON.stringify(payload)}`;
+
+      const { json, usage } = await callGemini(prompt, true, 'translate');
+      if (usage) {
+        totalIn += Number(usage.promptTokenCount || 0);
+        totalOut += Number(usage.candidatesTokenCount || 0);
+      }
+      (json.items || []).forEach(it => {
+        if (typeof it.id === 'number' && typeof it.text === 'string') {
+          translatedMap[it.id] = it.text;
+        }
+      });
+    }
+    return { translatedMap, inTok: totalIn, outTok: totalOut };
+  }
+
+  async function runDirectOfficeTranslate(btn) {
+    const af = state.attachedFile;
+    const arrayBuf = await af.file.arrayBuffer();
+    const zip = await JSZip.loadAsync(arrayBuf);
+    const parser = new DOMParser();
+    const serializer = new XMLSerializer();
+
+    let targetXmlPaths = [];
+    let containerTag = '', textTag = '';
+
+    if (af.type === 'docx') {
+      targetXmlPaths = Object.keys(zip.files).filter(p =>
+        p === 'word/document.xml' || /^word\/(header|footer)\d*\.xml$/.test(p)
+      );
+      containerTag = 'w:p';
+      textTag = 'w:t';
+    } else if (af.type === 'pptx') {
+      targetXmlPaths = Object.keys(zip.files)
+        .filter(p => /^ppt\/slides\/slide\d+\.xml$/.test(p))
+        .sort((a, b) => {
+          const na = parseInt(a.match(/\d+/)?.[0] || 0, 10);
+          const nb = parseInt(b.match(/\d+/)?.[0] || 0, 10);
+          return na - nb;
+        });
+      containerTag = 'a:p';
+      textTag = 'a:t';
+    } else if (af.type === 'xlsx') {
+      if (zip.files['xl/sharedStrings.xml']) targetXmlPaths.push('xl/sharedStrings.xml');
+      containerTag = 'si';
+      textTag = 't';
+    }
+
+    if (targetXmlPaths.length === 0) {
+      throw new Error('ファイル内に翻訳対象のテキストデータが見つかりませんでした。');
+    }
+
+    const parsedDocs = [];
+    const segmentRefs = []; // { textNodes: Element[], origText: string }
+
+    for (const path of targetXmlPaths) {
+      const xmlStr = await zip.files[path].async('string');
+      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
+      parsedDocs.push({ path, xmlDoc });
+
+      const containers = xmlDoc.getElementsByTagName(containerTag);
+      for (let i = 0; i < containers.length; i++) {
+        const cEl = containers[i];
+        const tNodes = Array.from(cEl.getElementsByTagName(textTag));
+        if (tNodes.length === 0) continue;
+        const combined = tNodes.map(n => n.textContent || '').join('');
+        if (!combined.trim()) continue;
+        segmentRefs.push({ textNodes: tNodes, origText: combined });
+      }
+    }
+
+    if (segmentRefs.length === 0) {
+      throw new Error('翻訳可能なテキストが検出されませんでした（画像のみのファイル等の可能性があります）。');
+    }
+
+    const origTexts = segmentRefs.map(s => s.origText);
+    const { translatedMap, inTok, outTok } = await translateSegmentsBatch(
+      origTexts,
+      state.tgtLang,
+      state.tone,
+      (cur, total) => { btn.innerHTML = `<span class="spinner"></span> 直接翻訳中 (${cur}/${total})...`; }
+    );
+
+    const previewLines = [];
+    segmentRefs.forEach((ref, idx) => {
+      const translated = translatedMap[idx];
+      if (typeof translated === 'string' && translated.length > 0) {
+        ref.textNodes[0].textContent = translated;
+        if (af.type === 'docx' || af.type === 'xlsx') {
+          ref.textNodes[0].setAttribute('xml:space', 'preserve');
+        }
+        for (let j = 1; j < ref.textNodes.length; j++) {
+          ref.textNodes[j].textContent = '';
+        }
+        previewLines.push(translated);
+      } else {
+        previewLines.push(ref.origText);
+      }
+    });
+
+    for (const { path, xmlDoc } of parsedDocs) {
+      const newXml = serializer.serializeToString(xmlDoc);
+      zip.file(path, newXml);
+    }
+
+    const mimeMap = {
+      docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      xlsx: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      pptx: 'application/vnd.openxmlformats-officedocument.presentationml.presentation'
+    };
+    const outBlob = await zip.generateAsync({ type: 'blob', mimeType: mimeMap[af.type] });
+    const baseName = af.name.replace(/\.[^.]+$/, '');
+    const outFileName = `${baseName}_${state.tgtLang}.${af.type}`;
+    state.translatedBlob = { blob: outBlob, fileName: outFileName };
+
+    const previewText = previewLines.join('\n');
+    state.lastResult = {
+      source: `[${af.type.toUpperCase()}] ${af.name}`,
+      translation: previewText,
+      pinyin: '',
+      detectedLang: state.srcLang === 'auto' ? 'en' : state.srcLang,
+      tgtLang: state.tgtLang,
+      tone: state.tone,
+      isDirectFile: true
+    };
+
+    renderTranslationResult();
+    addHistory({ ...state.lastResult, translation: previewText.slice(0, 1000) });
+    $('tokenInfo').textContent = `直接翻訳: 入力 ${fmtNum(inTok)} / 出力 ${fmtNum(outTok)}`;
+    showToast(`✅ ${outFileName} の直接翻訳が完了しました！`);
+  }
+
+  // Download TXT & Print PDF
   $('btnDownloadTxt').addEventListener('click', () => {
     if (!state.lastResult?.translation) return;
     const blob = new Blob([state.lastResult.translation], { type: 'text/plain;charset=utf-8' });
@@ -2197,19 +2229,20 @@
     URL.revokeObjectURL(url);
   });
 
-  $('btnDownloadXlsx').addEventListener('click', () => {
-    if (!state.lastResult?.translation || typeof XLSX === 'undefined') return;
-    const lines = state.lastResult.translation.split(/\r?\n/);
-    const rows = lines.map(line => line.split('\t'));
-    const ws = XLSX.utils.aoa_to_sheet(rows);
-    const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Translated');
-    const baseName = (state.excelFileName || 'translated').replace(/\.[^.]+$/, '');
-    XLSX.writeFile(wb, `${baseName}_${state.lastResult.tgtLang}.xlsx`);
-    showToast('翻訳結果をExcelファイルとして保存しました');
+  $('btnPrintPdf').addEventListener('click', () => {
+    if (!state.lastResult?.translation) return;
+    const win = window.open('', '_blank');
+    if (!win) { showToast('ポップアップがブロックされました'); return; }
+    win.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><title>LingoFlow 翻訳結果</title>
+      <style>body{font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Meiryo",sans-serif;line-height:1.8;padding:32px;max-width:800px;margin:0 auto;white-space:pre-wrap;color:#111;font-size:14px;}
+      h2{font-size:16px;border-bottom:1px solid #ccc;padding-bottom:6px;margin-bottom:16px;}</style></head>
+      <body><h2>LingoFlow 翻訳結果 (${escapeHtml(state.lastResult.source)})</h2>${escapeHtml(state.lastResult.translation)}</body></html>`);
+    win.document.close();
+    win.focus();
+    setTimeout(() => win.print(), 250);
   });
 
-  // ===== 1. Translation View =====
+  // ===== 1. Translation View Controls =====
   function syncLangUI() {
     $('srcLang').value = state.srcLang;
     $('tgtLang').value = state.tgtLang;
@@ -2267,7 +2300,7 @@
     $('btnAnalyze').disabled = true;
     $('btnSaveSentence').disabled = true;
     $('btnDownloadTxt').disabled = true;
-    $('btnDownloadXlsx').disabled = true;
+    $('btnPrintPdf').disabled = true;
     $('analysisCard').classList.remove('show');
     $('tokenInfo').textContent = '';
     state.lastResult = null;
@@ -2315,8 +2348,8 @@
 
   async function runTranslate() {
     const srcText = $('sourceText').value.trim();
-    if (!srcText && !state.attachedPdf) {
-      showToast('翻訳するテキストを入力するか、ファイルを読み込んでください');
+    if (!srcText && !state.attachedFile) {
+      showToast('翻訳するテキストを入力するか、ファイルを選択してください');
       return;
     }
 
@@ -2325,27 +2358,34 @@
     btn.innerHTML = '<span class="spinner"></span> 翻訳中...';
     $('analysisCard').classList.remove('show');
     $('btnAnalyze').disabled = true;
+    state.translatedBlob = null;
 
-    const srcInstruction = state.srcLang === 'auto'
-      ? '原文の言語を日本語(ja)・英語(en)・中国語(zh)から自動判別してください。'
-      : `原文の言語は ${LANG_NAMES[state.srcLang]} (${state.srcLang}) です。`;
+    try {
+      // Direct Office File Translation (docx / xlsx / pptx)
+      if (state.attachedFile && ['docx', 'xlsx', 'pptx'].includes(state.attachedFile.type)) {
+        await runDirectOfficeTranslate(btn);
+        return;
+      }
 
-    const zhRule = state.tgtLang === 'zh'
-      ? '訳文は必ず中国語（簡体字）で出力し、pinyin フィールドに声調記号付きのピンインを入れてください。'
-      : 'pinyin フィールドは空文字 "" にしてください。';
+      const srcInstruction = state.srcLang === 'auto'
+        ? '原文の言語を日本語(ja)・英語(en)・中国語(zh)から自動判別してください。'
+        : `原文の言語は ${LANG_NAMES[state.srcLang]} (${state.srcLang}) です。`;
 
-    const excelHint = state.excelWorkbook
-      ? '\n※入力はExcelシートのタブ区切り（TSV）データです。行とタブ区切り構造を可能な限り維持したまま翻訳してください。'
-      : '';
+      const wantPinyin = state.tgtLang === 'zh' && showPinyinEnabled();
+      const zhRule = state.tgtLang === 'zh'
+        ? (wantPinyin
+          ? '訳文は必ず中国語（簡体字）で出力し、pinyin フィールドに声調記号付きのピンインを入れてください。'
+          : '訳文は必ず中国語（簡体字）で出力し、pinyin フィールドは必ず空文字 "" にしてください。')
+        : 'pinyin フィールドは空文字 "" にしてください。';
 
-    const glossaryRule = buildGlossaryInstruction(state.tgtLang);
+      const glossaryRule = buildGlossaryInstruction(state.tgtLang);
+      let parts;
 
-    let parts;
-    if (state.attachedPdf) {
-      const pageRange = $('pdfPageRange').value.trim();
-      const pageRule = pageRange ? `対象ページ: ${pageRange} ページ目のみを翻訳してください。` : '文書全体を漏らさず翻訳してください。';
-      const extraNote = srcText ? `\n追加指示: ${srcText}` : '';
-      const prompt = `あなたはプロの翻訳者です。添付のPDF文書を「${LANG_NAMES[state.tgtLang]} (${state.tgtLang})」へ翻訳してください。
+      if (state.attachedFile?.type === 'pdf') {
+        const pageRange = $('pdfPageRange').value.trim();
+        const pageRule = pageRange ? `対象ページ: ${pageRange} ページ目のみを翻訳してください。` : '文書全体を漏らさず翻訳してください。';
+        const extraNote = srcText ? `\n追加指示: ${srcText}` : '';
+        const prompt = `あなたはプロの翻訳者です。添付のPDF文書を「${LANG_NAMES[state.tgtLang]} (${state.tgtLang})」へ翻訳してください。
 ${srcInstruction}
 ${pageRule}
 トーン: ${TONE_DESC[state.tone]}
@@ -2353,44 +2393,43 @@ ${zhRule}${glossaryRule}${extraNote}
 必ず以下のJSON形式のみで返答してください:
 {
   "detectedLang": "ja" | "en" | "zh",
-  "translation": "翻訳結果のテキスト（段落や見出し構造を分かりやすく維持）",
-  "pinyin": "訳文が中国語の場合のみ声調付きピンイン、それ以外は空文字"
+  "translation": "翻訳結果のテキスト（見出しや段落構造を維持）",
+  "pinyin": "${wantPinyin ? '声調付きピンイン' : ''}"
 }`;
-      parts = [
-        { inline_data: { mime_type: 'application/pdf', data: state.attachedPdf.base64 } },
-        { text: prompt }
-      ];
-    } else {
-      const prompt = `あなたはプロの翻訳者です。
+        parts = [
+          { inline_data: { mime_type: 'application/pdf', data: state.attachedFile.base64 } },
+          { text: prompt }
+        ];
+      } else {
+        const prompt = `あなたはプロの翻訳者です。
 ${srcInstruction}
 以下の原文を「${LANG_NAMES[state.tgtLang]} (${state.tgtLang})」へ翻訳してください。
 トーン: ${TONE_DESC[state.tone]}
-${zhRule}${excelHint}${glossaryRule}
+${zhRule}${glossaryRule}
 必ず以下のJSON形式のみで返答してください:
 {
   "detectedLang": "ja" | "en" | "zh",
   "translation": "翻訳結果のテキスト",
-  "pinyin": "訳文が中国語の場合のみ声調付きピンイン、それ以外は空文字"
+  "pinyin": "${wantPinyin ? '声調付きピンイン' : ''}"
 }
 
 原文:
 ${srcText}`;
-      parts = [{ text: prompt }];
-    }
+        parts = [{ text: prompt }];
+      }
 
-    try {
       const { json, usage } = await callGemini(parts, true, 'translate');
       state.lastResult = {
-        source: state.attachedPdf ? `[PDF] ${state.attachedPdf.name}` : srcText,
+        source: state.attachedFile?.type === 'pdf' ? `[PDF] ${state.attachedFile.name}` : srcText,
         translation: json.translation || '',
-        pinyin: json.pinyin || '',
+        pinyin: wantPinyin ? (json.pinyin || '') : '',
         detectedLang: json.detectedLang || (state.srcLang === 'auto' ? 'en' : state.srcLang),
         tgtLang: state.tgtLang,
         tone: state.tone
       };
       renderTranslationResult();
       addHistory(state.lastResult);
-      if (usage) $('tokenInfo').textContent = `翻訳: 入力 ${fmtNum(usage.promptTokenCount)} / 出力 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('tokenInfo').textContent = `翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -2404,6 +2443,29 @@ ${srcText}`;
     if (!r) return;
     const area = $('targetArea');
     area.innerHTML = '';
+
+    // If direct translated office file is ready, show prominent download box
+    if (state.translatedBlob) {
+      const box = document.createElement('div');
+      box.className = 'direct-download-box';
+      box.innerHTML = `
+        <div style="font-weight:800; font-size:0.9rem; color:var(--success);">✅ 書式を維持した直接翻訳が完了しました</div>
+        <div style="font-size:0.78rem; color:var(--text-muted);">ファイル名: ${escapeHtml(state.translatedBlob.fileName)}</div>
+        <button class="btn-primary" id="btnDownloadDirectOffice" style="background:var(--success); align-self:flex-start;">
+          ⬇ 翻訳済みファイルをダウンロード
+        </button>
+      `;
+      box.querySelector('#btnDownloadDirectOffice').addEventListener('click', () => {
+        const url = URL.createObjectURL(state.translatedBlob.blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = state.translatedBlob.fileName;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+      area.appendChild(box);
+    }
+
     const txtNode = document.createElement('div');
     txtNode.textContent = r.translation;
     area.appendChild(txtNode);
@@ -2415,7 +2477,7 @@ ${srcText}`;
     area.appendChild(pBox);
 
     const pBtn = $('btnPinyinToggle');
-    if (r.tgtLang === 'zh' && r.pinyin) {
+    if (showPinyinEnabled() && r.tgtLang === 'zh' && r.pinyin) {
       pBtn.style.display = 'inline-flex';
       pBtn.classList.add('active');
       pBox.classList.add('show');
@@ -2423,10 +2485,12 @@ ${srcText}`;
       pBtn.style.display = 'none';
       pBtn.classList.remove('active');
     }
+
     $('btnAnalyze').disabled = false;
     $('btnSaveSentence').disabled = false;
     $('btnDownloadTxt').disabled = false;
-    $('btnDownloadXlsx').disabled = false;
+    $('btnPrintPdf').disabled = false;
+    if (state.attachedFile?.type === 'pdf') $('btnPrintPdf').style.display = 'inline-flex';
   }
 
   $('btnPinyinToggle').addEventListener('click', () => {
@@ -2447,13 +2511,16 @@ ${srcText}`;
 
     const studyLang = r.tgtLang !== 'ja' ? r.tgtLang : r.detectedLang;
     const studyLangName = LANG_NAMES[studyLang] || '外国語';
+    const pinRule = showPinyinEnabled()
+      ? '中国語は簡体字と声調付きピンインを使用してください。'
+      : '中国語は簡体字のみを使用し、ピンインは一切出力しないでください（readingも空文字）。';
 
     const prompt = `あなたは日本語話者向けの優秀な語学教師です。
 以下の翻訳ペアについて、学習者が「${studyLangName} (${studyLang})」を深く理解できるように日本語で解説してください。
-中国語が含まれる場合は必ず簡体字と声調付きピンインを使用してください。
+${pinRule}
 
-原文 (${r.detectedLang}): ${r.source.slice(0, 4000)}
-訳文 (${r.tgtLang}): ${r.translation.slice(0, 4000)}
+原文 (${r.detectedLang}): ${r.source.slice(0, 3500)}
+訳文 (${r.tgtLang}): ${r.translation.slice(0, 3500)}
 トーン: ${TONE_DESC[r.tone]}
 
 必ず以下のJSON形式のみで返答してください:
@@ -2466,7 +2533,7 @@ ${srcText}`;
     {
       "word": "学習対象言語(${studyLang})の重要単語またはイディオム",
       "lang": "${studyLang}",
-      "reading": "英語なら発音記号、中国語なら声調付きピンイン、日本語なら読み",
+      "reading": "${studyLang === 'zh' && !showPinyinEnabled() ? '' : '英語なら発音記号、中国語ならピンイン、日本語なら読み'}",
       "pos": "品詞",
       "meaning": "日本語での意味",
       "note": "類義語との違いや使い分けのニュアンス",
@@ -2481,7 +2548,7 @@ ${srcText}`;
     try {
       const { json, usage } = await callGemini(prompt, true, 'analyze');
       renderAnalysis(json);
-      if (usage) $('tokenInfo').textContent = `解説: 入力 ${fmtNum(usage.promptTokenCount)} / 出力 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('tokenInfo').textContent = `解説: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -2501,16 +2568,14 @@ ${srcText}`;
       gList.appendChild(li);
     });
 
-    // Optional auto-add for extracted vocab
     let autoAddedCount = 0;
     if (state.prefs.autoAnalyzeVocab && Array.isArray(data.vocab)) {
       data.vocab.forEach(v => {
+        const reading = (v.lang === 'zh' && !showPinyinEnabled()) ? '' : (v.reading || '');
         if (v.word && addToDictionary({
-          word: v.word, lang: v.lang || 'en', reading: v.reading || '',
+          word: v.word, lang: v.lang || 'en', reading,
           meaning: v.meaning || '', note: v.note || '', example: v.example || '', autoAdded: true
-        }, true)) {
-          autoAddedCount++;
-        }
+        }, true)) autoAddedCount++;
       });
       if (autoAddedCount > 0) showToast(`✨ 重要語彙 ${autoAddedCount} 件をMy辞書へ自動追加しました`);
     }
@@ -2521,16 +2586,17 @@ ${srcText}`;
       const card = document.createElement('div');
       card.className = 'vocab-card';
       const exists = state.dictionary.some(d => d.word.toLowerCase() === (v.word || '').toLowerCase());
+      const showRead = !(v.lang === 'zh' && !showPinyinEnabled()) && v.reading;
       card.innerHTML = `
         <div class="vocab-top">
           <div>
             <div class="vocab-word">${escapeHtml(v.word)} <span class="vocab-pos">${escapeHtml(v.pos || '')}</span></div>
-            <div class="vocab-reading">${escapeHtml(v.reading || '')}</div>
+            ${showRead ? `<div class="vocab-reading">${escapeHtml(v.reading)}</div>` : ''}
           </div>
           <div style="display:flex; gap:4px;">
-            <button class="mini-btn btn-v-edict" title="電子辞書で詳しく引く">📖</button>
+            <button class="mini-btn btn-v-edict" title="電子辞書で引く">📖</button>
             <button class="mini-btn btn-v-speak" title="発音">🔊</button>
-            <button class="mini-btn btn-v-save ${exists ? 'active' : ''}">${exists ? '✓ 登録済' : '＋ 辞書'}</button>
+            <button class="mini-btn btn-v-save ${exists ? 'active' : ''}">${exists ? '✓済' : '＋辞書'}</button>
           </div>
         </div>
         <div class="vocab-meaning">${escapeHtml(v.meaning)}</div>
@@ -2541,8 +2607,12 @@ ${srcText}`;
       card.querySelector('.btn-v-speak').addEventListener('click', () => speakText(v.word, v.lang));
       const saveBtn = card.querySelector('.btn-v-save');
       saveBtn.addEventListener('click', () => {
-        addToDictionary({ word: v.word, lang: v.lang || 'en', reading: v.reading || '', meaning: v.meaning || '', note: v.note || '', example: v.example || '' });
-        saveBtn.textContent = '✓ 登録済';
+        addToDictionary({
+          word: v.word, lang: v.lang || 'en',
+          reading: showRead ? v.reading : '',
+          meaning: v.meaning || '', note: v.note || '', example: v.example || ''
+        });
+        saveBtn.textContent = '✓済';
         saveBtn.classList.add('active');
       });
       vGrid.appendChild(card);
@@ -2553,7 +2623,7 @@ ${srcText}`;
     (data.alternatives || []).forEach(a => {
       const div = document.createElement('div');
       div.className = 'alt-item';
-      div.innerHTML = `<div style="font-weight:700; margin-bottom:2px;">${escapeHtml(a.expression)}</div><div style="font-size:0.83rem; color:var(--text-muted);">${escapeHtml(a.note)}</div>`;
+      div.innerHTML = `<div style="font-weight:700; margin-bottom:2px;">${escapeHtml(a.expression)}</div><div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(a.note)}</div>`;
       aList.appendChild(div);
     });
     $('analysisCard').classList.add('show');
@@ -2572,7 +2642,7 @@ ${srcText}`;
   function jumpToEdict(word) {
     const clean = (word || '').trim();
     if (!clean) {
-      showToast('調べたい単語や熟語をドラッグ／長押しで選択してから押してください');
+      showToast('調べたい単語を選択してから押してください');
       return;
     }
     switchView('edict');
@@ -2606,17 +2676,17 @@ ${srcText}`;
     const area = $('edictChipsArea');
     area.innerHTML = '';
     if (state.edictCache.length === 0) {
-      area.innerHTML = '<span style="font-size:0.78rem; color:var(--text-muted);">📌 ピン留め・最近の検索がここに表示されます（キャッシュ済みの語はAPI消費なしで即表示）</span>';
+      area.innerHTML = '<span style="font-size:0.74rem; color:var(--text-muted);">📌 ピン留め・最近の検索（キャッシュ済は0 tokで即表示）</span>';
       return;
     }
     const sorted = [
       ...state.edictCache.filter(x => x.pinned),
-      ...state.edictCache.filter(x => !x.pinned).slice(0, 14)
+      ...state.edictCache.filter(x => !x.pinned).slice(0, 12)
     ];
     sorted.forEach(entry => {
       const chip = document.createElement('button');
       chip.className = `edict-chip ${entry.pinned ? 'pinned' : ''}`;
-      chip.innerHTML = `${entry.pinned ? '📌 ' : ''}${escapeHtml(entry.query)} <span class="chip-cnt">${entry.lookupCount || 1}回</span>`;
+      chip.innerHTML = `${entry.pinned ? '📌' : ''}${escapeHtml(entry.query)} <span class="chip-cnt">${entry.lookupCount || 1}</span>`;
       chip.addEventListener('click', () => {
         $('edictInput').value = entry.query;
         runEdictSearch(entry.query);
@@ -2631,18 +2701,17 @@ ${srcText}`;
     if ((entry.lookupCount || 1) >= th) {
       const d = entry.data;
       const firstEx = d.examples?.[0] ? `${d.examples[0].sentence} (${d.examples[0].translation})` : '';
+      const reading = (d.lang === 'zh' && !showPinyinEnabled()) ? '' : (d.phonetic || '');
       const added = addToDictionary({
         word: d.headword || entry.query,
         lang: d.lang || 'en',
-        reading: d.phonetic || '',
+        reading,
         meaning: d.shortMeaning || d.coreMeaning || '',
         note: d.coreMeaning || '',
         example: firstEx,
         autoAdded: true
       }, true);
-      if (added) {
-        showToast(`✨ ${entry.lookupCount}回検索したため「${d.headword || entry.query}」をMy辞書へ自動追加しました`);
-      }
+      if (added) showToast(`✨ ${entry.lookupCount}回検索したため「${d.headword || entry.query}」をMy辞書へ自動追加しました`);
     }
   }
 
@@ -2650,7 +2719,6 @@ ${srcText}`;
     const query = (typeof forceWord === 'string' ? forceWord : $('edictInput').value).trim();
     if (!query) { showToast('調べる単語・フレーズを入力してください'); return; }
 
-    // Cache hit: increment lookupCount & check auto-add rule
     const cached = state.edictCache.find(x => x.query.toLowerCase() === query.toLowerCase());
     if (cached) {
       cached.lookupCount = (cached.lookupCount || 1) + 1;
@@ -2658,46 +2726,50 @@ ${srcText}`;
       saveEdictCache();
       state.currentEdict = cached;
       renderEdictResult(cached.data, cached.lookupCount);
-      $('edictTokenInfo').textContent = 'キャッシュ表示（0 tok）';
+      $('edictTokenInfo').textContent = 'キャッシュ (0 tok)';
       checkAutoAddEdict(cached);
       return;
     }
 
     const btn = $('btnEdictSearch');
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner"></span> 検索中...';
+    btn.innerHTML = '<span class="spinner"></span>';
 
-    const prompt = `あなたは物書堂の複数辞書（英和・和英・中日・日中・コーパス・類語辞典・語源辞典）を統合したような最高水準の電子辞書AIです。
-ユーザーが検索した語句「${query}」について、日本語話者向けに詳しく構造化して解説してください。
-- 検索語が英語・中国語ならそのまま見出し語として解説。中国語は必ず簡体字と声調付きピンインを使用。
-- 検索語が日本語なら、最も代表的な英語訳と中国語訳（簡体字＋ピンイン）を並列提示しつつ、例文・類語・コロケーションを解説。
+    const pinRule = showPinyinEnabled()
+      ? '中国語は簡体字と声調付きピンインを使用してください。'
+      : '中国語は簡体字のみを使用し、ピンインは一切出力しないでください（phoneticやreadingも空文字）。';
+
+    const prompt = `あなたは物書堂の複数辞書（英和・和英・中日・日中・コーパス・類語辞典・語源辞典）を統合した最高水準の電子辞書AIです。
+検索語句「${query}」について、日本語話者向けに詳しく構造化して解説してください。
+- ${pinRule}
+- 日本語が検索された場合は、主要英訳と中国語訳を並列提示して解説してください。
 
 必ず以下のJSON形式のみで返答してください:
 {
   "headword": "見出し語",
   "lang": "en" | "zh" | "ja",
-  "phonetic": "英語なら発音記号（米/英）、中国語なら声調付きピンイン、日本語なら主要英訳・中訳と発音",
-  "coreMeaning": "この語句の核となるコアイメージ（1〜2文で本質をわかりやすく）",
-  "shortMeaning": "単語帳登録用の簡潔な日本語訳（1行）",
+  "phonetic": "英語なら発音記号、中国語なら${showPinyinEnabled() ? '声調付きピンイン' : '空文字'}、日本語なら主要英訳・中訳",
+  "coreMeaning": "核となるコアイメージ（1〜2文）",
+  "shortMeaning": "単語帳登録用の簡潔な日本語訳",
   "senses": [
     { "pos": "品詞", "definitions": ["語義1", "語義2"] }
   ],
   "examples": [
     {
       "scene": "日常" | "ビジネス" | "技術",
-      "sentence": "実用的な例文（検索語が日本語の場合は英語または中国語の例文）",
-      "reading": "中国語例文の場合のみピンイン、それ以外は空文字",
+      "sentence": "実用的な例文",
+      "reading": "${showPinyinEnabled() ? '中国語例文の場合のみピンイン、それ以外は空文字' : ''}",
       "translation": "自然な日本語訳"
     }
   ],
   "synonyms": [
-    { "word": "類義語（発音/ピンイン付き）", "diff": "見出し語との決定的なニュアンス・使い分けの違い" }
+    { "word": "類義語", "diff": "見出し語との決定的なニュアンス・使い分けの違い" }
   ],
   "antonyms": ["対義語や関連表現（簡単な訳付き）"],
   "collocations": [
-    { "phrase": "よく一緒に使われるコロケーションやイディオム", "meaning": "日本語の意味", "example": "短い使用例" }
+    { "phrase": "コロケーションやイディオム", "meaning": "日本語の意味", "example": "短い使用例" }
   ],
-  "etymology": "語源・語根・漢字の成り立ちなど、記憶に定着しやすい解説"
+  "etymology": "語源・語根・漢字の成り立ちなど、記憶のフックになる解説"
 }`;
 
     try {
@@ -2708,15 +2780,13 @@ ${srcText}`;
       saveEdictCache();
       state.currentEdict = entry;
       renderEdictResult(json, entry.lookupCount);
-      if (usage) {
-        $('edictTokenInfo').textContent = `辞書検索: 入力 ${fmtNum(usage.promptTokenCount)} / 出力 ${fmtNum(usage.candidatesTokenCount)}`;
-      }
+      if (usage) $('edictTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
       checkAutoAddEdict(entry);
     } catch (err) {
       showToast(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = '🔍 辞書を引く';
+      btn.textContent = '🔍 検索';
     }
   }
 
@@ -2726,15 +2796,17 @@ ${srcText}`;
 
     $('edLangTag').textContent = (d.lang || 'EN').toUpperCase();
     $('edHeadword').textContent = d.headword || '';
-    $('edLookupBadge').textContent = `検索 ${lookupCount}回目`;
-    $('edPhonetic').textContent = d.phonetic || '';
+    $('edLookupBadge').textContent = `${lookupCount}回目`;
+    const hideZhPhonetic = d.lang === 'zh' && !showPinyinEnabled();
+    $('edPhonetic').textContent = hideZhPhonetic ? '' : (d.phonetic || '');
+    $('edPhonetic').style.display = (!hideZhPhonetic && d.phonetic) ? 'block' : 'none';
+
     $('btnEdPin').classList.toggle('active', !!state.currentEdict?.pinned);
-    $('btnEdPin').textContent = state.currentEdict?.pinned ? '📌 ピン留め中' : '📌 ピン留め';
+    $('btnEdPin').textContent = state.currentEdict?.pinned ? '📌済' : '📌ピン';
 
     const alreadyInDict = state.dictionary.some(x => x.word.toLowerCase() === (d.headword || '').toLowerCase());
-    $('btnEdSaveMyDict').textContent = alreadyInDict ? '✓ My辞書に登録済' : '⭐ My辞書に登録';
+    $('btnEdSaveMyDict').textContent = alreadyInDict ? '✓登録済' : '⭐My辞書';
 
-    // Tab 1
     $('edCoreMeaning').textContent = d.coreMeaning || '';
     const sensesEl = $('edSenses');
     sensesEl.innerHTML = '';
@@ -2748,14 +2820,15 @@ ${srcText}`;
     const exEl = $('edExamples');
     exEl.innerHTML = '';
     (d.examples || []).forEach(ex => {
+      const showExRead = showPinyinEnabled() && ex.reading;
       const row = document.createElement('div');
       row.className = 'example-row';
       row.innerHTML = `
         <div>
           <span class="scene-tag">${escapeHtml(ex.scene || '例文')}</span>
-          <div style="font-weight:700; font-size:0.95rem;">${escapeHtml(ex.sentence)}</div>
-          ${ex.reading ? `<div style="font-size:0.8rem; color:var(--primary);">${escapeHtml(ex.reading)}</div>` : ''}
-          <div style="font-size:0.85rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(ex.translation)}</div>
+          <div style="font-weight:700; font-size:0.92rem;">${escapeHtml(ex.sentence)}</div>
+          ${showExRead ? `<div style="font-size:0.78rem; color:var(--primary);">${escapeHtml(ex.reading)}</div>` : ''}
+          <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(ex.translation)}</div>
         </div>
         <button class="mini-btn" title="例文を読み上げ">🔊</button>
       `;
@@ -2763,7 +2836,6 @@ ${srcText}`;
       exEl.appendChild(row);
     });
 
-    // Tab 2
     const synEl = $('edSynonyms');
     synEl.innerHTML = '';
     (d.synonyms || []).forEach(s => {
@@ -2786,7 +2858,6 @@ ${srcText}`;
       $('edAntonymsSec').style.display = 'none';
     }
 
-    // Tab 3
     const colEl = $('edCollocations');
     colEl.innerHTML = '';
     (d.collocations || []).forEach(c => {
@@ -2794,10 +2865,10 @@ ${srcText}`;
       card.className = 'vocab-card';
       card.innerHTML = `
         <div class="vocab-top">
-          <div class="vocab-word" style="font-size:0.96rem;">${escapeHtml(c.phrase)}</div>
+          <div class="vocab-word" style="font-size:0.94rem;">${escapeHtml(c.phrase)}</div>
           <div style="display:flex; gap:4px;">
             <button class="mini-btn btn-c-speak">🔊</button>
-            <button class="mini-btn btn-c-save">＋ 辞書</button>
+            <button class="mini-btn btn-c-save">＋辞書</button>
           </div>
         </div>
         <div class="vocab-meaning">${escapeHtml(c.meaning)}</div>
@@ -2807,14 +2878,10 @@ ${srcText}`;
       const sBtn = card.querySelector('.btn-c-save');
       sBtn.addEventListener('click', () => {
         addToDictionary({
-          word: c.phrase,
-          lang: d.lang === 'ja' ? 'en' : (d.lang || 'en'),
-          reading: '',
-          meaning: c.meaning,
-          note: `「${d.headword}」のコロケーション`,
-          example: c.example || ''
+          word: c.phrase, lang: d.lang === 'ja' ? 'en' : (d.lang || 'en'),
+          reading: '', meaning: c.meaning, note: `「${d.headword}」のコロケーション`, example: c.example || ''
         });
-        sBtn.textContent = '✓ 登録済';
+        sBtn.textContent = '✓済';
         sBtn.classList.add('active');
       });
       colEl.appendChild(card);
@@ -2833,33 +2900,26 @@ ${srcText}`;
     state.currentEdict.pinned = !state.currentEdict.pinned;
     saveEdictCache();
     $('btnEdPin').classList.toggle('active', state.currentEdict.pinned);
-    $('btnEdPin').textContent = state.currentEdict.pinned ? '📌 ピン留め中' : '📌 ピン留め';
+    $('btnEdPin').textContent = state.currentEdict.pinned ? '📌済' : '📌ピン';
     showToast(state.currentEdict.pinned ? 'ピン留めしました' : 'ピン留めを解除しました');
   });
   $('btnEdSaveMyDict').addEventListener('click', () => {
     const d = state.currentEdict?.data;
     if (!d) return;
     const firstEx = d.examples?.[0] ? `${d.examples[0].sentence} (${d.examples[0].translation})` : '';
+    const reading = (d.lang === 'zh' && !showPinyinEnabled()) ? '' : (d.phonetic || '');
     addToDictionary({
-      word: d.headword,
-      lang: d.lang || 'en',
-      reading: d.phonetic || '',
-      meaning: d.shortMeaning || d.coreMeaning || '',
-      note: d.coreMeaning || '',
-      example: firstEx
+      word: d.headword, lang: d.lang || 'en', reading,
+      meaning: d.shortMeaning || d.coreMeaning || '', note: d.coreMeaning || '', example: firstEx
     });
-    $('btnEdSaveMyDict').textContent = '✓ My辞書に登録済';
+    $('btnEdSaveMyDict').textContent = '✓登録済';
   });
 
-  // ===== 3. Writing Correction View =====
-  document.querySelectorAll('#corrLangPresets .pill-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#corrLangPresets .pill-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.corrLang = btn.dataset.clang;
-      $('corrInputLabel').textContent = state.corrLang === 'en' ? 'あなたの英作文' : 'あなたの中作文';
-    });
-  });
+  // ===== 3. Writing Correction View (Auto-detect EN/ZH) =====
+  function guessCorrLang(text) {
+    return /[\u4e00-\u9fff]/.test(text) ? 'zh' : 'en';
+  }
+
   document.querySelectorAll('#corrTonePresets .pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       document.querySelectorAll('#corrTonePresets .pill-btn').forEach(b => b.classList.remove('active'));
@@ -2867,11 +2927,23 @@ ${srcText}`;
       state.corrTone = btn.dataset.ctone;
     });
   });
-  $('corrText').addEventListener('input', () => { $('corrCharCount').textContent = `${$('corrText').value.length} 文字`; });
+
+  $('corrText').addEventListener('input', () => {
+    const val = $('corrText').value;
+    $('corrCharCount').textContent = `${val.length} 文字`;
+    if (val.trim()) {
+      const g = guessCorrLang(val);
+      $('corrAutoLangBadge').textContent = g === 'zh' ? '✨ 自動判別: 中国語' : '✨ 自動判別: 英語';
+    } else {
+      $('corrAutoLangBadge').textContent = '✨ 英語 / 中国語 自動判別';
+    }
+  });
+
   $('btnClearCorr').addEventListener('click', () => {
     $('corrText').value = '';
     $('corrIntent').value = '';
     $('corrCharCount').textContent = '0 文字';
+    $('corrAutoLangBadge').textContent = '✨ 英語 / 中国語 自動判別';
     $('corrResultArea').innerHTML = '<span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>';
     $('corrDetailCard').classList.remove('show');
     $('btnSaveCorrToDict').disabled = true;
@@ -2879,7 +2951,7 @@ ${srcText}`;
     state.lastCorr = null;
   });
   $('btnSpeakCorr').addEventListener('click', () => {
-    if (state.lastCorr?.corrected) speakText(state.lastCorr.corrected, state.corrLang);
+    if (state.lastCorr?.corrected) speakText(state.lastCorr.corrected, state.corrDetectedLang || 'en');
   });
   $('btnCopyCorr').addEventListener('click', () => {
     if (!state.lastCorr?.corrected) return;
@@ -2895,9 +2967,10 @@ ${srcText}`;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> 添削中...';
 
-    const langName = state.corrLang === 'en' ? '英語' : '中国語（簡体字）';
+    const wantPinyin = showPinyinEnabled();
     const prompt = `あなたは日本語話者向けのネイティブ語学講師です。
-学習者が書いた以下の${langName}を添削し、日本語で丁寧に解説してください。
+学習者が書いた以下の文章が「英語(en)」か「中国語(zh)」かを自動判別し、その言語のネイティブ表現へ添削して日本語で丁寧に解説してください。
+中国語の場合は必ず簡体字を使用してください。
 目標トーン: ${TONE_DESC[state.corrTone]}
 ${intent ? `学習者が伝えたい日本語の意図: ${intent}` : ''}
 
@@ -2906,12 +2979,13 @@ ${text}
 
 必ず以下のJSON形式のみで返答してください:
 {
+  "detectedLang": "en" | "zh",
   "corrected": "ネイティブが自然に使う修正後の文章",
-  "pinyin": "中国語の場合のみ声調付きピンイン、英語なら空文字",
+  "pinyin": "${wantPinyin ? '中国語の場合のみ声調付きピンイン、英語なら空文字' : ''}",
   "jpMeaning": "修正後の文章の自然な日本語訳",
   "score": 0から100の整数,
   "overall": "総評（1〜2文）",
-  "goodPoints": "元の文章で良かった点・通じる表現の褒めポイント",
+  "goodPoints": "元の文章で良かった点・通じる表現",
   "fixes": [
     { "point": "修正箇所（例: ○○ → △△）", "reason": "なぜ直したのか、文法・ニュアンスの解説" }
   ],
@@ -2923,12 +2997,15 @@ ${text}
     try {
       const { json, usage } = await callGemini(prompt, true, 'correct');
       state.lastCorr = json;
+      state.corrDetectedLang = json.detectedLang || guessCorrLang(text);
+      $('corrAutoLangBadge').textContent = state.corrDetectedLang === 'zh' ? '✨ 判定: 中国語' : '✨ 判定: 英語';
+
       const area = $('corrResultArea');
       area.innerHTML = '';
       const d1 = document.createElement('div');
       d1.textContent = json.corrected || '';
       area.appendChild(d1);
-      if (state.corrLang === 'zh' && json.pinyin) {
+      if (wantPinyin && state.corrDetectedLang === 'zh' && json.pinyin) {
         const pb = document.createElement('div');
         pb.className = 'pinyin-box show';
         pb.textContent = json.pinyin;
@@ -2936,7 +3013,7 @@ ${text}
       }
       if (json.jpMeaning) {
         const jp = document.createElement('div');
-        jp.style.cssText = 'margin-top:10px; font-size:0.86rem; color:var(--text-muted);';
+        jp.style.cssText = 'margin-top:8px; font-size:0.84rem; color:var(--text-muted);';
         jp.textContent = `日本語訳: ${json.jpMeaning}`;
         area.appendChild(jp);
       }
@@ -2958,18 +3035,18 @@ ${text}
       (json.alternatives || []).forEach(a => {
         const div = document.createElement('div');
         div.className = 'alt-item';
-        div.innerHTML = `<div style="font-weight:700;">${escapeHtml(a.expression)}</div><div style="font-size:0.83rem; color:var(--text-muted);">${escapeHtml(a.note)}</div>`;
+        div.innerHTML = `<div style="font-weight:700;">${escapeHtml(a.expression)}</div><div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(a.note)}</div>`;
         aList.appendChild(div);
       });
 
       $('corrDetailCard').classList.add('show');
       $('btnSaveCorrToDict').disabled = false;
-      if (usage) $('corrTokenInfo').textContent = `添削: 入力 ${fmtNum(usage.promptTokenCount)} / 出力 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('corrTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = '✍️ ネイティブ添削を実行';
+      btn.textContent = '✍️ ネイティブ添削';
     }
   });
 
@@ -2977,8 +3054,8 @@ ${text}
     if (!state.lastCorr?.corrected) return;
     addToDictionary({
       word: state.lastCorr.corrected,
-      lang: state.corrLang,
-      reading: state.lastCorr.pinyin || '',
+      lang: state.corrDetectedLang || 'en',
+      reading: (state.corrDetectedLang === 'zh' && !showPinyinEnabled()) ? '' : (state.lastCorr.pinyin || ''),
       meaning: state.lastCorr.jpMeaning || $('corrIntent').value.trim() || '添削フレーズ',
       note: `元の文: ${$('corrText').value.trim()}`,
       example: ''
@@ -3020,10 +3097,11 @@ ${text}
     const r = state.lastResult;
     if (!r) return;
     const isTgtForeign = r.tgtLang !== 'ja';
+    const lang = isTgtForeign ? r.tgtLang : r.detectedLang;
     addToDictionary({
       word: isTgtForeign ? r.translation : r.source,
-      lang: isTgtForeign ? r.tgtLang : r.detectedLang,
-      reading: isTgtForeign ? (r.pinyin || '') : '',
+      lang,
+      reading: (isTgtForeign && lang === 'zh' && showPinyinEnabled()) ? (r.pinyin || '') : '',
       meaning: isTgtForeign ? r.source : r.translation,
       note: `トーン: ${TONE_DESC[r.tone]}`,
       example: ''
@@ -3050,19 +3128,20 @@ ${text}
     const container = $('dictList');
     container.innerHTML = '';
     if (list.length === 0) {
-      container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">該当する単語・フレーズがありません。<br>「📖 辞書」タブや翻訳解説、「＋ 手動追加」から登録できます。</div>';
+      container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;">該当する単語・フレーズがありません。<br>「📖辞書」タブや翻訳解説、「＋追加」から登録できます。</div>';
       return;
     }
     list.forEach(item => {
       const due = isDue(item);
+      const showRead = !(item.lang === 'zh' && !showPinyinEnabled()) && item.reading;
       const card = document.createElement('div');
       card.className = `dict-card ${item.srsLevel >= 5 ? 'mastered' : (due ? 'due' : '')}`;
       card.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-          <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:5px;">
+          <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
             <span class="lang-tag">${item.lang.toUpperCase()}</span>
-            <span class="srs-tag ${due ? 'due' : ''}">Lv.${item.srsLevel} ${due ? '🔥復習' : '次回:' + item.nextReview.slice(5)}</span>
-            ${item.autoAdded ? '<span class="auto-tag">自動追加</span>' : ''}
+            <span class="srs-tag ${due ? 'due' : ''}">Lv.${item.srsLevel} ${due ? '🔥復習' : item.nextReview.slice(5)}</span>
+            ${item.autoAdded ? '<span class="auto-tag">自動</span>' : ''}
           </div>
           <div style="display:flex; gap:4px;">
             <button class="mini-btn btn-d-edict" title="電子辞書で引く">📖</button>
@@ -3070,16 +3149,16 @@ ${text}
             <button class="mini-btn btn-d-del" style="color:var(--danger);" title="削除">🗑</button>
           </div>
         </div>
-        <div style="font-size:1.06rem; font-weight:800;">${escapeHtml(item.word)}</div>
-        ${item.reading ? `<div style="font-size:0.84rem; color:var(--primary); font-weight:600;">${escapeHtml(item.reading)}</div>` : ''}
-        <div style="font-size:0.92rem; font-weight:600;">${escapeHtml(item.meaning)}</div>
-        ${item.note ? `<div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(item.note)}</div>` : ''}
+        <div style="font-size:1.02rem; font-weight:800;">${escapeHtml(item.word)}</div>
+        ${showRead ? `<div style="font-size:0.82rem; color:var(--primary); font-weight:600;">${escapeHtml(item.reading)}</div>` : ''}
+        <div style="font-size:0.9rem; font-weight:600;">${escapeHtml(item.meaning)}</div>
+        ${item.note ? `<div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(item.note)}</div>` : ''}
         ${item.example ? `<div class="vocab-example">${escapeHtml(item.example)}</div>` : ''}
       `;
       card.querySelector('.btn-d-edict').addEventListener('click', () => jumpToEdict(item.word));
       card.querySelector('.btn-d-speak').addEventListener('click', () => speakText(item.word, item.lang));
       card.querySelector('.btn-d-del').addEventListener('click', () => {
-        if (!confirm(`「${item.word}」をMy辞書から削除しますか？`)) return;
+        if (!confirm(`「${item.word}」を削除しますか？`)) return;
         state.dictionary = state.dictionary.filter(d => d.id !== item.id);
         saveDictionary();
         renderDictionary();
@@ -3117,9 +3196,10 @@ ${text}
     $('fcProgress').textContent = `${state.fcIndex + 1} / ${state.fcList.length}`;
     $('fcLangTag').textContent = item.lang.toUpperCase();
     const nextLv = Math.min(item.srsLevel + 1, 5);
-    $('fcSrsTag').textContent = `Lv.${item.srsLevel} → 次回 +${SRS_DAYS[nextLv]}日`;
+    $('fcSrsTag').textContent = `Lv.${item.srsLevel} → +${SRS_DAYS[nextLv]}日`;
     $('fcWord').textContent = item.word;
-    $('fcReading').textContent = item.reading || '';
+    const showRead = !(item.lang === 'zh' && !showPinyinEnabled()) && item.reading;
+    $('fcReading').textContent = showRead ? item.reading : '';
     $('fcMeaning').textContent = item.meaning;
     $('fcNote').textContent = item.note || '';
     $('fcExample').textContent = item.example || '';
@@ -3149,12 +3229,10 @@ ${text}
   });
   $('btnFcAgain').addEventListener('click', () => {
     const item = state.fcList[state.fcIndex];
-    item.srsLevel = 0;
-    item.nextReview = todayStr();
-    item.mastered = false;
+    item.srsLevel = 0; item.nextReview = todayStr(); item.mastered = false;
     saveDictionary();
     state.fcIndex = (state.fcIndex + 1) % state.fcList.length;
-    showToast('レベルをリセットしました（今日再復習）');
+    showToast('レベルリセット（今日再復習）');
     renderFlashcard();
   });
   $('btnFcGood').addEventListener('click', () => {
@@ -3168,32 +3246,28 @@ ${text}
     if (state.fcIndex >= state.fcList.length) state.fcIndex = 0;
     renderFlashcard();
   });
-  $('btnFcSkip').addEventListener('click', () => {
-    state.fcIndex = (state.fcIndex + 1) % state.fcList.length;
-    renderFlashcard();
-  });
+  $('btnFcSkip').addEventListener('click', () => { state.fcIndex = (state.fcIndex + 1) % state.fcList.length; renderFlashcard(); });
   $('btnFcShuffle').addEventListener('click', () => {
     state.fcList.sort(() => Math.random() - 0.5);
-    state.fcIndex = 0;
-    renderFlashcard();
-    showToast('シャッフルしました');
+    state.fcIndex = 0; renderFlashcard(); showToast('シャッフルしました');
   });
 
   // ===== AI Quiz Generator =====
   $('btnQuizMode').addEventListener('click', async () => {
     const list = getFilteredDict();
-    if (list.length === 0) { showToast('クイズを作るための単語をMy辞書に登録してください'); return; }
+    if (list.length === 0) { showToast('クイズを作る単語をMy辞書に登録してください'); return; }
     $('dictList').style.display = 'none';
     $('flashcardWrap').classList.remove('show');
     $('quizWrap').classList.add('show');
     $('quizTokenInfo').textContent = '';
-    $('quizBody').innerHTML = '<div style="text-align:center; padding:30px 0;"><span class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:24px; height:24px;"></span><div style="margin-top:10px; font-size:0.9rem; color:var(--text-muted);">AIがMy辞書の単語から穴埋め・4択クイズを作成中...</div></div>';
+    $('quizBody').innerHTML = '<div style="text-align:center; padding:26px 0;"><span class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:22px; height:22px;"></span><div style="margin-top:8px; font-size:0.86rem; color:var(--text-muted);">AIクイズを作成中...</div></div>';
 
     const sample = [...list].sort(() => Math.random() - 0.5).slice(0, 5);
     const wordsText = sample.map((w, i) => `${i+1}. [${w.lang}] ${w.word} (意味: ${w.meaning})`).join('\n');
+    const pinRule = showPinyinEnabled() ? '中国語の解説にはピンインを含めてください。' : '中国語は簡体字のみを使用しピンインは不要です。';
 
     const prompt = `あなたは語学教師です。以下の単語リストを使って、文脈の中で使い方を問う「穴埋め4択クイズ」を最大${sample.length}問作成してください。
-中国語の問題は簡体字を使用し、解説にピンインを含めてください。
+${pinRule}
 
 単語リスト:
 ${wordsText}
@@ -3214,15 +3288,13 @@ ${wordsText}
 
     try {
       const { json, usage } = await callGemini(prompt, true, 'quiz');
-      if (usage) $('quizTokenInfo').textContent = `入力 ${fmtNum(usage.promptTokenCount)} / 出力 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('quizTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
       state.quizQuestions = json.questions || [];
-      state.quizIndex = 0;
-      state.quizScore = 0;
+      state.quizIndex = 0; state.quizScore = 0;
       if (state.quizQuestions.length === 0) throw new Error('クイズを生成できませんでした');
       renderQuizQuestion();
     } catch (err) {
-      showToast(err.message);
-      closeStudyModes();
+      showToast(err.message); closeStudyModes();
     }
   });
 
@@ -3233,26 +3305,23 @@ ${wordsText}
     if (state.quizIndex >= qs.length) {
       $('quizProgress').textContent = 'クイズ結果';
       $('quizBody').innerHTML = `
-        <div style="text-align:center; padding:20px 0;">
-          <div style="font-size:2rem; font-weight:800; color:var(--primary); margin-bottom:8px;">${state.quizScore} / ${qs.length} 問正解！</div>
-          <div style="font-size:0.9rem; color:var(--text-muted); margin-bottom:18px;">正解した単語の復習スケジュール（SRS）を自動で延長しました。</div>
+        <div style="text-align:center; padding:18px 0;">
+          <div style="font-size:1.8rem; font-weight:800; color:var(--primary); margin-bottom:6px;">${state.quizScore} / ${qs.length} 問正解！</div>
+          <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">正解した単語の復習スケジュールを延長しました。</div>
           <button class="btn-primary" id="btnQuizRetry">もう一度クイズを作る</button>
-        </div>
-      `;
+        </div>`;
       $('btnQuizRetry').addEventListener('click', () => $('btnQuizMode').click());
       return;
     }
-
     const q = qs[state.quizIndex];
     $('quizProgress').textContent = `AIクイズ ${state.quizIndex + 1} / ${qs.length}`;
     $('quizBody').innerHTML = `
       <div class="quiz-q">${escapeHtml(q.sentence)}</div>
-      <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:14px;">訳: ${escapeHtml(q.translation)}</div>
+      <div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">訳: ${escapeHtml(q.translation)}</div>
       <div class="quiz-options" id="quizOpts"></div>
       <div class="quiz-exp" id="quizExp"></div>
       <button class="btn-primary" id="btnQuizNext" style="display:none; width:100%; justify-content:center;">次の問題へ →</button>
     `;
-
     const optsEl = $('quizOpts');
     (q.options || []).forEach((opt, idx) => {
       const b = document.createElement('button');
@@ -3277,13 +3346,12 @@ ${wordsText}
           if (allBtns[q.answerIndex]) allBtns[q.answerIndex].classList.add('correct');
         }
         const exp = $('quizExp');
-        exp.innerHTML = `<strong>${isCorrect ? '✅ 正解！' : '❌ 不正解'}</strong><div style="margin-top:4px;">${escapeHtml(q.explanation)}</div>`;
+        exp.innerHTML = `<strong>${isCorrect ? '✅ 正解！' : '❌ 不正解'}</strong><div style="margin-top:3px;">${escapeHtml(q.explanation)}</div>`;
         exp.classList.add('show');
         $('btnQuizNext').style.display = 'inline-flex';
       });
       optsEl.appendChild(b);
     });
-
     $('btnQuizNext').addEventListener('click', () => { state.quizIndex++; renderQuizQuestion(); });
   }
 
@@ -3295,11 +3363,8 @@ ${wordsText}
     const meaning = $('mMeaning').value.trim();
     if (!word || !meaning) { showToast('単語と意味を入力してください'); return; }
     addToDictionary({
-      lang: $('mLang').value,
-      word,
-      reading: $('mReading').value.trim(),
-      meaning,
-      example: $('mExample').value.trim()
+      lang: $('mLang').value, word, reading: $('mReading').value.trim(),
+      meaning, example: $('mExample').value.trim()
     });
     $('mWord').value = ''; $('mReading').value = ''; $('mMeaning').value = ''; $('mExample').value = '';
     $('manualDictModal').classList.remove('show');
@@ -3317,35 +3382,32 @@ ${wordsText}
     if (!src || !tgt) { showToast('原文の用語と訳語の両方を入力してください'); return; }
     state.glossary.unshift({ id: Date.now().toString(36), src, tgt, lang: $('gLang').value });
     $('gSrc').value = ''; $('gTgt').value = '';
-    saveGlossary();
-    renderGlossary();
-    showToast('用語集に登録しました');
+    saveGlossary(); renderGlossary(); showToast('用語集に登録しました');
   });
 
   function renderGlossary() {
     const container = $('glossaryList');
     container.innerHTML = '';
     if (state.glossary.length === 0) {
-      container.innerHTML = '<div class="empty-state">用語集はまだ登録されていません。<br>よく使う専門用語や固有名詞を登録すると翻訳時に優先適用されます。</div>';
+      container.innerHTML = '<div class="empty-state">用語集はまだ登録されていません。</div>';
       return;
     }
-    const langLabels = { all: '共通', en: '英語向け', zh: '中国語向け', ja: '日本語向け' };
+    const langLabels = { all: '共通', en: '英語', zh: '中国語', ja: '日本語' };
     state.glossary.forEach(g => {
       const div = document.createElement('div');
       div.className = 'glossary-item';
       div.innerHTML = `
-        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; font-size:0.86rem;">
           <span class="lang-tag">${langLabels[g.lang] || '共通'}</span>
           <strong>${escapeHtml(g.src)}</strong>
           <span style="color:var(--text-muted);">→</span>
           <strong style="color:var(--primary);">${escapeHtml(g.tgt)}</strong>
         </div>
-        <button class="mini-btn" style="color:var(--danger);">🗑 削除</button>
+        <button class="mini-btn" style="color:var(--danger);">🗑</button>
       `;
       div.querySelector('button').addEventListener('click', () => {
         state.glossary = state.glossary.filter(x => x.id !== g.id);
-        saveGlossary();
-        renderGlossary();
+        saveGlossary(); renderGlossary();
       });
       container.appendChild(div);
     });
@@ -3375,11 +3437,11 @@ ${wordsText}
       div.innerHTML = `
         <div class="history-meta">
           <span>${(h.detectedLang || 'auto').toUpperCase()} → ${(h.tgtLang || '').toUpperCase()} ・ ${h.timestamp}</span>
-          <span>クリックで復元</span>
+          <span>復元</span>
         </div>
         <div class="history-grid">
-          <div style="color:var(--text-muted);">${escapeHtml(h.source.slice(0, 200))}</div>
-          <div style="font-weight:600;">${escapeHtml(h.translation.slice(0, 200))}</div>
+          <div style="color:var(--text-muted);">${escapeHtml(h.source.slice(0, 180))}</div>
+          <div style="font-weight:600;">${escapeHtml(h.translation.slice(0, 180))}</div>
         </div>
       `;
       div.addEventListener('click', () => {
@@ -3393,7 +3455,7 @@ ${wordsText}
         syncLangUI();
         renderTranslationResult();
         switchView('translate');
-        showToast('履歴を翻訳画面に復元しました');
+        showToast('履歴を復元しました');
       });
       container.appendChild(div);
     });
@@ -3414,10 +3476,12 @@ ${wordsText}
     $('customModelInput').value = localStorage.getItem(KEYS.CUSTOM_MODEL) || '';
     $('customModelGroup').style.display = savedModel === 'custom' ? 'block' : 'none';
 
+    $('chkShowPinyin').checked = !!state.prefs.showPinyin;
     $('autoEdictThreshold').value = String(state.prefs.autoEdictThreshold ?? 2);
     $('autoAnalyzeVocab').checked = !!state.prefs.autoAnalyzeVocab;
     $('limitRpdInput').value = state.prefs.limitRpd || 500;
     $('limitTpmInput').value = state.prefs.limitTpm || 250000;
+    $('pasteJsonBox').style.display = 'none';
 
     $('settingsModal').classList.add('show');
   }
@@ -3433,16 +3497,9 @@ ${wordsText}
 
   $('btnPresetLimits').addEventListener('click', () => {
     const m = $('modelSelect').value;
-    if (m.includes('lite')) {
-      $('limitRpdInput').value = 500;
-      $('limitTpmInput').value = 250000;
-    } else if (m.includes('flash') || m.includes('hydrogen')) {
-      $('limitRpdInput').value = 20;
-      $('limitTpmInput').value = 250000;
-    } else {
-      $('limitRpdInput').value = 25;
-      $('limitTpmInput').value = 125000;
-    }
+    if (m.includes('lite')) { $('limitRpdInput').value = 500; $('limitTpmInput').value = 250000; }
+    else if (m.includes('flash') || m.includes('hydrogen')) { $('limitRpdInput').value = 20; $('limitTpmInput').value = 250000; }
+    else { $('limitRpdInput').value = 25; $('limitTpmInput').value = 125000; }
     showToast('選択中モデルの無料枠目安を入力しました');
   });
 
@@ -3452,6 +3509,7 @@ ${wordsText}
     localStorage.setItem(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
 
     state.prefs = {
+      showPinyin: $('chkShowPinyin').checked,
       autoEdictThreshold: Number($('autoEdictThreshold').value),
       autoAnalyzeVocab: $('autoAnalyzeVocab').checked,
       limitRpd: Math.max(1, Number($('limitRpdInput').value) || 500),
@@ -3460,6 +3518,8 @@ ${wordsText}
     localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
 
     updateStatusUI();
+    if (state.lastResult) renderTranslationResult();
+    if (state.currentEdict) renderEdictResult(state.currentEdict.data, state.currentEdict.lookupCount || 1);
     $('settingsModal').classList.remove('show');
     showToast('設定を保存しました');
   });
@@ -3471,18 +3531,28 @@ ${wordsText}
     updateStatusUI();
 
     const btn = $('btnTestApi');
-    btn.disabled = true;
-    btn.textContent = 'テスト中...';
+    btn.disabled = true; btn.textContent = 'テスト中...';
     try {
       await callGemini('Reply with just "OK".', false, null);
       showToast('✅ 接続成功！正常に利用できます');
     } catch (err) {
       showToast('❌ ' + err.message);
     } finally {
-      btn.disabled = false;
-      btn.textContent = '接続テスト';
+      btn.disabled = false; btn.textContent = '接続テスト';
     }
   });
+
+  function applyImportedJson(rawStr) {
+    const data = JSON.parse(rawStr);
+    if (Array.isArray(data.dictionary)) { state.dictionary = data.dictionary; saveDictionary(); }
+    if (Array.isArray(data.edictCache)) { state.edictCache = data.edictCache; saveEdictCache(); }
+    if (Array.isArray(data.glossary)) { state.glossary = data.glossary; saveGlossary(); }
+    if (Array.isArray(data.history)) { state.history = data.history; localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history)); }
+    if (data.prefs) { state.prefs = { ...defaultPrefs(), ...data.prefs }; localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); }
+    if (data.usage) { state.usage = { ...defaultUsage(), ...data.usage }; localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage)); }
+    updateStatusUI(); renderDictionary(); renderEdictChips(); renderGlossary(); renderHistory();
+    showToast('データを復元しました');
+  }
 
   $('btnExportJson').addEventListener('click', () => {
     const payload = {
@@ -3510,26 +3580,26 @@ ${wordsText}
     if (!file) return;
     const reader = new FileReader();
     reader.onload = ev => {
-      try {
-        const data = JSON.parse(ev.target.result);
-        if (Array.isArray(data.dictionary)) { state.dictionary = data.dictionary; saveDictionary(); }
-        if (Array.isArray(data.edictCache)) { state.edictCache = data.edictCache; saveEdictCache(); }
-        if (Array.isArray(data.glossary)) { state.glossary = data.glossary; saveGlossary(); }
-        if (Array.isArray(data.history)) { state.history = data.history; localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history)); }
-        if (data.prefs) { state.prefs = { ...defaultPrefs(), ...data.prefs }; localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); }
-        if (data.usage) { state.usage = { ...defaultUsage(), ...data.usage }; localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage)); }
-        updateStatusUI();
-        renderDictionary();
-        renderEdictChips();
-        renderGlossary();
-        renderHistory();
-        showToast('データを復元しました');
-      } catch {
-        showToast('JSONファイルの読み込みに失敗しました');
-      }
+      try { applyImportedJson(ev.target.result); }
+      catch { showToast('JSONファイルの読み込みに失敗しました'); }
     };
     reader.readAsText(file);
     e.target.value = '';
+  });
+
+  $('btnTogglePasteJson').addEventListener('click', () => {
+    const box = $('pasteJsonBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  });
+  $('btnRunPasteRestore').addEventListener('click', () => {
+    try {
+      applyImportedJson($('pasteJsonArea').value.trim());
+      $('pasteJsonArea').value = '';
+      $('pasteJsonBox').style.display = 'none';
+      $('settingsModal').classList.remove('show');
+    } catch {
+      showToast('有効なJSONテキストを貼り付けてください');
+    }
   });
 
   // ===== Utils =====
