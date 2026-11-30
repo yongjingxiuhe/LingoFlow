@@ -912,6 +912,114 @@
     background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); font-size: 0.86rem;
   }
 
+
+  /* AI Q&A Mini-Chat Panel */
+  .qa-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    margin-top: 12px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .qa-card.show { display: block; }
+  .qa-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 9px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--border);
+  }
+  .qa-title {
+    font-size: 0.88rem;
+    font-weight: 800;
+    color: var(--primary);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .qa-saved-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .qa-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .qa-chip {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 0.74rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .qa-chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .qa-messages {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 360px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    padding-right: 2px;
+  }
+  .qa-messages:empty { display: none; margin-bottom: 0; }
+  .qa-msg {
+    padding: 9px 12px;
+    border-radius: 10px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-width: 92%;
+  }
+  .qa-msg.user {
+    align-self: flex-end;
+    background: var(--primary);
+    color: #fff;
+    border-bottom-right-radius: 3px;
+  }
+  .qa-msg.ai {
+    align-self: flex-start;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-bottom-left-radius: 3px;
+  }
+  .qa-msg.ai code {
+    background: var(--primary-soft);
+    color: var(--primary);
+    padding: 1px 4px;
+    border-radius: 4px;
+    font-size: 0.84em;
+  }
+  .qa-input-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .qa-input-row input {
+    flex: 1;
+    min-width: 0;
+    padding: 8px 11px;
+    font-size: 0.88rem;
+    background: var(--surface-2);
+  }
+
   /* ==================== スマホ向け大幅コンパクト化 ==================== */
   @media (max-width: 768px) {
     header { padding: 0 8px; }
@@ -954,6 +1062,10 @@
 
     .glossary-form { grid-template-columns: 1fr; }
     .history-grid { grid-template-columns: 1fr; }
+    .qa-card { padding: 10px 11px; }
+    .qa-chip { font-size: 0.7rem; padding: 3px 7px; }
+    .qa-msg { font-size: 0.84rem; max-width: 96%; }
+
   }
 </style>
 </head>
@@ -1122,6 +1234,28 @@
         <div class="alt-list" id="anAlts"></div>
       </div>
     </div>
+
+    <!-- 翻訳結果へのAI質問パネル -->
+    <div class="qa-card" id="transQaCard">
+      <div class="qa-header">
+        <div class="qa-title">💬 この翻訳についてAIに質問</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="token-info" id="transQaToken"></span>
+          <button class="mini-btn" id="btnClearTransQa">クリア</button>
+        </div>
+      </div>
+      <div class="qa-chips" data-qa-target="translate">
+        <button class="qa-chip" data-q="なぜこの語彙や表現を選んだのですか？他の候補との違いも教えてください。">なぜこの語彙？</button>
+        <button class="qa-chip" data-q="もっと丁寧でフォーマルな表現に言い換えてください。">もっと丁寧に</button>
+        <button class="qa-chip" data-q="もっとカジュアルで自然な会話表現に言い換えてください。">カジュアルに</button>
+        <button class="qa-chip" data-q="直訳した場合と今回の訳のニュアンスの違いを教えてください。">直訳との違いは？</button>
+      </div>
+      <div class="qa-messages" id="transQaMessages"></div>
+      <div class="qa-input-row">
+        <input type="text" id="transQaInput" placeholder="例: なぜここで○○ではなく△△を使ったの？">
+        <button class="btn-primary" id="btnSendTransQa" style="padding:7px 13px;">送信</button>
+      </div>
+    </div>
   </section>
 
   <!-- ==================== 2. AI電子辞書ビュー ==================== -->
@@ -1197,6 +1331,29 @@
           <div class="analysis-title">🌱 語源・成り立ち</div>
           <div class="good-box" id="edEtymology"></div>
         </div>
+      </div>
+    </div>
+
+
+    <!-- 辞書内容へのAI質問パネル（履歴自動保存） -->
+    <div class="qa-card" id="edictQaCard">
+      <div class="qa-header">
+        <div class="qa-title">💬 この単語についてAIに質問 <span class="qa-saved-badge">💾 履歴自動保存</span></div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="token-info" id="edictQaToken"></span>
+          <button class="mini-btn" id="btnClearEdictQa">履歴クリア</button>
+        </div>
+      </div>
+      <div class="qa-chips" data-qa-target="edict">
+        <button class="qa-chip" data-q="挙がっている類義語との細かい使い分けを、具体的な場面を交えて教えてください。">類語の細かい使い分け</button>
+        <button class="qa-chip" data-q="ビジネスシーンやメールで使っても自然ですか？注意点があれば教えてください。">ビジネスで使える？</button>
+        <button class="qa-chip" data-q="日本人学習者がやりがちな誤用や注意点を教えてください。">よくある誤用は？</button>
+        <button class="qa-chip" data-q="実践的な例文をさらに3つ（日本語訳付きで）作ってください。">例文をもう3つ</button>
+      </div>
+      <div class="qa-messages" id="edictQaMessages"></div>
+      <div class="qa-input-row">
+        <input type="text" id="edictQaInput" placeholder="例: ○○と△△のニュアンスの違いを詳しく教えて">
+        <button class="btn-primary" id="btnSendEdictQa" style="padding:7px 13px;">送信</button>
       </div>
     </div>
 
@@ -1278,6 +1435,28 @@
       <div class="analysis-section">
         <div class="analysis-title">💡 別の自然な表現</div>
         <div class="alt-list" id="corrAlts"></div>
+      </div>
+    </div>
+
+    <!-- 作文添削へのAI質問パネル -->
+    <div class="qa-card" id="corrQaCard">
+      <div class="qa-header">
+        <div class="qa-title">💬 この添削についてAIに質問</div>
+        <div style="display:flex; align-items:center; gap:6px;">
+          <span class="token-info" id="corrQaToken"></span>
+          <button class="mini-btn" id="btnClearCorrQa">クリア</button>
+        </div>
+      </div>
+      <div class="qa-chips" data-qa-target="correct">
+        <button class="qa-chip" data-q="なぜその修正が必要だったのか、もう少し詳しく教えてください。">なぜここを直した？</button>
+        <button class="qa-chip" data-q="元の表現のままネイティブに言ったら通じますか？どんな印象を与えますか？">元の文でも通じる？</button>
+        <button class="qa-chip" data-q="よりフォーマルなビジネス向けの言い換えを教えてください。">もっとフォーマルに</button>
+        <button class="qa-chip" data-q="ネイティブがよく使う別の自然な表現を2〜3個教えてください。">別の自然な表現</button>
+      </div>
+      <div class="qa-messages" id="corrQaMessages"></div>
+      <div class="qa-input-row">
+        <input type="text" id="corrQaInput" placeholder="例: なぜここでは○○ではなく△△の方が自然なの？">
+        <button class="btn-primary" id="btnSendCorrQa" style="padding:7px 13px;">送信</button>
       </div>
     </div>
   </section>
@@ -1616,7 +1795,8 @@
       analyze:   { reqs: 0, inTok: 0, outTok: 0 },
       edict:     { reqs: 0, inTok: 0, outTok: 0 },
       correct:   { reqs: 0, inTok: 0, outTok: 0 },
-      quiz:      { reqs: 0, inTok: 0, outTok: 0 }
+      quiz:      { reqs: 0, inTok: 0, outTok: 0 },
+      qa:        { reqs: 0, inTok: 0, outTok: 0 }
     },
     recentMinute: []
   });
@@ -1653,11 +1833,13 @@
     tgtLang: 'ja',
     tone: 'natural',
     lastResult: null,
+    transQa: [],
     attachedFile: null,      // { type: 'pdf'|'docx'|'xlsx'|'pptx', name, size, file, base64? }
     translatedBlob: null,    // { blob, fileName }
     corrTone: 'natural',
     corrDetectedLang: 'en',
     lastCorr: null,
+    corrQa: [],
     currentEdict: null,
     edictCache: JSON.parse(localStorage.getItem(KEYS.EDICT_CACHE) || '[]'),
     dictionary: JSON.parse(localStorage.getItem(KEYS.DICT) || '[]'),
@@ -1680,6 +1862,7 @@
   });
   state.edictCache.forEach(e => {
     if (typeof e.lookupCount !== 'number') e.lookupCount = 1;
+    if (!Array.isArray(e.qaHistory)) e.qaHistory = [];
   });
 
   const LANG_NAMES = { auto: '自動判別', ja: '日本語', en: '英語', zh: '中国語' };
@@ -1694,7 +1877,8 @@
     analyze: '文法・語彙解説 (Step 2)',
     edict: 'AI電子辞書',
     correct: '作文添削',
-    quiz: 'AIクイズ生成'
+    quiz: 'AIクイズ生成',
+    qa: 'AI質問（翻訳/辞書/添削）'
   };
 
   const $ = id => document.getElementById(id);
@@ -1976,6 +2160,48 @@
       throw new Error('AIからの応答を解析できませんでした。もう一度お試しください。');
     }
   }
+
+  async function callGeminiChat(systemText, messages, featureKey = 'qa') {
+    const apiKey = getApiKey();
+    if (!apiKey) {
+      openSettings();
+      throw new Error('先に設定画面から Gemini APIキー を登録してください。');
+    }
+    const model = getActiveModel();
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+
+    const contents = messages.map(m => ({
+      role: m.role === 'user' ? 'user' : 'model',
+      parts: [{ text: m.text }]
+    }));
+
+    const body = {
+      systemInstruction: { parts: [{ text: systemText }] },
+      contents,
+      generationConfig: { temperature: 0.35 }
+    };
+
+    const res = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+      body: JSON.stringify(body)
+    });
+
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      const msg = data?.error?.message || `HTTP ${res.status}`;
+      if (res.status === 400 || res.status === 403) throw new Error(`APIキーまたはリクエストエラー: ${msg}`);
+      if (res.status === 404) throw new Error(`モデル「${model}」が見つかりません。設定でモデルを変更してください。`);
+      if (res.status === 429) throw new Error(`利用上限（レート制限）に達しました。少し待ってから再試行してください。`);
+      throw new Error(`APIエラー: ${msg}`);
+    }
+
+    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const usage = data?.usageMetadata || null;
+    if (featureKey) recordUsage(featureKey, usage);
+    return { text: rawText, usage };
+  }
+
 
   // ===== Direct Office File Translation Engine (Word / Excel / PPT) =====
   function clearAttachedFile() {
@@ -2302,6 +2528,10 @@ ${JSON.stringify(payload)}`;
     $('btnDownloadTxt').disabled = true;
     $('btnPrintPdf').disabled = true;
     $('analysisCard').classList.remove('show');
+    $('transQaCard').classList.remove('show');
+    $('transQaMessages').innerHTML = '';
+    $('transQaToken').textContent = '';
+    state.transQa = [];
     $('tokenInfo').textContent = '';
     state.lastResult = null;
   });
@@ -2357,6 +2587,10 @@ ${JSON.stringify(payload)}`;
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> 翻訳中...';
     $('analysisCard').classList.remove('show');
+    $('transQaCard').classList.remove('show');
+    $('transQaMessages').innerHTML = '';
+    $('transQaToken').textContent = '';
+    state.transQa = [];
     $('btnAnalyze').disabled = true;
     state.translatedBlob = null;
 
@@ -2491,6 +2725,8 @@ ${srcText}`;
     $('btnDownloadTxt').disabled = false;
     $('btnPrintPdf').disabled = false;
     if (state.attachedFile?.type === 'pdf') $('btnPrintPdf').style.display = 'inline-flex';
+    $('transQaCard').classList.add('show');
+    renderQaMessages('transQaMessages', state.transQa);
   }
 
   $('btnPinyinToggle').addEventListener('click', () => {
@@ -2686,7 +2922,8 @@ ${pinRule}
     sorted.forEach(entry => {
       const chip = document.createElement('button');
       chip.className = `edict-chip ${entry.pinned ? 'pinned' : ''}`;
-      chip.innerHTML = `${entry.pinned ? '📌' : ''}${escapeHtml(entry.query)} <span class="chip-cnt">${entry.lookupCount || 1}</span>`;
+      const hasQa = Array.isArray(entry.qaHistory) && entry.qaHistory.length > 0;
+      chip.innerHTML = `${entry.pinned ? '📌' : ''}${escapeHtml(entry.query)}${hasQa ? ' 💬' : ''} <span class="chip-cnt">${entry.lookupCount || 1}</span>`;
       chip.addEventListener('click', () => {
         $('edictInput').value = entry.query;
         runEdictSearch(entry.query);
@@ -2774,7 +3011,7 @@ ${pinRule}
 
     try {
       const { json, usage } = await callGemini(prompt, true, 'edict');
-      const entry = { query, data: json, pinned: false, lookupCount: 1, ts: Date.now() };
+      const entry = { query, data: json, pinned: false, lookupCount: 1, qaHistory: [], ts: Date.now() };
       state.edictCache = state.edictCache.filter(x => x.query.toLowerCase() !== query.toLowerCase());
       state.edictCache.unshift(entry);
       saveEdictCache();
@@ -2887,6 +3124,10 @@ ${pinRule}
       colEl.appendChild(card);
     });
     $('edEtymology').textContent = d.etymology || '語源情報はありません。';
+    if (state.currentEdict && !Array.isArray(state.currentEdict.qaHistory)) state.currentEdict.qaHistory = [];
+    $('edictQaCard').classList.add('show');
+    $('edictQaToken').textContent = '';
+    renderQaMessages('edictQaMessages', state.currentEdict?.qaHistory || []);
   }
 
   $('btnEdictSearch').addEventListener('click', () => runEdictSearch());
@@ -2946,6 +3187,10 @@ ${pinRule}
     $('corrAutoLangBadge').textContent = '✨ 英語 / 中国語 自動判別';
     $('corrResultArea').innerHTML = '<span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>';
     $('corrDetailCard').classList.remove('show');
+    $('corrQaCard').classList.remove('show');
+    $('corrQaMessages').innerHTML = '';
+    $('corrQaToken').textContent = '';
+    state.corrQa = [];
     $('btnSaveCorrToDict').disabled = true;
     $('corrTokenInfo').textContent = '';
     state.lastCorr = null;
@@ -3040,6 +3285,10 @@ ${text}
       });
 
       $('corrDetailCard').classList.add('show');
+      state.corrQa = [];
+      $('corrQaToken').textContent = '';
+      $('corrQaCard').classList.add('show');
+      renderQaMessages('corrQaMessages', state.corrQa);
       $('btnSaveCorrToDict').disabled = false;
       if (usage) $('corrTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
@@ -3600,6 +3849,179 @@ ${wordsText}
     } catch {
       showToast('有効なJSONテキストを貼り付けてください');
     }
+  });
+
+
+  // ===== AI Q&A Mini-Chat (Translate / Edict / Correction) =====
+  function formatQaText(str) {
+    let s = escapeHtml(str || '');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    return s;
+  }
+
+  function renderQaMessages(containerId, list) {
+    const el = $(containerId);
+    el.innerHTML = '';
+    (list || []).forEach(m => {
+      const div = document.createElement('div');
+      div.className = `qa-msg ${m.role === 'user' ? 'user' : 'ai'}`;
+      if (m.role === 'user') div.textContent = m.text;
+      else div.innerHTML = formatQaText(m.text);
+      el.appendChild(div);
+    });
+    if (list && list.length > 0) el.scrollTop = el.scrollHeight;
+  }
+
+  function buildQaSystemContext(mode) {
+    const pinRule = showPinyinEnabled()
+      ? '中国語を示す場合は簡体字と声調付きピンインを併記してください。'
+      : '中国語は簡体字のみを使用し、ピンインは一切書かないでください。';
+
+    if (mode === 'translate') {
+      const r = state.lastResult;
+      return `あなたは優秀なプロの翻訳者兼語学講師です。以下の翻訳結果に対するユーザーの追加質問に、日本語で分かりやすく簡潔に答えてください。
+${pinRule}
+【現在の翻訳情報】
+原文 (${r?.detectedLang || 'auto'}): ${(r?.source || '').slice(0, 3000)}
+訳文 (${r?.tgtLang || 'ja'}): ${(r?.translation || '').slice(0, 3000)}
+トーン: ${TONE_DESC[r?.tone] || '自然'}`;
+    }
+
+    if (mode === 'edict') {
+      const d = state.currentEdict?.data || {};
+      const sensesTxt = (d.senses || []).map(s => `[${s.pos}] ${(s.definitions || []).join(' / ')}`).join('\n');
+      const synTxt = (d.synonyms || []).map(s => `${s.word}: ${s.diff}`).join('\n');
+      const colTxt = (d.collocations || []).map(c => `${c.phrase} (${c.meaning})`).join(', ');
+      return `あなたは物書堂の辞書群を熟知した語学の専門家です。ユーザーが現在引いている以下の単語・辞書内容に対する質問（類語の細かい使い分け、語法、ビジネス適性、誤用、追加例文など）に、日本語で的確かつ分かりやすく答えてください。
+${pinRule}
+【現在の辞書見出し】
+見出し語: ${d.headword || ''} (${d.lang || ''})
+コアイメージ: ${d.coreMeaning || ''}
+語義:\n${sensesTxt}
+類義語:\n${synTxt}
+コロケーション: ${colTxt}`;
+    }
+
+    if (mode === 'correct') {
+      const c = state.lastCorr || {};
+      const fixesTxt = (c.fixes || []).map(f => `${f.point}: ${f.reason}`).join('\n');
+      return `あなたはネイティブの語学講師です。以下の作文添削結果に対するユーザーの追加質問に、日本語で丁寧に答えてください。
+${pinRule}
+【現在の添削情報】
+言語: ${state.corrDetectedLang === 'zh' ? '中国語' : '英語'}
+目標トーン: ${TONE_DESC[state.corrTone] || '自然'}
+元の作文: ${$('corrText').value.trim()}
+意図: ${$('corrIntent').value.trim() || '指定なし'}
+ネイティブ修正案: ${c.corrected || ''}
+修正ポイント:\n${fixesTxt}`;
+    }
+    return '日本語で簡潔かつ分かりやすく回答してください。';
+  }
+
+  async function sendQaQuestion(mode, customText) {
+    const cfg = {
+      translate: {
+        hasContext: () => !!state.lastResult,
+        getList: () => state.transQa,
+        inputId: 'transQaInput',
+        btnId: 'btnSendTransQa',
+        msgId: 'transQaMessages',
+        tokId: 'transQaToken',
+        onSave: null
+      },
+      edict: {
+        hasContext: () => !!state.currentEdict?.data,
+        getList: () => {
+          if (!Array.isArray(state.currentEdict.qaHistory)) state.currentEdict.qaHistory = [];
+          return state.currentEdict.qaHistory;
+        },
+        inputId: 'edictQaInput',
+        btnId: 'btnSendEdictQa',
+        msgId: 'edictQaMessages',
+        tokId: 'edictQaToken',
+        onSave: () => saveEdictCache()
+      },
+      correct: {
+        hasContext: () => !!state.lastCorr,
+        getList: () => state.corrQa,
+        inputId: 'corrQaInput',
+        btnId: 'btnSendCorrQa',
+        msgId: 'corrQaMessages',
+        tokId: 'corrQaToken',
+        onSave: null
+      }
+    }[mode];
+
+    if (!cfg || !cfg.hasContext()) {
+      showToast('先に結果を表示してから質問してください');
+      return;
+    }
+
+    const inp = $(cfg.inputId);
+    const qText = (typeof customText === 'string' ? customText : inp.value).trim();
+    if (!qText) { showToast('質問を入力してください'); return; }
+    if (typeof customText !== 'string') inp.value = '';
+
+    const list = cfg.getList();
+    list.push({ role: 'user', text: qText });
+    renderQaMessages(cfg.msgId, list);
+
+    const btn = $(cfg.btnId);
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    try {
+      const sysCtx = buildQaSystemContext(mode);
+      const { text, usage } = await callGeminiChat(sysCtx, list, 'qa');
+      list.push({ role: 'model', text: text || '回答を取得できませんでした。' });
+      renderQaMessages(cfg.msgId, list);
+      if (cfg.onSave) cfg.onSave();
+      if (usage) $(cfg.tokId).textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+    } catch (err) {
+      list.pop();
+      renderQaMessages(cfg.msgId, list);
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '送信';
+    }
+  }
+
+  // Wire QA buttons, Enter key, chips, and clear buttons
+  $('btnSendTransQa').addEventListener('click', () => sendQaQuestion('translate'));
+  $('transQaInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendQaQuestion('translate'); });
+  $('btnClearTransQa').addEventListener('click', () => {
+    state.transQa = [];
+    renderQaMessages('transQaMessages', state.transQa);
+    $('transQaToken').textContent = '';
+  });
+
+  $('btnSendEdictQa').addEventListener('click', () => sendQaQuestion('edict'));
+  $('edictQaInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendQaQuestion('edict'); });
+  $('btnClearEdictQa').addEventListener('click', () => {
+    if (!state.currentEdict) return;
+    if ((state.currentEdict.qaHistory || []).length > 0 && !confirm('この単語の質問履歴をクリアしますか？')) return;
+    state.currentEdict.qaHistory = [];
+    saveEdictCache();
+    renderQaMessages('edictQaMessages', []);
+    $('edictQaToken').textContent = '';
+    showToast('質問履歴をクリアしました');
+  });
+
+  $('btnSendCorrQa').addEventListener('click', () => sendQaQuestion('correct'));
+  $('corrQaInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendQaQuestion('correct'); });
+  $('btnClearCorrQa').addEventListener('click', () => {
+    state.corrQa = [];
+    renderQaMessages('corrQaMessages', state.corrQa);
+    $('corrQaToken').textContent = '';
+  });
+
+  document.querySelectorAll('.qa-chips .qa-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      const mode = chip.closest('.qa-chips')?.dataset.qaTarget;
+      if (mode) sendQaQuestion(mode, chip.dataset.q || chip.textContent);
+    });
   });
 
   // ===== Utils =====
