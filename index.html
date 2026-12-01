@@ -1655,6 +1655,158 @@
     gap: 8px;
   }
 
+  /* A vs B 2-Word Comparison Card */
+  .compare-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: none;
+  }
+  .compare-card.show { display: block; }
+  .compare-head {
+    padding: 13px 15px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .compare-title-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .compare-word-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 1.15rem;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .compare-word-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .compare-word-btn.word-a { border-left: 4px solid #2563eb; }
+  .compare-word-btn.word-b { border-left: 4px solid #7c3aed; }
+  .compare-vs-badge {
+    font-size: 0.78rem;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    padding: 2px 8px;
+    border-radius: 99px;
+    letter-spacing: 0.04em;
+  }
+  .compare-body { padding: 15px; }
+
+  .compare-table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+  }
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.86rem;
+    min-width: 440px;
+  }
+  .compare-table th, .compare-table td {
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+    line-height: 1.55;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table th {
+    background: var(--surface-2);
+    font-weight: 800;
+    font-size: 0.82rem;
+  }
+  .compare-table th.col-aspect { width: 22%; color: var(--text-muted); }
+  .compare-table th.col-a { width: 39%; color: #2563eb; border-top: 3px solid #2563eb; }
+  .compare-table th.col-b { width: 39%; color: #7c3aed; border-top: 3px solid #7c3aed; }
+  [data-theme="dark"] .compare-table th.col-a { color: #60a5fa; border-top-color: #60a5fa; }
+  [data-theme="dark"] .compare-table th.col-b { color: #a78bfa; border-top-color: #a78bfa; }
+  .compare-table td.aspect-cell {
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-2);
+  }
+
+  .compare-pair-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .compare-pair-card:last-child { margin-bottom: 0; }
+  .compare-ex-line {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    border-radius: 7px;
+    padding: 8px 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .compare-ex-line.line-b { border-left-color: var(--accent); }
+  .compare-ex-actions {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+
+  .pitfall-pair-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 0.86rem;
+  }
+  .pitfall-pair-card:last-child { margin-bottom: 0; }
+  .pitfall-ng {
+    color: var(--danger);
+    background: var(--danger-soft);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-weight: 600;
+  }
+  .pitfall-ok {
+    color: var(--success);
+    background: var(--success-soft);
+    padding: 5px 8px;
+    border-radius: 6px;
+    font-weight: 700;
+  }
+  .ex-action-col {
+    display: flex;
+    gap: 4px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+
   /* ==================== スマホ向け大幅コンパクト化 ==================== */
   @media (max-width: 768px) {
     header { padding: 0 8px; }
@@ -1694,6 +1846,9 @@
     .edict-head { padding: 10px 12px; }
     .edict-headword { font-size: 1.3rem; }
     .edict-panel { padding: 12px; }
+    .compare-head { padding: 10px 12px; }
+    .compare-body { padding: 12px; }
+    .compare-word-btn { font-size: 1rem; padding: 2px 8px; }
     .corr-panel { padding: 11px; }
     .corr-detail-head { padding: 10px 12px; }
     .syntax-chunk { padding: 5px 7px; }
@@ -1841,6 +1996,7 @@
         <div class="pane-footer">
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
             <button class="mini-btn" id="btnSaveSentence" disabled>⭐My辞書</button>
+            <button class="mini-btn" id="btnTransSyntax" disabled title="訳文を構文解析（SVOCM/中国語構文）へ送る">📐構文</button>
             <button class="mini-btn" id="btnDownloadTxt" disabled>⬇TXT</button>
             <button class="mini-btn" id="btnPrintPdf" style="display:none;" disabled>🖨PDF保存</button>
           </div>
@@ -1902,7 +2058,7 @@
   <section id="view-edict" class="view-section">
     <div class="control-card">
       <div class="edict-search-bar">
-        <input type="text" id="edictInput" placeholder="単語・熟語を入力（英 / 中 / 日）">
+        <input type="text" id="edictInput" placeholder="単語・熟語、または「A vs B」で2語徹底比較（英 / 中 / 日）">
         <button class="btn-primary" id="btnEdictSearch" style="padding:7px 12px;">🔍 検索</button>
       </div>
       <div class="edict-meta-row">
@@ -1999,6 +2155,72 @@
     </div>
 
 
+    <!-- 2語徹底比較カード（A vs B モード） -->
+    <div class="compare-card" id="edictCompareCard">
+      <div class="edict-nav-bar" id="compareNavBar">
+        <button class="mini-btn" id="btnCmpBack">← 戻る</button>
+        <div class="edict-breadcrumb" id="compareBreadcrumb"></div>
+      </div>
+
+      <div class="compare-head">
+        <div>
+          <div style="display:flex; align-items:center; gap:6px; margin-bottom:6px; flex-wrap:wrap;">
+            <span class="lang-tag" id="cmpLangTag">EN</span>
+            <span class="badge-level">⚖️ 2語徹底比較</span>
+            <span class="srs-tag" id="cmpLookupBadge">1回目</span>
+          </div>
+          <div class="compare-title-row">
+            <button class="compare-word-btn word-a" id="cmpWordABtn" title="タップで辞書へジャンプ">-</button>
+            <span class="compare-vs-badge">VS</span>
+            <button class="compare-word-btn word-b" id="cmpWordBBtn" title="タップで辞書へジャンプ">-</button>
+          </div>
+          <div style="font-size:0.74rem; color:var(--text-muted); margin-top:4px;" id="cmpPhonetics"></div>
+        </div>
+        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+          <button class="mini-btn" id="btnCmpPin">📌ピン</button>
+          <button class="mini-btn" id="btnCmpRefetch">🔄再生成</button>
+        </div>
+      </div>
+
+      <div class="compare-body">
+        <div class="analysis-section">
+          <div class="analysis-title">🎯 決定的な違い（一言まとめ）</div>
+          <div class="summary-box" id="cmpSummary"></div>
+        </div>
+
+        <div class="analysis-section">
+          <div class="analysis-title">📊 観点別 使い分け比較表</div>
+          <div class="compare-table-wrap">
+            <table class="compare-table">
+              <thead>
+                <tr>
+                  <th class="col-aspect">比較観点</th>
+                  <th class="col-a" id="cmpColA">A</th>
+                  <th class="col-b" id="cmpColB">B</th>
+                </tr>
+              </thead>
+              <tbody id="cmpTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="analysis-section">
+          <div class="analysis-title">💬 対比例文（🔊発音 / 📐構文解析へワンタップ連携）</div>
+          <div id="cmpExamples"></div>
+        </div>
+
+        <div class="analysis-section" id="cmpPitfallsSec">
+          <div class="analysis-title">⚠️ よくある誤用（NG例 → OK例）</div>
+          <div id="cmpPitfalls"></div>
+        </div>
+
+        <div class="analysis-section">
+          <div class="analysis-title">💡 迷ったときの判断ルール・覚え方</div>
+          <div class="good-box" id="cmpTips"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- 辞書内容へのAI質問パネル（履歴自動保存） -->
     <div class="qa-card" id="edictQaCard">
       <div class="qa-header">
@@ -2024,7 +2246,7 @@
     <div class="empty-state" id="edictEmpty">
       調べたい単語・フレーズを入力して「🔍 検索」を押してください。<br>
       「基本・例文」「類語・違い」「連語・語源」「英英 / 中中」をタブで切り替えられます。<br>
-      <span style="font-size:0.78rem;">💡 他のタブや例文中の単語を選択すると、フローティングボタンから即座に辞書へジャンプできます。</span>
+      <span style="font-size:0.78rem;">💡 例: <code>affect vs effect</code> や <code>必须 vs 必需</code> と入力すると「2語徹底比較モード」が開きます。他のタブの単語選択からも即ジャンプ可能です。</span>
     </div>
   </section>
 
@@ -2569,6 +2791,7 @@
       analyze:   { reqs: 0, inTok: 0, outTok: 0 },
       edict:     { reqs: 0, inTok: 0, outTok: 0 },
       edictMono: { reqs: 0, inTok: 0, outTok: 0 },
+      edictCompare: { reqs: 0, inTok: 0, outTok: 0 },
       correct:     { reqs: 0, inTok: 0, outTok: 0 },
       corrAnalyze: { reqs: 0, inTok: 0, outTok: 0 },
       quiz:        { reqs: 0, inTok: 0, outTok: 0 },
@@ -2686,6 +2909,7 @@
     analyze: '文法・語彙解説 (Step 2)',
     edict: 'AI電子辞書',
     edictMono: '英英・中中辞典 (オンデマンド)',
+    edictCompare: '2語徹底比較 (A vs B)',
     correct: '作文添削 (Step 1)',
     corrAnalyze: '作文構文・文法詳細 (Step 2)',
     quiz: 'AIクイズ生成',
@@ -3374,6 +3598,7 @@ ${JSON.stringify(payload)}`;
     $('btnPinyinToggle').style.display = 'none';
     $('btnAnalyze').disabled = true;
     $('btnSaveSentence').disabled = true;
+    $('btnTransSyntax').disabled = true;
     $('btnDownloadTxt').disabled = true;
     $('btnPrintPdf').disabled = true;
     $('analysisCard').classList.remove('show');
@@ -3571,6 +3796,7 @@ ${srcText}`;
 
     $('btnAnalyze').disabled = false;
     $('btnSaveSentence').disabled = false;
+    $('btnTransSyntax').disabled = !(r.tgtLang === 'en' || r.tgtLang === 'zh');
     $('btnDownloadTxt').disabled = false;
     $('btnPrintPdf').disabled = false;
     if (state.attachedFile?.type === 'pdf') $('btnPrintPdf').style.display = 'inline-flex';
@@ -3859,9 +4085,10 @@ ${pinRule}
     btn.addEventListener('click', () => switchEdictSubtab(btn.dataset.edtab));
   });
 
-  function updateEdictNavBar() {
-    const bar = $('edictNavBar');
-    const crumbEl = $('edictBreadcrumb');
+  function renderNavBarInto(barId, crumbId) {
+    const bar = $(barId);
+    const crumbEl = $(crumbId);
+    if (!bar || !crumbEl) return;
     const stack = state.edictNavStack || [];
     if (stack.length <= 1) {
       bar.classList.remove('show');
@@ -3891,13 +4118,20 @@ ${pinRule}
     });
   }
 
-  $('btnEdBack').addEventListener('click', () => {
+  function updateEdictNavBar() {
+    renderNavBarInto('edictNavBar', 'edictBreadcrumb');
+    renderNavBarInto('compareNavBar', 'compareBreadcrumb');
+  }
+
+  function goBackEdictNav() {
     if (state.edictNavStack.length <= 1) return;
     state.edictNavStack.pop();
     const prevWord = state.edictNavStack[state.edictNavStack.length - 1];
     $('edictInput').value = prevWord;
     runEdictSearch(prevWord, { pushHistory: false });
-  });
+  }
+  $('btnEdBack').addEventListener('click', goBackEdictNav);
+  $('btnCmpBack').addEventListener('click', goBackEdictNav);
 
   function saveEdictCache() {
     const pinned = state.edictCache.filter(x => x.pinned);
@@ -3924,7 +4158,8 @@ ${pinRule}
       chip.className = `edict-chip ${entry.pinned ? 'pinned' : ''}`;
       const hasQa = Array.isArray(entry.qaHistory) && entry.qaHistory.length > 0;
       const hasMono = !!entry.monolingual;
-      chip.innerHTML = `${entry.pinned ? '📌' : ''}${escapeHtml(entry.query)}${hasMono ? ' 🌐' : ''}${hasQa ? ' 💬' : ''} <span class="chip-cnt">${entry.lookupCount || 1}</span>`;
+      const cmpIcon = entry.isCompare ? '⚖️' : '';
+      chip.innerHTML = `${entry.pinned ? '📌' : ''}${cmpIcon}${escapeHtml(entry.query)}${hasMono ? ' 🌐' : ''}${hasQa ? ' 💬' : ''} <span class="chip-cnt">${entry.lookupCount || 1}</span>`;
       chip.addEventListener('click', () => {
         $('edictInput').value = entry.query;
         runEdictSearch(entry.query);
@@ -3964,12 +4199,266 @@ ${pinRule}
     updateEdictNavBar();
   }
 
+  function parseCompareQuery(q) {
+    const s = String(q || '').trim();
+    const m = s.match(/^(.+?)\s+(?:vs\.?|VS\.?|対|と|違い|／|\/)\s+(.+)$/);
+    if (!m) return null;
+    const a = m[1].trim();
+    const b = m[2].trim();
+    if (!a || !b || a.toLowerCase() === b.toLowerCase()) return null;
+    return { wordA: a, wordB: b, normalized: `${a} vs ${b}` };
+  }
+
+  function jumpToCompare(wordA, wordB) {
+    const a = (wordA || '').trim();
+    const b = (wordB || '').trim();
+    if (!a || !b) return;
+    const q = `${a} vs ${b}`;
+    hideSelectionPopup();
+    switchView('edict');
+    $('edictInput').value = q;
+    runEdictSearch(q);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async function runCompareSearch(wordA, wordB, opts = {}) {
+    const { pushHistory = true, forceRefresh = false } = opts;
+    const normQuery = `${wordA} vs ${wordB}`;
+    const revQuery = `${wordB} vs ${wordA}`;
+
+    if (!forceRefresh) {
+      const cached = state.edictCache.find(x =>
+        x.isCompare && (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase())
+      );
+      if (cached) {
+        cached.lookupCount = (cached.lookupCount || 1) + 1;
+        cached.ts = Date.now();
+        saveEdictCache();
+        state.currentEdict = cached;
+        if (pushHistory) pushEdictNav(cached.query);
+        else updateEdictNavBar();
+        renderCompareResult(cached.data, cached.lookupCount);
+        $('edictTokenInfo').textContent = '比較キャッシュ (0 tok)';
+        return;
+      }
+    }
+
+    const btn = $('btnEdictSearch');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>';
+
+    const isZh = /[\u4e00-\u9fff]/.test(wordA + wordB) && !/[\u3040-\u30ff]/.test(wordA + wordB);
+    const wantPin = showPinyinEnabled();
+    const pinRule = wantPin
+      ? '中国語は簡体字と声調付きピンインを使用してください。'
+      : '中国語は簡体字のみを使用し、ピンインは一切出力しないでください（phoneticやreadingも空文字）。';
+
+    const prompt = `あなたは物書堂の類語辞典・語法辞典を熟知したトップクラスの語学講師です。
+学習者が混同しやすい2語「${wordA}」と「${wordB}」の違いを、日本語で徹底的に分かりやすく比較解説してください。
+${pinRule}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "lang": "${isZh ? 'zh' : 'en'}",
+  "wordA": "${wordA}",
+  "wordB": "${wordB}",
+  "phoneticA": "Aの発音記号または${isZh && !wantPin ? '空文字' : '読み'}",
+  "phoneticB": "Bの発音記号または${isZh && !wantPin ? '空文字' : '読み'}",
+  "coreSummary": "2語の決定的な違いを一言〜2文でズバリ要約",
+  "rows": [
+    { "aspect": "コアイメージ・意味の核", "valA": "Aの解説", "valB": "Bの解説" },
+    { "aspect": "品詞・文法・語法", "valA": "Aの取る構文や前置詞など", "valB": "Bの取る構文や前置詞など" },
+    { "aspect": "ニュアンス・フォーマル度", "valA": "Aの印象・使用域", "valB": "Bの印象・使用域" },
+    { "aspect": "よく使うコロケーション", "valA": "Aの代表的な組み合わせ", "valB": "Bの代表的な組み合わせ" }
+  ],
+  "contrastExamples": [
+    {
+      "situation": "比較する場面（例: ビジネスメール / 日常会話）",
+      "sentenceA": "wordAを使った自然な例文",
+      "readingA": "${isZh && wantPin ? 'ピンイン' : ''}",
+      "jpA": "sentenceAの日本語訳",
+      "sentenceB": "wordBを使った自然な例文",
+      "readingB": "${isZh && wantPin ? 'ピンイン' : ''}",
+      "jpB": "sentenceBの日本語訳",
+      "point": "この2文のニュアンス・使い分けの違い（1文）"
+    }
+  ],
+  "pitfalls": [
+    {
+      "ng": "よくある間違いの文（❌）",
+      "ok": "正しい自然な文（✅）",
+      "reason": "なぜNGでなぜOKなのかの簡潔な解説"
+    }
+  ],
+  "memoryTip": "迷ったときに1秒で判断できる覚え方・見分け方のコツ"
+}`;
+
+    try {
+      const { json, usage } = await callGemini(prompt, true, 'edictCompare');
+      const existing = state.edictCache.find(x =>
+        x.isCompare && (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase())
+      );
+      const entry = {
+        query: `${json.wordA || wordA} vs ${json.wordB || wordB}`,
+        isCompare: true,
+        data: json,
+        monolingual: null,
+        pinned: existing ? !!existing.pinned : false,
+        lookupCount: existing ? (existing.lookupCount || 1) + 1 : 1,
+        qaHistory: existing && Array.isArray(existing.qaHistory) ? existing.qaHistory : [],
+        ts: Date.now()
+      };
+      state.edictCache = state.edictCache.filter(x =>
+        !(x.isCompare && (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase()))
+      );
+      state.edictCache.unshift(entry);
+      saveEdictCache();
+      state.currentEdict = entry;
+      if (pushHistory) pushEdictNav(entry.query);
+      else updateEdictNavBar();
+      renderCompareResult(json, entry.lookupCount);
+      if (usage) $('edictTokenInfo').textContent = `2語比較: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔍 検索';
+    }
+  }
+
+  function renderCompareResult(d, lookupCount = 1) {
+    $('edictEmpty').style.display = 'none';
+    $('edictCard').classList.remove('show');
+    $('edictCompareCard').classList.add('show');
+
+    const lang = d.lang || 'en';
+    const wA = d.wordA || '';
+    const wB = d.wordB || '';
+    $('cmpLangTag').textContent = lang.toUpperCase();
+    $('cmpLookupBadge').textContent = `${lookupCount}回目`;
+    $('cmpWordABtn').textContent = `📖 ${wA}`;
+    $('cmpWordBBtn').textContent = `📖 ${wB}`;
+    $('cmpWordABtn').onclick = () => jumpToEdict(wA);
+    $('cmpWordBBtn').onclick = () => jumpToEdict(wB);
+
+    const hideZhPin = lang === 'zh' && !showPinyinEnabled();
+    const phParts = [];
+    if (!hideZhPin && d.phoneticA) phParts.push(`${wA}: ${d.phoneticA}`);
+    if (!hideZhPin && d.phoneticB) phParts.push(`${wB}: ${d.phoneticB}`);
+    $('cmpPhonetics').textContent = phParts.join('  ／  ');
+
+    $('btnCmpPin').classList.toggle('active', !!state.currentEdict?.pinned);
+    $('btnCmpPin').textContent = state.currentEdict?.pinned ? '📌済' : '📌ピン';
+
+    $('cmpSummary').textContent = d.coreSummary || '';
+    $('cmpColA').textContent = wA;
+    $('cmpColB').textContent = wB;
+
+    const tbody = $('cmpTableBody');
+    tbody.innerHTML = '';
+    (d.rows || []).forEach(r => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td class="aspect-cell">${escapeHtml(r.aspect || '')}</td>
+        <td>${escapeHtml(r.valA || '')}</td>
+        <td>${escapeHtml(r.valB || '')}</td>`;
+      tbody.appendChild(tr);
+    });
+
+    const exWrap = $('cmpExamples');
+    exWrap.innerHTML = '';
+    (d.contrastExamples || []).forEach(ex => {
+      const card = document.createElement('div');
+      card.className = 'compare-pair-card';
+      const showPinA = showPinyinEnabled() && ex.readingA;
+      const showPinB = showPinyinEnabled() && ex.readingB;
+      card.innerHTML = `
+        ${ex.situation ? `<div><span class="scene-tag">${escapeHtml(ex.situation)}</span></div>` : ''}
+        <div class="compare-ex-line">
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#2563eb; margin-bottom:2px;">${escapeHtml(wA)}</div>
+            <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(ex.sentenceA || '')}</div>
+            ${showPinA ? `<div style="font-size:0.76rem; color:var(--primary);">${escapeHtml(ex.readingA)}</div>` : ''}
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(ex.jpA || '')}</div>
+          </div>
+          <div class="compare-ex-actions">
+            <button class="mini-btn btn-cmp-spk-a" title="読み上げ">🔊</button>
+            <button class="mini-btn btn-cmp-syn-a" title="この例文を構文解析(SVOCM)">📐構文</button>
+          </div>
+        </div>
+        <div class="compare-ex-line line-b">
+          <div>
+            <div style="font-size:0.72rem; font-weight:800; color:#7c3aed; margin-bottom:2px;">${escapeHtml(wB)}</div>
+            <div style="font-weight:700; font-size:0.9rem;">${escapeHtml(ex.sentenceB || '')}</div>
+            ${showPinB ? `<div style="font-size:0.76rem; color:var(--primary);">${escapeHtml(ex.readingB)}</div>` : ''}
+            <div style="font-size:0.8rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(ex.jpB || '')}</div>
+          </div>
+          <div class="compare-ex-actions">
+            <button class="mini-btn btn-cmp-spk-b" title="読み上げ">🔊</button>
+            <button class="mini-btn btn-cmp-syn-b" title="この例文を構文解析(SVOCM)">📐構文</button>
+          </div>
+        </div>
+        ${ex.point ? `<div style="font-size:0.8rem; color:var(--text); background:var(--primary-soft); padding:6px 9px; border-radius:6px;">💡 ${escapeHtml(ex.point)}</div>` : ''}
+      `;
+      card.querySelector('.btn-cmp-spk-a').addEventListener('click', () => speakText(ex.sentenceA, lang === 'zh' ? 'zh' : 'en-US'));
+      card.querySelector('.btn-cmp-spk-b').addEventListener('click', () => speakText(ex.sentenceB, lang === 'zh' ? 'zh' : 'en-US'));
+      card.querySelector('.btn-cmp-syn-a').addEventListener('click', () => analyzeSentenceInCorrectTab(ex.sentenceA, lang, ex.jpA));
+      card.querySelector('.btn-cmp-syn-b').addEventListener('click', () => analyzeSentenceInCorrectTab(ex.sentenceB, lang, ex.jpB));
+      exWrap.appendChild(card);
+    });
+
+    const pitWrap = $('cmpPitfalls');
+    pitWrap.innerHTML = '';
+    if (Array.isArray(d.pitfalls) && d.pitfalls.length > 0) {
+      $('cmpPitfallsSec').style.display = 'block';
+      d.pitfalls.forEach(p => {
+        const div = document.createElement('div');
+        div.className = 'pitfall-pair-card';
+        div.innerHTML = `
+          <div class="pitfall-ng">❌ ${escapeHtml(p.ng || '')}</div>
+          <div class="pitfall-ok">✅ ${escapeHtml(p.ok || '')}</div>
+          <div style="font-size:0.82rem; color:var(--text-muted);">${escapeHtml(p.reason || '')}</div>`;
+        pitWrap.appendChild(div);
+      });
+    } else {
+      $('cmpPitfallsSec').style.display = 'none';
+    }
+
+    $('cmpTips').textContent = d.memoryTip || '';
+
+    if (state.currentEdict && !Array.isArray(state.currentEdict.qaHistory)) state.currentEdict.qaHistory = [];
+    $('edictQaCard').classList.add('show');
+    $('edictQaToken').textContent = '';
+    renderQaMessages('edictQaMessages', state.currentEdict?.qaHistory || []);
+  }
+
+  $('btnCmpPin').addEventListener('click', () => {
+    if (!state.currentEdict) return;
+    state.currentEdict.pinned = !state.currentEdict.pinned;
+    saveEdictCache();
+    $('btnCmpPin').classList.toggle('active', state.currentEdict.pinned);
+    $('btnCmpPin').textContent = state.currentEdict.pinned ? '📌済' : '📌ピン';
+    showToast(state.currentEdict.pinned ? 'ピン留めしました' : 'ピン留めを解除しました');
+  });
+  $('btnCmpRefetch').addEventListener('click', () => {
+    const d = state.currentEdict?.data;
+    if (!d?.wordA || !d?.wordB) return;
+    runCompareSearch(d.wordA, d.wordB, { pushHistory: false, forceRefresh: true });
+  });
+
   async function runEdictSearch(forceWord, opts = {}) {
     const { pushHistory = true } = opts;
     const query = (typeof forceWord === 'string' ? forceWord : $('edictInput').value).trim();
     if (!query) { showToast('調べる単語・フレーズを入力してください'); return; }
 
-    const cached = state.edictCache.find(x => x.query.toLowerCase() === query.toLowerCase());
+    // Detect "A vs B" comparison query
+    const cmp = parseCompareQuery(query);
+    if (cmp) {
+      await runCompareSearch(cmp.wordA, cmp.wordB, { pushHistory });
+      return;
+    }
+
+    const cached = state.edictCache.find(x => !x.isCompare && x.query.toLowerCase() === query.toLowerCase());
     if (cached) {
       cached.lookupCount = (cached.lookupCount || 1) + 1;
       cached.ts = Date.now();
@@ -4106,7 +4595,10 @@ ${pinRule}
                 <div style="color:var(--text); font-weight:600;">${escapeHtml(s.example)}</div>
                 ${showPin && s.examplePinyin ? `<div style="font-size:0.76rem; color:var(--primary); margin-top:2px;">${escapeHtml(s.examplePinyin)}</div>` : ''}
               </div>
-              <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="zh">🔊</button>
+              <div class="ex-action-col">
+                <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="zh">🔊</button>
+                <button class="mini-btn btn-mono-syn" data-txt="${escapeHtml(s.example)}" data-lang="zh" title="この例文を構文解析">📐構文</button>
+              </div>
             </div>` : ''}
         </div>
       `).join('');
@@ -4142,6 +4634,9 @@ ${pinRule}
       body.querySelectorAll('.btn-mono-speak').forEach(b => {
         b.addEventListener('click', () => speakText(b.dataset.txt, b.dataset.lang || 'zh'));
       });
+      body.querySelectorAll('.btn-mono-syn').forEach(b => {
+        b.addEventListener('click', () => analyzeSentenceInCorrectTab(b.dataset.txt, 'zh', ''));
+      });
       return;
     }
 
@@ -4162,7 +4657,10 @@ ${pinRule}
         ${s.example ? `
           <div class="mono-ex">
             <div style="color:var(--text); font-style:italic;">"${escapeHtml(s.example)}"</div>
-            <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="en-US">🔊</button>
+            <div class="ex-action-col">
+              <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="en-US">🔊</button>
+              <button class="mini-btn btn-mono-syn" data-txt="${escapeHtml(s.example)}" data-lang="en" title="この例文をSVOCM構文解析">📐構文</button>
+            </div>
           </div>` : ''}
       </div>
     `).join('');
@@ -4180,7 +4678,10 @@ ${pinRule}
         ${s.example ? `
           <div class="mono-ex">
             <div style="color:var(--text);">• ${escapeHtml(s.example)}</div>
-            <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="en-US">🔊</button>
+            <div class="ex-action-col">
+              <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="en-US">🔊</button>
+              <button class="mini-btn btn-mono-syn" data-txt="${escapeHtml(s.example)}" data-lang="en" title="この例文をSVOCM構文解析">📐構文</button>
+            </div>
           </div>` : ''}
       </div>
     `).join('');
@@ -4232,6 +4733,9 @@ ${pinRule}
     $('btnRefetchMono').addEventListener('click', () => runEdictMonoFetch(true));
     body.querySelectorAll('.btn-mono-speak').forEach(b => {
       b.addEventListener('click', () => speakText(b.dataset.txt, b.dataset.lang || 'en-US'));
+    });
+    body.querySelectorAll('.btn-mono-syn').forEach(b => {
+      b.addEventListener('click', () => analyzeSentenceInCorrectTab(b.dataset.txt, 'en', ''));
     });
   }
 
@@ -4333,6 +4837,7 @@ Return ONLY valid JSON in this exact structure:
 
   function renderEdictResult(d, lookupCount = 1) {
     $('edictEmpty').style.display = 'none';
+    $('edictCompareCard').classList.remove('show');
     $('edictCard').classList.add('show');
 
     const lang = d.lang || 'en';
@@ -4453,9 +4958,13 @@ Return ONLY valid JSON in this exact structure:
           ${showExRead ? `<div style="font-size:0.78rem; color:var(--primary);">${escapeHtml(ex.reading)}</div>` : ''}
           <div style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(ex.translation)}</div>
         </div>
-        <button class="mini-btn" title="例文を読み上げ">🔊</button>
+        <div class="ex-action-col">
+          <button class="mini-btn btn-ex-spk" title="例文を読み上げ">🔊</button>
+          <button class="mini-btn btn-ex-syn" title="この例文を構文解析(SVOCM/中国語構文)">📐構文</button>
+        </div>
       `;
-      row.querySelector('button').addEventListener('click', () => speakText(ex.sentence, lang === 'zh' ? 'zh' : 'en-US'));
+      row.querySelector('.btn-ex-spk').addEventListener('click', () => speakText(ex.sentence, lang === 'zh' ? 'zh' : 'en-US'));
+      row.querySelector('.btn-ex-syn').addEventListener('click', () => analyzeSentenceInCorrectTab(ex.sentence, lang === 'zh' ? 'zh' : 'en', ex.translation));
       exEl.appendChild(row);
     });
 
@@ -4469,10 +4978,14 @@ Return ONLY valid JSON in this exact structure:
       li.innerHTML = `
         <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; flex-wrap:wrap;">
           <button class="jump-word-btn" title="「${escapeHtml(jumpWord)}」を辞書で引く">📖 ${escapeHtml(s.word)}</button>
-          <button class="mini-btn btn-syn-spk" title="発音">🔊</button>
+          <div style="display:flex; gap:4px;">
+            <button class="mini-btn btn-syn-cmp" title="「${escapeHtml(d.headword)}」と2語徹底比較">⚖️比較</button>
+            <button class="mini-btn btn-syn-spk" title="発音">🔊</button>
+          </div>
         </div>
         <div>${escapeHtml(s.diff)}</div>`;
       li.querySelector('.jump-word-btn').addEventListener('click', () => jumpToEdict(jumpWord));
+      li.querySelector('.btn-syn-cmp').addEventListener('click', () => jumpToCompare(d.headword, jumpWord));
       li.querySelector('.btn-syn-spk').addEventListener('click', () => speakText(jumpWord, lang === 'zh' ? 'zh' : 'en-US'));
       synEl.appendChild(li);
     });
@@ -4970,6 +5483,85 @@ ${corrText}
   }
 
   $('btnCorrAnalyze').addEventListener('click', runCorrAnalyze);
+
+  // Example / Translation -> Direct Step 2 Syntax Analysis (SVOCM / ZH) Bridge
+  async function analyzeSentenceInCorrectTab(sentence, langHint = '', jpHint = '') {
+    const clean = (sentence || '').trim();
+    if (!clean) { showToast('解析する文がありません'); return; }
+    const detected = (langHint === 'zh' || langHint === 'en') ? langHint : guessCorrLang(clean);
+
+    hideSelectionPopup();
+    switchView('correct');
+
+    $('corrText').value = clean;
+    $('corrIntent').value = jpHint || '';
+    $('corrCharCount').textContent = `${clean.length} 文字`;
+    state.corrDetectedLang = detected;
+    $('corrAutoLangBadge').textContent = detected === 'zh' ? '📐 例文構文解析: 中国語' : '📐 例文構文解析: 英語';
+
+    state.lastCorr = {
+      detectedLang: detected,
+      corrected: clean,
+      pinyin: '',
+      jpMeaning: jpHint || '',
+      score: 100,
+      overall: '例文・訳文の直接構文解析モード（Step 1をスキップしてトークン節約）',
+      goodPoints: '辞書・翻訳から連携された例文です。',
+      fixes: [],
+      alternatives: []
+    };
+    state.lastCorrAnalysis = null;
+    state.corrFixFilter = 'all';
+
+    const area = $('corrResultArea');
+    area.innerHTML = '';
+    const d1 = document.createElement('div');
+    d1.textContent = clean;
+    area.appendChild(d1);
+    if (jpHint) {
+      const jp = document.createElement('div');
+      jp.style.cssText = 'margin-top:8px; font-size:0.84rem; color:var(--text-muted);';
+      jp.textContent = `日本語訳: ${jpHint}`;
+      area.appendChild(jp);
+    }
+
+    $('corrScorePill').textContent = '📐 例文構文解析モード';
+    $('corrOverall').textContent = 'Step 2（SVOCM／構文要素＆文法詳細）を直接実行中';
+    $('corrDiffBox').innerHTML = `<span style="color:var(--primary); font-weight:700;">📐 例文の直接構文解析モード</span><div style="margin-top:4px;">${escapeHtml(clean)}</div>`;
+    $('corrGoodPoints').textContent = '辞書・翻訳から連携された例文です。「📐 構文解析」「📖 文法詳細」タブで構造を確認できます。';
+    renderCorrFixes();
+    $('corrAlts').innerHTML = '<div class="alt-item" style="color:var(--text-muted);">直接構文解析モードでは別表現は省略されます（必要に応じて「✍️ ネイティブ添削」を実行できます）。</div>';
+
+    $('corrAnalyzeBar').style.display = 'flex';
+    $('btnCorrAnalyze').disabled = false;
+    $('corrAnalyzeHint').textContent = detected === 'zh'
+      ? '※中国語の構文要素（主語・述語・目的語・状語・補語等）で分解・詳解'
+      : '※英文のSVOCM・修飾関係で分解・詳解';
+
+    $('corrDetailCard').classList.add('show');
+    state.corrQa = [];
+    $('corrQaToken').textContent = '';
+    $('corrQaCard').classList.add('show');
+    renderQaMessages('corrQaMessages', state.corrQa);
+    $('btnSaveCorrToDict').disabled = false;
+
+    switchCorrSubtab('syntax');
+    $('corrSyntaxBody').innerHTML = '<div style="text-align:center; padding:28px 0;"><span class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:22px; height:22px;"></span><div style="margin-top:8px; font-size:0.86rem; color:var(--text-muted);">構文解析＆文法詳細を生成中...</div></div>';
+    $('corrDetailCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    await runCorrAnalyze();
+  }
+
+  $('btnTransSyntax').addEventListener('click', () => {
+    const r = state.lastResult;
+    if (!r || !r.translation) return;
+    if (r.tgtLang !== 'en' && r.tgtLang !== 'zh') {
+      showToast('英語または中国語の訳文を構文解析できます');
+      return;
+    }
+    const jpHint = r.detectedLang === 'ja' ? r.source : '';
+    analyzeSentenceInCorrectTab(r.translation, r.tgtLang, jpHint);
+  });
 
   $('btnClearCorr').addEventListener('click', () => {
     $('corrText').value = '';
@@ -5586,7 +6178,10 @@ ${wordsText}
 
     updateStatusUI();
     if (state.lastResult) renderTranslationResult();
-    if (state.currentEdict) renderEdictResult(state.currentEdict.data, state.currentEdict.lookupCount || 1);
+    if (state.currentEdict) {
+      if (state.currentEdict.isCompare) renderCompareResult(state.currentEdict.data, state.currentEdict.lookupCount || 1);
+      else renderEdictResult(state.currentEdict.data, state.currentEdict.lookupCount || 1);
+    }
     $('settingsModal').classList.remove('show');
     showToast('設定を保存しました');
   });
@@ -5946,6 +6541,17 @@ ${pinRule}
     }
 
     if (mode === 'edict') {
+      if (state.currentEdict?.isCompare) {
+        const c = state.currentEdict.data || {};
+        const rowsTxt = (c.rows || []).map(r => `[${r.aspect}] ${c.wordA}: ${r.valA} / ${c.wordB}: ${r.valB}`).join('\n');
+        return `あなたは物書堂の類語辞典・語法辞典を熟知した語学の専門家です。ユーザーが現在閲覧している以下の2語比較に対する追加質問に、日本語で的確かつ分かりやすく答えてください。
+${pinRule}
+【現在の2語比較】
+対象: ${c.wordA || ''} vs ${c.wordB || ''} (${c.lang || ''})
+決定的な違い: ${c.coreSummary || ''}
+比較ポイント:\n${rowsTxt}
+判断のコツ: ${c.memoryTip || ''}`;
+      }
       const d = state.currentEdict?.data || {};
       const sensesTxt = (d.senses || []).map(s => `[${s.pos}] ${(s.definitions || []).join(' / ')}`).join('\n');
       const synTxt = (d.synonyms || []).map(s => `${s.word}: ${s.diff}`).join('\n');
