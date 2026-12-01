@@ -1072,6 +1072,305 @@
     font-size: 0.78rem;
   }
 
+  /* Grammarly-style Correction, Diff & Syntax Analysis (SVOCM / ZH) */
+  .corr-detail-card {
+    padding: 0;
+    overflow: hidden;
+  }
+  .corr-detail-head {
+    padding: 13px 15px;
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .corr-panel { display: none; padding: 15px; }
+  .corr-panel.active { display: block; }
+
+  .diff-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 11px 13px;
+    font-size: 0.94rem;
+    line-height: 1.85;
+    word-break: break-word;
+  }
+  .diff-del {
+    background: var(--danger-soft);
+    color: var(--danger);
+    text-decoration: line-through;
+    padding: 1px 4px;
+    border-radius: 4px;
+    margin: 0 1px;
+  }
+  .diff-ins {
+    background: var(--success-soft);
+    color: var(--success);
+    text-decoration: none;
+    border-bottom: 2px solid var(--success);
+    font-weight: 700;
+    padding: 1px 4px;
+    border-radius: 4px;
+    margin: 0 1px;
+  }
+  .corr-cat-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .corr-cat-pill {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    padding: 3px 9px;
+    border-radius: 99px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .corr-cat-pill:hover { border-color: var(--primary); color: var(--primary); }
+  .corr-cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .fix-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.88rem;
+  }
+  .fix-item.cat-correctness { border-left-color: var(--danger); }
+  .fix-item.cat-clarity     { border-left-color: var(--primary); }
+  .fix-item.cat-delivery    { border-left-color: var(--accent); }
+  .fix-item.cat-word_choice { border-left-color: var(--warning); }
+
+  .fix-cat-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    margin-bottom: 5px;
+  }
+  .fix-cat-badge.cat-correctness { background: var(--danger-soft); color: var(--danger); }
+  .fix-cat-badge.cat-clarity     { background: var(--primary-soft); color: var(--primary); }
+  .fix-cat-badge.cat-delivery    { background: var(--accent-soft); color: var(--accent); }
+  .fix-cat-badge.cat-word_choice { background: var(--warning-soft); color: var(--warning); }
+
+  .fix-diff-inline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 4px;
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  /* Syntax Analysis (SVOCM / ZH) */
+  .syntax-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+    padding: 8px 10px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.72rem;
+  }
+  .syntax-legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-weight: 700;
+  }
+  .syntax-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    display: inline-block;
+  }
+  .syntax-sentence-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 12px;
+  }
+  .syntax-sentence-card:last-child { margin-bottom: 0; }
+  .syntax-sent-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+    padding-bottom: 6px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .syntax-pattern-tag {
+    font-size: 0.72rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .syntax-chunks {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin: 10px 0;
+  }
+  .syntax-chunk {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--text-muted);
+    border-radius: 8px;
+    padding: 6px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 64px;
+    max-width: 100%;
+  }
+  .syntax-chunk-role {
+    font-size: 0.68rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+  }
+  .syntax-chunk-text {
+    font-size: 0.94rem;
+    font-weight: 700;
+    color: var(--text);
+    word-break: break-word;
+  }
+  .syntax-chunk-note {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+  }
+  .role-S    { border-top-color: #2563eb; }
+  .role-S .syntax-chunk-role    { color: #2563eb; }
+  .role-V    { border-top-color: #dc2626; }
+  .role-V .syntax-chunk-role    { color: #dc2626; }
+  .role-O    { border-top-color: #059669; }
+  .role-O .syntax-chunk-role    { color: #059669; }
+  .role-C    { border-top-color: #7c3aed; }
+  .role-C .syntax-chunk-role    { color: #7c3aed; }
+  .role-M    { border-top-color: #d97706; }
+  .role-M .syntax-chunk-role    { color: #d97706; }
+  .role-CONJ { border-top-color: #64748b; }
+  .role-CONJ .syntax-chunk-role { color: #64748b; }
+
+  [data-theme="dark"] .role-S    { border-top-color: #60a5fa; }
+  [data-theme="dark"] .role-S .syntax-chunk-role    { color: #60a5fa; }
+  [data-theme="dark"] .role-V    { border-top-color: #f87171; }
+  [data-theme="dark"] .role-V .syntax-chunk-role    { color: #f87171; }
+  [data-theme="dark"] .role-O    { border-top-color: #34d399; }
+  [data-theme="dark"] .role-O .syntax-chunk-role    { color: #34d399; }
+  [data-theme="dark"] .role-C    { border-top-color: #a78bfa; }
+  [data-theme="dark"] .role-C .syntax-chunk-role    { color: #a78bfa; }
+  [data-theme="dark"] .role-M    { border-top-color: #fbbf24; }
+  [data-theme="dark"] .role-M .syntax-chunk-role    { color: #fbbf24; }
+  [data-theme="dark"] .role-CONJ { border-top-color: #94a3b8; }
+  [data-theme="dark"] .role-CONJ .syntax-chunk-role { color: #94a3b8; }
+
+  .syntax-relations {
+    margin-top: 8px;
+    padding: 8px 10px;
+    background: var(--surface);
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    font-size: 0.8rem;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .syntax-rel-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 5px;
+  }
+  .syntax-rel-src {
+    font-weight: 700;
+    color: var(--warning);
+    background: var(--warning-soft);
+    padding: 0 5px;
+    border-radius: 4px;
+  }
+  .syntax-rel-tgt {
+    font-weight: 700;
+    color: var(--primary);
+    background: var(--primary-soft);
+    padding: 0 5px;
+    border-radius: 4px;
+  }
+
+  /* Detailed Grammar Cards */
+  .grammar-detail-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 13px;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .grammar-detail-card:last-child { margin-bottom: 0; }
+  .gd-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .gd-title { font-size: 0.94rem; font-weight: 800; color: var(--accent); }
+  .gd-rule { font-size: 0.86rem; line-height: 1.65; color: var(--text); }
+  .gd-pitfall {
+    background: var(--danger-soft);
+    border-left: 3px solid var(--danger);
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+  }
+  .gd-example {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-size: 0.84rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .step2-prompt-box {
+    text-align: center;
+    padding: 26px 14px;
+    background: var(--surface-2);
+    border: 1px dashed var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+
   /* ==================== スマホ向け大幅コンパクト化 ==================== */
   @media (max-width: 768px) {
     header { padding: 0 8px; }
@@ -1111,6 +1410,10 @@
     .edict-head { padding: 10px 12px; }
     .edict-headword { font-size: 1.3rem; }
     .edict-panel { padding: 12px; }
+    .corr-panel { padding: 11px; }
+    .corr-detail-head { padding: 10px 12px; }
+    .syntax-chunk { padding: 5px 7px; }
+    .syntax-chunk-text { font-size: 0.88rem; }
 
     .glossary-form { grid-template-columns: 1fr; }
     .history-grid { grid-template-columns: 1fr; }
@@ -1472,22 +1775,54 @@
       </div>
     </div>
 
-    <div class="analysis-card" id="corrDetailCard">
-      <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
+    <!-- Step 2: 構文解析＆文法詳細トリガーバー -->
+    <div class="analysis-bar" id="corrAnalyzeBar" style="display:none;">
+      <button class="btn-accent" id="btnCorrAnalyze" disabled>📐 構文解析＆文法詳細を解説する（Step 2）</button>
+      <span style="font-size:0.74rem; color:var(--text-muted);" id="corrAnalyzeHint">※修正後の文をSVOCM（中国語は構文要素）で分解・詳解</span>
+    </div>
+
+    <div class="analysis-card corr-detail-card" id="corrDetailCard">
+      <div class="corr-detail-head">
         <span class="score-pill" id="corrScorePill">自然度スコア: - / 100</span>
         <span style="font-size:0.84rem; color:var(--text-muted);" id="corrOverall"></span>
       </div>
-      <div class="analysis-section">
-        <div class="analysis-title">👍 良かった点</div>
-        <div class="good-box" id="corrGoodPoints"></div>
+
+      <!-- 3サブタブ（スマホでも3等分で収まる） -->
+      <div class="edict-subtabs" id="corrSubtabs">
+        <button class="edict-subtab active" data-corrtab="review">🔧 添削・差分</button>
+        <button class="edict-subtab" data-corrtab="syntax">📐 構文解析</button>
+        <button class="edict-subtab" data-corrtab="grammar">📖 文法詳細</button>
       </div>
-      <div class="analysis-section">
-        <div class="analysis-title">🔧 修正ポイント・文法解説</div>
-        <ul class="grammar-list" id="corrFixes"></ul>
+
+      <!-- タブ1: 添削・差分（Step 1） -->
+      <div class="corr-panel active" id="corrPanel-review">
+        <div class="analysis-section">
+          <div class="analysis-title">🔍 原文と修正文の差分</div>
+          <div class="diff-box" id="corrDiffBox"></div>
+        </div>
+        <div class="analysis-section">
+          <div class="analysis-title">🔧 カテゴリ別 修正ポイント（Grammarly風チェック）</div>
+          <div class="corr-cat-bar" id="corrCatBar"></div>
+          <ul class="grammar-list" id="corrFixes"></ul>
+        </div>
+        <div class="analysis-section">
+          <div class="analysis-title">👍 良かった点</div>
+          <div class="good-box" id="corrGoodPoints"></div>
+        </div>
+        <div class="analysis-section">
+          <div class="analysis-title">💡 別の自然な表現</div>
+          <div class="alt-list" id="corrAlts"></div>
+        </div>
       </div>
-      <div class="analysis-section">
-        <div class="analysis-title">💡 別の自然な表現</div>
-        <div class="alt-list" id="corrAlts"></div>
+
+      <!-- タブ2: 構文解析（Step 2: 英語SVOCM / 中国語構文要素） -->
+      <div class="corr-panel" id="corrPanel-syntax">
+        <div id="corrSyntaxBody"></div>
+      </div>
+
+      <!-- タブ3: 文法詳細（Step 2: ルール体系解説・誤用・応用） -->
+      <div class="corr-panel" id="corrPanel-grammar">
+        <div id="corrGrammarBody"></div>
       </div>
     </div>
 
@@ -1918,8 +2253,9 @@
       translate: { reqs: 0, inTok: 0, outTok: 0 },
       analyze:   { reqs: 0, inTok: 0, outTok: 0 },
       edict:     { reqs: 0, inTok: 0, outTok: 0 },
-      correct:   { reqs: 0, inTok: 0, outTok: 0 },
-      quiz:      { reqs: 0, inTok: 0, outTok: 0 },
+      correct:     { reqs: 0, inTok: 0, outTok: 0 },
+      corrAnalyze: { reqs: 0, inTok: 0, outTok: 0 },
+      quiz:        { reqs: 0, inTok: 0, outTok: 0 },
       qa:        { reqs: 0, inTok: 0, outTok: 0 }
     },
     recentMinute: []
@@ -1991,6 +2327,8 @@
     corrTone: 'natural',
     corrDetectedLang: 'en',
     lastCorr: null,
+    lastCorrAnalysis: null,
+    corrFixFilter: 'all',
     corrQa: [],
     currentEdict: null,
     edictCache: JSON.parse(localStorage.getItem(KEYS.EDICT_CACHE) || '[]'),
@@ -2029,7 +2367,8 @@
     translate: '翻訳（テキスト/ファイル）',
     analyze: '文法・語彙解説 (Step 2)',
     edict: 'AI電子辞書',
-    correct: '作文添削',
+    correct: '作文添削 (Step 1)',
+    corrAnalyze: '作文構文・文法詳細 (Step 2)',
     quiz: 'AIクイズ生成',
     qa: 'AI質問（翻訳/辞書/添削）'
   };
@@ -3342,10 +3681,30 @@ ${pinRule}
     $('btnEdSaveMyDict').textContent = '✓登録済';
   });
 
-  // ===== 3. Writing Correction View (Auto-detect EN/ZH) =====
+  // ===== 3. Writing Correction View (Auto-detect EN/ZH + Grammarly + Step 2 Syntax/Grammar) =====
+  const CORR_CATEGORIES = {
+    correctness: { label: '🔴 文法・スペル', short: '文法' },
+    clarity:     { label: '🔵 明瞭さ・簡潔さ', short: '明瞭さ' },
+    delivery:    { label: '🟣 自然さ・トーン', short: '自然さ' },
+    word_choice: { label: '🟠 語彙・コロケーション', short: '語彙' }
+  };
+
   function guessCorrLang(text) {
     return /[\u4e00-\u9fff]/.test(text) ? 'zh' : 'en';
   }
+
+  function switchCorrSubtab(tabName) {
+    document.querySelectorAll('#corrSubtabs .edict-subtab').forEach(b => {
+      b.classList.toggle('active', b.dataset.corrtab === tabName);
+    });
+    document.querySelectorAll('.corr-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `corrPanel-${tabName}`);
+    });
+  }
+
+  document.querySelectorAll('#corrSubtabs .edict-subtab').forEach(btn => {
+    btn.addEventListener('click', () => switchCorrSubtab(btn.dataset.corrtab));
+  });
 
   document.querySelectorAll('#corrTonePresets .pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
@@ -3366,6 +3725,360 @@ ${pinRule}
     }
   });
 
+  // LCS-based Diff Engine (Word-level for EN, Char/Word-level for ZH)
+  function tokenizeForDiff(str, lang) {
+    if (lang === 'zh') {
+      return (str || '').match(/[A-Za-z0-9]+|\s+|./gu) || [];
+    }
+    return (str || '').match(/[A-Za-z0-9'’-]+|\s+|[^\w\s]/gu) || [];
+  }
+
+  function buildDiffHtml(origStr, corrStr, lang) {
+    const a = tokenizeForDiff(origStr, lang);
+    const b = tokenizeForDiff(corrStr, lang);
+    if (a.length * b.length > 250000) {
+      return `<div><span class="diff-del">${escapeHtml(origStr)}</span></div><div style="margin-top:6px;"><span class="diff-ins">${escapeHtml(corrStr)}</span></div>`;
+    }
+    const m = a.length, n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Uint16Array(n + 1));
+    for (let i = m - 1; i >= 0; i--) {
+      for (let j = n - 1; j >= 0; j--) {
+        if (a[i] === b[j]) dp[i][j] = dp[i + 1][j + 1] + 1;
+        else dp[i][j] = dp[i + 1][j] >= dp[i][j + 1] ? dp[i + 1][j] : dp[i][j + 1];
+      }
+    }
+    const ops = [];
+    let i = 0, j = 0;
+    while (i < m && j < n) {
+      if (a[i] === b[j]) { ops.push({ type: 'eq', text: a[i] }); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ type: 'del', text: a[i] }); i++; }
+      else { ops.push({ type: 'ins', text: b[j] }); j++; }
+    }
+    while (i < m) { ops.push({ type: 'del', text: a[i++] }); }
+    while (j < n) { ops.push({ type: 'ins', text: b[j++] }); }
+
+    // Merge consecutive ops of same type
+    const merged = [];
+    for (const op of ops) {
+      const last = merged[merged.length - 1];
+      if (last && last.type === op.type) last.text += op.text;
+      else merged.push({ ...op });
+    }
+
+    const hasChange = merged.some(x => x.type !== 'eq');
+    if (!hasChange) {
+      return `<span style="color:var(--success); font-weight:700;">✨ 修正箇所はありません（原文のまま自然です）</span><div style="margin-top:4px;">${escapeHtml(corrStr)}</div>`;
+    }
+    return merged.map(x => {
+      if (x.type === 'eq') return escapeHtml(x.text);
+      if (x.type === 'del') {
+        if (!x.text.trim()) return '';
+        return `<del class="diff-del">${escapeHtml(x.text)}</del>`;
+      }
+      if (!x.text.trim()) return escapeHtml(x.text);
+      return `<ins class="diff-ins">${escapeHtml(x.text)}</ins>`;
+    }).join('');
+  }
+
+  function normalizeFixCategory(cat) {
+    const c = String(cat || '').toLowerCase().trim();
+    if (CORR_CATEGORIES[c]) return c;
+    if (c.includes('gram') || c.includes('spell') || c.includes('correct')) return 'correctness';
+    if (c.includes('clar') || c.includes('concis')) return 'clarity';
+    if (c.includes('tone') || c.includes('deliv') || c.includes('natur')) return 'delivery';
+    if (c.includes('word') || c.includes('vocab') || c.includes('colloc')) return 'word_choice';
+    return 'correctness';
+  }
+
+  function renderCorrFixes() {
+    const fixes = (state.lastCorr?.fixes || []).map(f => ({
+      ...f,
+      category: normalizeFixCategory(f.category)
+    }));
+
+    // Category filter bar
+    const counts = { all: fixes.length, correctness: 0, clarity: 0, delivery: 0, word_choice: 0 };
+    fixes.forEach(f => { counts[f.category] = (counts[f.category] || 0) + 1; });
+
+    const catBar = $('corrCatBar');
+    catBar.innerHTML = '';
+    const mkPill = (key, label) => {
+      const b = document.createElement('button');
+      b.className = `corr-cat-pill ${state.corrFixFilter === key ? 'active' : ''}`;
+      b.textContent = label;
+      b.addEventListener('click', () => {
+        state.corrFixFilter = key;
+        renderCorrFixes();
+      });
+      catBar.appendChild(b);
+    };
+    mkPill('all', `すべて (${counts.all})`);
+    Object.keys(CORR_CATEGORIES).forEach(k => {
+      if (counts[k] > 0) mkPill(k, `${CORR_CATEGORIES[k].label} (${counts[k]})`);
+    });
+
+    const fList = $('corrFixes');
+    fList.innerHTML = '';
+    const filtered = state.corrFixFilter === 'all' ? fixes : fixes.filter(f => f.category === state.corrFixFilter);
+    if (filtered.length === 0) {
+      fList.innerHTML = '<li class="grammar-item" style="color:var(--text-muted);">該当する修正ポイントはありません。</li>';
+      return;
+    }
+    filtered.forEach(f => {
+      const catInfo = CORR_CATEGORIES[f.category] || CORR_CATEGORIES.correctness;
+      const li = document.createElement('li');
+      li.className = `fix-item cat-${f.category}`;
+      const diffLine = (f.before || f.after)
+        ? `<div class="fix-diff-inline">
+            ${f.before ? `<span class="diff-del">${escapeHtml(f.before)}</span>` : ''}
+            ${(f.before && f.after) ? '<span style="color:var(--text-muted);">→</span>' : ''}
+            ${f.after ? `<span class="diff-ins">${escapeHtml(f.after)}</span>` : ''}
+           </div>`
+        : (f.point ? `<strong style="display:block; margin-bottom:3px;">${escapeHtml(f.point)}</strong>` : '');
+      li.innerHTML = `
+        <span class="fix-cat-badge cat-${f.category}">${catInfo.label}</span>
+        ${diffLine}
+        <div style="font-size:0.86rem; line-height:1.6;">${escapeHtml(f.reason || '')}</div>
+      `;
+      fList.appendChild(li);
+    });
+  }
+
+  function renderCorrStep2Placeholder() {
+    const langLabel = state.corrDetectedLang === 'zh'
+      ? '中国語の構文要素（主語・述語・目的語・状語・補語・定語）'
+      : '英文のSVOCM構造・修飾関係';
+    const htmlBox = `
+      <div class="step2-prompt-box">
+        <div style="font-size:0.9rem; font-weight:700; color:var(--text);">Step 2（構文解析＆文法詳細）はまだ実行されていません</div>
+        <div style="font-size:0.8rem; color:var(--text-muted); max-width:460px;">
+          修正後の文章について、1文ごとの${langLabel}のチャンク分解と、体系的な文法ルール・誤用防止ポイントを詳しく生成します。
+        </div>
+        <button class="btn-accent btn-trigger-step2">📐 今すぐ構文解析＆文法詳細を実行（Step 2）</button>
+      </div>`;
+    $('corrSyntaxBody').innerHTML = htmlBox;
+    $('corrGrammarBody').innerHTML = htmlBox;
+    document.querySelectorAll('.btn-trigger-step2').forEach(b => {
+      b.addEventListener('click', runCorrAnalyze);
+    });
+  }
+
+  function mapRoleClass(roleCode) {
+    const r = String(roleCode || '').toUpperCase().trim();
+    if (r === 'S' || r.includes('主')) return 'role-S';
+    if (r === 'V' || r.includes('述') || r.includes('動')) return 'role-V';
+    if (r === 'O' || r.includes('目') || r.includes('賓')) return 'role-O';
+    if (r === 'C' || r.includes('補')) return 'role-C';
+    if (r === 'M' || r.includes('修') || r.includes('状') || r.includes('定') || r.includes('ADV') || r.includes('ATTR')) return 'role-M';
+    return 'role-CONJ';
+  }
+
+  function renderCorrStep2Result(data) {
+    const isZh = state.corrDetectedLang === 'zh';
+    const synBody = $('corrSyntaxBody');
+    synBody.innerHTML = '';
+
+    // Legend
+    const legendItems = isZh
+      ? [
+          { cls: 'role-S', color: '#2563eb', text: '主語 (S)' },
+          { cls: 'role-V', color: '#dc2626', text: '述語 (V)' },
+          { cls: 'role-O', color: '#059669', text: '目的語 (O)' },
+          { cls: 'role-C', color: '#7c3aed', text: '補語 (C)' },
+          { cls: 'role-M', color: '#d97706', text: '状語・定語 (M)' },
+          { cls: 'role-CONJ', color: '#64748b', text: '助詞・接続等' }
+        ]
+      : [
+          { cls: 'role-S', color: '#2563eb', text: 'S 主語' },
+          { cls: 'role-V', color: '#dc2626', text: 'V 動詞' },
+          { cls: 'role-O', color: '#059669', text: 'O 目的語' },
+          { cls: 'role-C', color: '#7c3aed', text: 'C 補語' },
+          { cls: 'role-M', color: '#d97706', text: 'M 修飾語' },
+          { cls: 'role-CONJ', color: '#64748b', text: '接続詞・その他' }
+        ];
+
+    const legendEl = document.createElement('div');
+    legendEl.className = 'syntax-legend';
+    legendEl.innerHTML = legendItems.map(it =>
+      `<span class="syntax-legend-item"><span class="syntax-dot" style="background:${it.color};"></span>${it.text}</span>`
+    ).join('');
+    synBody.appendChild(legendEl);
+
+    const sentences = Array.isArray(data.sentences) ? data.sentences : [];
+    if (sentences.length === 0) {
+      synBody.innerHTML += '<div class="empty-state">構文解析データを取得できませんでした。</div>';
+    } else {
+      sentences.forEach((s, idx) => {
+        const card = document.createElement('div');
+        card.className = 'syntax-sentence-card';
+
+        const chunksHtml = (s.chunks || []).map(ch => {
+          const rCls = mapRoleClass(ch.roleType || ch.role);
+          return `
+            <div class="syntax-chunk ${rCls}">
+              <span class="syntax-chunk-role">${escapeHtml(ch.role || ch.roleType || '')}</span>
+              <span class="syntax-chunk-text">${escapeHtml(ch.text || '')}</span>
+              ${ch.note ? `<span class="syntax-chunk-note">${escapeHtml(ch.note)}</span>` : ''}
+            </div>`;
+        }).join('');
+
+        const rels = Array.isArray(s.relations) ? s.relations : [];
+        const relsHtml = rels.length > 0
+          ? `<div class="syntax-relations">
+              <div style="font-size:0.74rem; font-weight:800; color:var(--text-muted); margin-bottom:2px;">🔗 修飾関係・節構造</div>
+              ${rels.map(r => `
+                <div class="syntax-rel-row">
+                  <span class="syntax-rel-src">${escapeHtml(r.modifier || '')}</span>
+                  <span>→</span>
+                  <span class="syntax-rel-tgt">${escapeHtml(r.target || '')}</span>
+                  <span style="color:var(--text-muted);">${escapeHtml(r.detail || '')}</span>
+                </div>`).join('')}
+             </div>`
+          : '';
+
+        const showSentPinyin = isZh && showPinyinEnabled() && s.pinyin;
+        card.innerHTML = `
+          <div class="syntax-sent-head">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="lang-tag">文 ${idx + 1}</span>
+              ${s.pattern ? `<span class="syntax-pattern-tag">${escapeHtml(s.pattern)}</span>` : ''}
+            </div>
+            <button class="mini-btn btn-syn-speak" title="この文を読み上げ">🔊</button>
+          </div>
+          <div style="font-size:0.95rem; font-weight:700; margin-bottom:2px;">${escapeHtml(s.sentence || '')}</div>
+          ${showSentPinyin ? `<div style="font-size:0.8rem; color:var(--primary); margin-bottom:2px;">${escapeHtml(s.pinyin)}</div>` : ''}
+          ${s.jpTranslation ? `<div style="font-size:0.82rem; color:var(--text-muted); margin-bottom:6px;">${escapeHtml(s.jpTranslation)}</div>` : ''}
+          <div class="syntax-chunks">${chunksHtml}</div>
+          ${relsHtml}
+          ${s.structureNote ? `<div style="margin-top:8px; font-size:0.82rem; color:var(--text); background:var(--primary-soft); padding:7px 10px; border-radius:7px;">💡 ${escapeHtml(s.structureNote)}</div>` : ''}
+        `;
+        card.querySelector('.btn-syn-speak').addEventListener('click', () => {
+          speakText(s.sentence || '', state.corrDetectedLang || 'en');
+        });
+        synBody.appendChild(card);
+      });
+    }
+
+    // Tab 3: Detailed Grammar Explanations
+    const gramBody = $('corrGrammarBody');
+    gramBody.innerHTML = '';
+    const details = Array.isArray(data.grammarDetails) ? data.grammarDetails : [];
+    if (details.length === 0) {
+      gramBody.innerHTML = '<div class="empty-state">文法詳細データを取得できませんでした。</div>';
+    } else {
+      details.forEach(gd => {
+        const card = document.createElement('div');
+        card.className = 'grammar-detail-card';
+        card.innerHTML = `
+          <div class="gd-head">
+            <span class="gd-title">${escapeHtml(gd.title || '文法ポイント')}</span>
+            ${gd.tag ? `<span class="vocab-pos">${escapeHtml(gd.tag)}</span>` : ''}
+          </div>
+          <div class="gd-rule">${escapeHtml(gd.explanation || '')}</div>
+          ${gd.pitfall ? `<div class="gd-pitfall"><strong>⚠️ よくある誤用・注意点:</strong> ${escapeHtml(gd.pitfall)}</div>` : ''}
+          ${gd.example ? `
+            <div class="gd-example">
+              <div>
+                <div style="font-weight:700;">${escapeHtml(gd.example)}</div>
+                ${gd.exampleJp ? `<div style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(gd.exampleJp)}</div>` : ''}
+              </div>
+              <button class="mini-btn btn-gd-speak" title="例文を読み上げ">🔊</button>
+            </div>` : ''}
+        `;
+        const spBtn = card.querySelector('.btn-gd-speak');
+        if (spBtn) spBtn.addEventListener('click', () => speakText(gd.example, state.corrDetectedLang || 'en'));
+        gramBody.appendChild(card);
+      });
+    }
+  }
+
+  async function runCorrAnalyze() {
+    if (!state.lastCorr?.corrected) {
+      showToast('先に「✍️ ネイティブ添削（Step 1）」を実行してください');
+      return;
+    }
+    const btn = $('btnCorrAnalyze');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span> 構文・文法を詳細解析中...';
+
+    const origText = $('corrText').value.trim();
+    const corrText = state.lastCorr.corrected;
+    const isZh = state.corrDetectedLang === 'zh';
+    const wantPinyin = showPinyinEnabled();
+
+    const langSpecificPrompt = isZh
+      ? `修正後の【中国語（簡体字）】を1文ごとに分解し、中国語の構文要素（主語・述語・目的語・状語・補語・定語・助詞/接続詞など）で視覚的に解析し、さらに体系的な文法詳細を日本語で解説してください。
+${wantPinyin ? '各文の pinyin フィールドに声調付きピンインを入れてください。' : 'ピンインは出力せず、pinyin フィールドは空文字 "" にしてください。'}
+chunk の roleType は必ず "S"（主語）, "V"（述語）, "O"（目的語）, "C"（補語）, "M"（状語・定語などの修飾要素）, "CONJ"（助詞・接続詞・前置詞句の標識など）のいずれかを指定し、role には日本語表記（例: "主語(S)", "状語(M)", "述語(V)", "結果補語(C)", "目的語(O)", "定語(M)", "動態助詞" 等）を入れてください。`
+      : `修正後の【英語】を1文ごとに分解し、SVOCM（主語 S / 動詞 V / 目的語 O / 補語 C / 修飾語 M / 接続詞・その他 CONJ）で正確に構文解析し、さらに体系的な文法詳細を日本語で解説してください。
+chunk の roleType は必ず "S", "V", "O", "C", "M", "CONJ" のいずれかを指定し、role には分かりやすいラベル（例: "S (主語)", "V (述語動詞)", "O (目的語)", "C (補語)", "M (副詞句)", "M (関係代名詞節)", "CONJ (接続詞)" 等）を入れてください。`;
+
+    const prompt = `あなたは日本語話者向けのトップクラスの言語学者・文法講師です。
+${langSpecificPrompt}
+
+元の学習者の文章:
+${origText}
+
+修正後の文章（★構文解析の対象）:
+${corrText}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "sentences": [
+    {
+      "sentence": "修正後の1文",
+      "pinyin": "${isZh && wantPinyin ? '声調付きピンイン' : ''}",
+      "jpTranslation": "その1文の自然な日本語訳",
+      "pattern": "${isZh ? '構文タイプ（例: 主述目構造 / 把構文 / 連動文 / 是…的構文）' : '文型（例: 第3文型 SVO / 第5文型 SVOC / 複文）'}",
+      "chunks": [
+        {
+          "text": "文を切り分けたフレーズ（文頭から文末まで漏れなく順番に並べること）",
+          "roleType": "S" | "V" | "O" | "C" | "M" | "CONJ",
+          "role": "ラベル表記",
+          "note": "品詞・句/節の種類・文中の働きの簡潔なメモ"
+        }
+      ],
+      "relations": [
+        {
+          "modifier": "修飾する語・句・節",
+          "target": "修飾される語・節",
+          "detail": "どのような修飾・係り受け関係か（例: 後ろから名詞を修飾する関係代名詞節 / 動詞を修飾する状語）"
+        }
+      ],
+      "structureNote": "この文の構造を理解する上での重要ポイント（1〜2文）"
+    }
+  ],
+  "grammarDetails": [
+    {
+      "title": "文法項目の見出し（例: 現在完了形と過去形の使い分け / 結果補語の語順）",
+      "tag": "分類タグ（例: 時制 / 冠詞 / 前置詞 / 関係詞 / 語順 / 補語）",
+      "explanation": "なぜその文法・語順・語法になるのか、本質的なルールとニュアンスを詳しく解説（3〜5文）",
+      "pitfall": "元の文で起きたミスや、日本語話者がやりがちな誤用と回避法（NG例→OK例を含めると良い）",
+      "example": "同じ文法ルールを応用した別の実用例文（対象言語）",
+      "exampleJp": "応用例文の日本語訳"
+    }
+  ]
+}`;
+
+    try {
+      const { json, usage } = await callGemini(prompt, true, 'corrAnalyze');
+      state.lastCorrAnalysis = json;
+      renderCorrStep2Result(json);
+      switchCorrSubtab('syntax');
+      if (usage) {
+        $('corrTokenInfo').textContent = `Step2: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      }
+      showToast('✅ 構文解析＆文法詳細を生成しました');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '📐 構文解析＆文法詳細を解説する（Step 2）';
+    }
+  }
+
+  $('btnCorrAnalyze').addEventListener('click', runCorrAnalyze);
+
   $('btnClearCorr').addEventListener('click', () => {
     $('corrText').value = '';
     $('corrIntent').value = '';
@@ -3373,13 +4086,18 @@ ${pinRule}
     $('corrAutoLangBadge').textContent = '✨ 英語 / 中国語 自動判別';
     $('corrResultArea').innerHTML = '<span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>';
     $('corrDetailCard').classList.remove('show');
+    $('corrAnalyzeBar').style.display = 'none';
+    $('btnCorrAnalyze').disabled = true;
     $('corrQaCard').classList.remove('show');
     $('corrQaMessages').innerHTML = '';
     $('corrQaToken').textContent = '';
     state.corrQa = [];
+    state.lastCorr = null;
+    state.lastCorrAnalysis = null;
+    state.corrFixFilter = 'all';
     $('btnSaveCorrToDict').disabled = true;
     $('corrTokenInfo').textContent = '';
-    state.lastCorr = null;
+    switchCorrSubtab('review');
   });
   $('btnSpeakCorr').addEventListener('click', () => {
     if (state.lastCorr?.corrected) speakText(state.lastCorr.corrected, state.corrDetectedLang || 'en');
@@ -3399,7 +4117,7 @@ ${pinRule}
     btn.innerHTML = '<span class="spinner"></span> 添削中...';
 
     const wantPinyin = showPinyinEnabled();
-    const prompt = `あなたは日本語話者向けのネイティブ語学講師です。
+    const prompt = `あなたはGrammarlyのような高精度チェック機能を備えた、日本語話者向けのネイティブ語学講師です。
 学習者が書いた以下の文章が「英語(en)」か「中国語(zh)」かを自動判別し、その言語のネイティブ表現へ添削して日本語で丁寧に解説してください。
 中国語の場合は必ず簡体字を使用してください。
 目標トーン: ${TONE_DESC[state.corrTone]}
@@ -3407,6 +4125,12 @@ ${intent ? `学習者が伝えたい日本語の意図: ${intent}` : ''}
 
 学習者の文章:
 ${text}
+
+各修正ポイント(fixes)は必ず以下の4カテゴリのいずれかに分類してください:
+- "correctness": 文法ミス、時制・冠詞・前置詞・語順・スペル・ピンイン/漢字誤り
+- "clarity": 冗長表現の整理、分かりやすさ・簡潔さの改善
+- "delivery": トーン調整、ネイティブらしい自然さ・丁寧さの改善
+- "word_choice": より適切な単語選択、コロケーション改善
 
 必ず以下のJSON形式のみで返答してください:
 {
@@ -3418,7 +4142,13 @@ ${text}
   "overall": "総評（1〜2文）",
   "goodPoints": "元の文章で良かった点・通じる表現",
   "fixes": [
-    { "point": "修正箇所（例: ○○ → △△）", "reason": "なぜ直したのか、文法・ニュアンスの解説" }
+    {
+      "category": "correctness" | "clarity" | "delivery" | "word_choice",
+      "before": "元の文の該当箇所",
+      "after": "修正後の該当箇所",
+      "point": "修正の要約（例: 時制の修正）",
+      "reason": "なぜ直したのか、文法・ニュアンスの解説"
+    }
   ],
   "alternatives": [
     { "expression": "別の自然な言い回し", "note": "場面やニュアンスの違い" }
@@ -3428,6 +4158,8 @@ ${text}
     try {
       const { json, usage } = await callGemini(prompt, true, 'correct');
       state.lastCorr = json;
+      state.lastCorrAnalysis = null;
+      state.corrFixFilter = 'all';
       state.corrDetectedLang = json.detectedLang || guessCorrLang(text);
       $('corrAutoLangBadge').textContent = state.corrDetectedLang === 'zh' ? '✨ 判定: 中国語' : '✨ 判定: 英語';
 
@@ -3448,18 +4180,12 @@ ${text}
         jp.textContent = `日本語訳: ${json.jpMeaning}`;
         area.appendChild(jp);
       }
+
       $('corrScorePill').textContent = `自然度スコア: ${json.score ?? '-'} / 100`;
       $('corrOverall').textContent = json.overall || '';
+      $('corrDiffBox').innerHTML = buildDiffHtml(text, json.corrected || '', state.corrDetectedLang);
       $('corrGoodPoints').textContent = json.goodPoints || 'よく書けています！';
-
-      const fList = $('corrFixes');
-      fList.innerHTML = '';
-      (json.fixes || []).forEach(f => {
-        const li = document.createElement('li');
-        li.className = 'grammar-item';
-        li.innerHTML = `<strong>${escapeHtml(f.point)}</strong><div>${escapeHtml(f.reason)}</div>`;
-        fList.appendChild(li);
-      });
+      renderCorrFixes();
 
       const aList = $('corrAlts');
       aList.innerHTML = '';
@@ -3470,13 +4196,22 @@ ${text}
         aList.appendChild(div);
       });
 
+      // Reset Step 2 panels & show trigger bar
+      renderCorrStep2Placeholder();
+      switchCorrSubtab('review');
+      $('corrAnalyzeBar').style.display = 'flex';
+      $('btnCorrAnalyze').disabled = false;
+      $('corrAnalyzeHint').textContent = state.corrDetectedLang === 'zh'
+        ? '※修正後の中国語を構文要素（主語・述語・目的語・状語・補語等）で分解・詳解'
+        : '※修正後の英文をSVOCM・修飾関係で分解・詳解';
+
       $('corrDetailCard').classList.add('show');
       state.corrQa = [];
       $('corrQaToken').textContent = '';
       $('corrQaCard').classList.add('show');
       renderQaMessages('corrQaMessages', state.corrQa);
       $('btnSaveCorrToDict').disabled = false;
-      if (usage) $('corrTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('corrTokenInfo').textContent = `Step1: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -4335,7 +5070,15 @@ ${pinRule}
 
     if (mode === 'correct') {
       const c = state.lastCorr || {};
-      const fixesTxt = (c.fixes || []).map(f => `${f.point}: ${f.reason}`).join('\n');
+      const fixesTxt = (c.fixes || []).map(f => `[${f.category || 'fix'}] ${f.before || f.point || ''} -> ${f.after || ''}: ${f.reason}`).join('\n');
+      let step2Txt = '';
+      if (state.lastCorrAnalysis) {
+        const sents = (state.lastCorrAnalysis.sentences || []).map(s =>
+          `${s.sentence} (${s.pattern || ''}): ${(s.chunks || []).map(ch => `[${ch.role}]${ch.text}`).join(' ')}`
+        ).join('\n');
+        const gds = (state.lastCorrAnalysis.grammarDetails || []).map(g => `${g.title}: ${g.explanation}`).join('\n');
+        step2Txt = `\n【構文解析・文法詳細 (Step 2)】\n${sents}\n${gds}`;
+      }
       return `あなたはネイティブの語学講師です。以下の作文添削結果に対するユーザーの追加質問に、日本語で丁寧に答えてください。
 ${pinRule}
 【現在の添削情報】
@@ -4344,7 +5087,7 @@ ${pinRule}
 元の作文: ${$('corrText').value.trim()}
 意図: ${$('corrIntent').value.trim() || '指定なし'}
 ネイティブ修正案: ${c.corrected || ''}
-修正ポイント:\n${fixesTxt}`;
+修正ポイント:\n${fixesTxt}${step2Txt}`;
     }
     return '日本語で簡潔かつ分かりやすく回答してください。';
   }
