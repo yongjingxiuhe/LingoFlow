@@ -1807,8 +1807,55 @@
     justify-content: flex-end;
   }
 
+  /* Mobile-only Image / Screenshot Translation UI */
+  .mobile-only-inline { display: none; }
+  .image-preview-bar {
+    display: none;
+    padding: 8px 11px;
+    background: var(--primary-soft);
+    border-bottom: 1px solid var(--border);
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .image-preview-bar.show { display: flex; }
+  .image-preview-left {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .image-preview-thumb {
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 7px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    flex-shrink: 0;
+  }
+  .image-preview-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .image-preview-name {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .image-preview-sub {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+  }
+
   /* ==================== スマホ向け大幅コンパクト化 ==================== */
   @media (max-width: 768px) {
+    .mobile-only-inline { display: inline-flex; }
     header { padding: 0 8px; }
     .header-inner { padding: 6px 0 5px; gap: 5px; }
     .header-top-row { width: 100%; }
@@ -1935,6 +1982,14 @@
           <button class="pill-btn tone" data-tone="concise">簡潔</button>
         </div>
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <label class="mini-btn mobile-only-inline" style="cursor:pointer; color:var(--accent); border-color:var(--accent);">
+            📷 撮影翻訳
+            <input type="file" id="cameraImgInput" accept="image/*" capture="environment" style="display:none;">
+          </label>
+          <label class="mini-btn mobile-only-inline" style="cursor:pointer; color:var(--accent); border-color:var(--accent);">
+            🖼️ 画像/スクショ
+            <input type="file" id="galleryImgInput" accept="image/*" style="display:none;">
+          </label>
           <label class="mini-btn" style="cursor:pointer; color:var(--primary); border-color:var(--primary);">
             📎 ファイル直接翻訳 (Word/Excel/PPT/PDF)
             <input type="file" id="docFileInput" accept=".docx,.xlsx,.pptx,.pdf,.txt,.csv" style="display:none;">
@@ -1968,6 +2023,17 @@
             <input type="text" id="pdfPageRange" placeholder="ページ指定(任意 例: 1-3)" style="display:none; width:145px; padding:2px 6px; font-size:0.75rem;">
           </div>
           <button class="mini-btn" id="btnRemoveFile" style="color:var(--danger);">✕ 解除</button>
+        </div>
+
+        <div class="image-preview-bar" id="imagePreviewBar">
+          <div class="image-preview-left">
+            <img class="image-preview-thumb" id="imagePreviewThumb" alt="添付画像プレビュー">
+            <div class="image-preview-meta">
+              <span class="image-preview-name" id="imagePreviewName">🖼️ image</span>
+              <span class="image-preview-sub" id="imagePreviewSub">「翻訳する」で文字を読み取って翻訳します</span>
+            </div>
+          </div>
+          <button class="mini-btn" id="btnRemoveImg" style="color:var(--danger); flex-shrink:0;">✕ 解除</button>
         </div>
 
         <textarea class="main-ta" id="sourceText" placeholder="翻訳したい文章を入力、または上の「ファイル直接翻訳」から Word / Excel / PPT / PDF を選択...&#10;（Ctrl+Enterで即翻訳）"></textarea>
@@ -3281,15 +3347,109 @@
     state.attachedFile = null;
     state.translatedBlob = null;
     $('fileBanner').classList.remove('show');
+    $('imagePreviewBar').classList.remove('show');
+    $('imagePreviewThumb').removeAttribute('src');
     $('pdfPageRange').style.display = 'none';
     $('pdfPageRange').value = '';
     $('btnPrintPdf').style.display = 'none';
     $('docFileInput').value = '';
+    if ($('cameraImgInput')) $('cameraImgInput').value = '';
+    if ($('galleryImgInput')) $('galleryImgInput').value = '';
   }
 
   $('btnRemoveFile').addEventListener('click', () => {
     clearAttachedFile();
     showToast('ファイル添付を解除しました');
+  });
+  $('btnRemoveImg').addEventListener('click', () => {
+    clearAttachedFile();
+    showToast('画像の添付を解除しました');
+  });
+
+  // Image / Screenshot Compression & Attachment (Mobile Camera / Gallery / Paste)
+  function compressImageToBase64(file, maxSide = 1600, quality = 0.82) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('画像の読み込みに失敗しました'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('画像形式を解析できませんでした'));
+        img.onload = () => {
+          let w = img.naturalWidth || img.width;
+          let h = img.naturalHeight || img.height;
+          if (w > maxSide || h > maxSide) {
+            if (w >= h) { h = Math.round((h * maxSide) / w); w = maxSide; }
+            else { w = Math.round((w * maxSide) / h); h = maxSide; }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          const dataUrl = canvas.toDataURL('image/jpeg', quality);
+          const base64 = dataUrl.split(',')[1];
+          resolve({ base64, dataUrl, mimeType: 'image/jpeg', width: w, height: h });
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  async function handleImageFile(file) {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      showToast('画像ファイルを選択してください');
+      return;
+    }
+    clearAttachedFile();
+    try {
+      const res = await compressImageToBase64(file);
+      const kb = Math.round((res.base64.length * 3) / 4 / 1024);
+      state.attachedFile = {
+        type: 'image',
+        name: file.name || 'screenshot.jpg',
+        mimeType: res.mimeType,
+        base64: res.base64,
+        width: res.width,
+        height: res.height
+      };
+      $('imagePreviewThumb').src = res.dataUrl;
+      $('imagePreviewName').textContent = `🖼️ ${state.attachedFile.name}`;
+      $('imagePreviewSub').textContent = `${res.width}×${res.height}・約${kb}KB（「翻訳する」で読み取り＆翻訳）`;
+      $('imagePreviewBar').classList.add('show');
+      $('charCount').textContent = '画像添付中（「翻訳する」で実行）';
+      showToast('画像をセットしました。「翻訳する」を押してください');
+    } catch (err) {
+      showToast('画像処理エラー: ' + err.message);
+    }
+  }
+
+  $('cameraImgInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) handleImageFile(f);
+    e.target.value = '';
+  });
+  $('galleryImgInput').addEventListener('change', e => {
+    const f = e.target.files[0];
+    if (f) handleImageFile(f);
+    e.target.value = '';
+  });
+  $('sourceText').addEventListener('paste', e => {
+    const items = e.clipboardData?.items;
+    if (!items) return;
+    for (const it of items) {
+      if (it.type && it.type.startsWith('image/')) {
+        const f = it.getAsFile();
+        if (f) {
+          e.preventDefault();
+          handleImageFile(f);
+          break;
+        }
+      }
+    }
   });
 
   $('docFileInput').addEventListener('change', async (e) => {
@@ -3689,7 +3849,29 @@ ${JSON.stringify(payload)}`;
       const glossaryRule = buildGlossaryInstruction(state.tgtLang);
       let parts;
 
-      if (state.attachedFile?.type === 'pdf') {
+      if (state.attachedFile?.type === 'image') {
+        const extraNote = srcText ? `
+追加指示: ${srcText}` : '';
+        const prompt = `あなたは高精度なOCR（文字認識）能力を備えたプロの翻訳者です。
+添付された画像・スクリーンショット内のテキストを正確に読み取り（extractedText）、それを「${LANG_NAMES[state.tgtLang]} (${state.tgtLang})」へ翻訳してください。
+${srcInstruction}
+トーン: ${TONE_DESC[state.tone]}
+${zhRule}${glossaryRule}${extraNote}
+ルール:
+- 画像内に複数のブロック・項目・看板・UIテキストがある場合は、改行を使って読みやすく整理してください。
+- 画像内に文字が見つからない場合は、extractedText と translation にその旨を日本語で記載してください。
+必ず以下のJSON形式のみで返答してください:
+{
+  "detectedLang": "ja" | "en" | "zh",
+  "extractedText": "画像から読み取った元のテキスト",
+  "translation": "翻訳結果のテキスト",
+  "pinyin": "${wantPinyin ? '声調付きピンイン' : ''}"
+}`;
+        parts = [
+          { inline_data: { mime_type: state.attachedFile.mimeType || 'image/jpeg', data: state.attachedFile.base64 } },
+          { text: prompt }
+        ];
+      } else if (state.attachedFile?.type === 'pdf') {
         const pageRange = $('pdfPageRange').value.trim();
         const pageRule = pageRange ? `対象ページ: ${pageRange} ページ目のみを翻訳してください。` : '文書全体を漏らさず翻訳してください。';
         const extraNote = srcText ? `\n追加指示: ${srcText}` : '';
@@ -3727,8 +3909,16 @@ ${srcText}`;
       }
 
       const { json, usage } = await callGemini(parts, true, 'translate');
+      let resolvedSource = srcText;
+      if (state.attachedFile?.type === 'image') {
+        resolvedSource = (json.extractedText || '').trim() || `[画像] ${state.attachedFile.name}`;
+        $('sourceText').value = resolvedSource;
+        $('charCount').textContent = `${resolvedSource.length} 文字（画像から読取）`;
+      } else if (state.attachedFile?.type === 'pdf') {
+        resolvedSource = `[PDF] ${state.attachedFile.name}`;
+      }
       state.lastResult = {
-        source: state.attachedFile?.type === 'pdf' ? `[PDF] ${state.attachedFile.name}` : srcText,
+        source: resolvedSource,
         translation: json.translation || '',
         pinyin: wantPinyin ? (json.pinyin || '') : '',
         detectedLang: json.detectedLang || (state.srcLang === 'auto' ? 'en' : state.srcLang),
