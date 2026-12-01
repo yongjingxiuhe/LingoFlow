@@ -1371,6 +1371,290 @@
     gap: 10px;
   }
 
+  /* Floating Selection Lookup Popup */
+  .selection-popup {
+    position: fixed;
+    z-index: 160;
+    display: none;
+    align-items: center;
+    gap: 4px;
+    background: var(--text);
+    color: var(--surface);
+    padding: 4px 6px;
+    border-radius: 99px;
+    box-shadow: 0 6px 20px rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(255,255,255,0.14);
+    transform: translateX(-50%);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .selection-popup.show { display: inline-flex; }
+  .selection-popup button {
+    border: none;
+    background: transparent;
+    color: var(--surface);
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 99px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: background 0.15s;
+  }
+  .selection-popup button:hover { background: rgba(255,255,255,0.16); }
+  .selection-popup .sep {
+    width: 1px;
+    height: 14px;
+    background: rgba(255,255,255,0.25);
+  }
+
+  /* Edict Navigation Breadcrumb & Jump UI */
+  .edict-nav-bar {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 13px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.76rem;
+    flex-wrap: wrap;
+  }
+  .edict-nav-bar.show { display: flex; }
+  .edict-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .edict-crumb {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-size: 0.76rem;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 1px 5px;
+    border-radius: 5px;
+  }
+  .edict-crumb:hover { background: var(--primary-soft); text-decoration: underline; }
+  .edict-crumb.current {
+    color: var(--text);
+    cursor: default;
+    background: var(--surface-2);
+    text-decoration: none;
+  }
+  .edict-crumb-sep { color: var(--text-muted); font-size: 0.72rem; }
+
+  /* Edict Badges, Syllables, Usage Patterns & Word Family */
+  .ed-meta-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 5px;
+    align-items: center;
+  }
+  .badge-level {
+    font-size: 0.68rem;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .badge-reg {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 99px;
+    background: var(--surface);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+  }
+  .ed-syllables {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin-top: 3px;
+    letter-spacing: 0.02em;
+  }
+  .ed-syllables strong {
+    color: var(--text);
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-underline-offset: 2px;
+  }
+
+  .usage-pattern-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .usage-pattern-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 8px 11px;
+    font-size: 0.86rem;
+  }
+  .usage-pattern-head {
+    font-weight: 800;
+    color: var(--accent);
+    font-size: 0.9rem;
+    margin-bottom: 2px;
+  }
+  .word-family-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .wf-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 0.8rem;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .wf-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .wf-pos {
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .jump-word-btn {
+    border: none;
+    background: transparent;
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.94rem;
+    cursor: pointer;
+    padding: 0;
+    text-align: left;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .jump-word-btn:hover { text-decoration: underline; }
+
+  /* Monolingual Dictionary (Collins / Longman / ZH-ZH) */
+  .mono-header-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .mono-toggle-group {
+    display: inline-flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .mono-dict-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-top: 4px solid var(--primary);
+    border-radius: 10px;
+    padding: 13px 14px;
+    margin-bottom: 13px;
+  }
+  .mono-dict-card:last-child { margin-bottom: 0; }
+  .mono-dict-card.mono-collins { border-top-color: #2563eb; }
+  .mono-dict-card.mono-longman { border-top-color: #059669; }
+  .mono-dict-card.mono-zh      { border-top-color: #d97706; }
+
+  .mono-card-title {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .mono-brand-badge {
+    font-size: 0.74rem;
+    font-weight: 800;
+    padding: 2px 9px;
+    border-radius: 99px;
+    color: #fff;
+  }
+  .mono-collins .mono-brand-badge { background: #2563eb; }
+  .mono-longman .mono-brand-badge { background: #059669; }
+  .mono-zh .mono-brand-badge      { background: #d97706; }
+
+  .mono-sense-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+  }
+  .mono-sense-item:last-child { margin-bottom: 0; }
+  .mono-sense-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .mono-signpost {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 1px 7px;
+    border-radius: 4px;
+    background: var(--success-soft);
+    color: var(--success);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+  .mono-code {
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  .mono-def {
+    font-size: 0.92rem;
+    line-height: 1.65;
+    color: var(--text);
+    font-weight: 500;
+  }
+  .mono-ex {
+    margin-top: 6px;
+    padding: 6px 9px;
+    background: var(--surface-2);
+    border-left: 3px solid var(--border);
+    border-radius: 5px;
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
   /* ==================== スマホ向け大幅コンパクト化 ==================== */
   @media (max-width: 768px) {
     header { padding: 0 8px; }
@@ -1406,7 +1690,7 @@
     textarea.main-ta, .target-body { padding: 10px; font-size: 0.94rem; min-height: 120px; }
     .pane-footer { padding: 6px 9px; }
 
-    .edict-subtab { font-size: 0.74rem; padding: 8px 3px; }
+    .edict-subtab { font-size: 0.7rem; padding: 8px 2px; }
     .edict-head { padding: 10px 12px; }
     .edict-headword { font-size: 1.3rem; }
     .edict-panel { padding: 12px; }
@@ -1629,6 +1913,12 @@
     </div>
 
     <div class="edict-card" id="edictCard">
+      <!-- 連続ジャンプ時の戻る・パンくずバー -->
+      <div class="edict-nav-bar" id="edictNavBar">
+        <button class="mini-btn" id="btnEdBack">← 戻る</button>
+        <div class="edict-breadcrumb" id="edictBreadcrumb"></div>
+      </div>
+
       <div class="edict-head">
         <div>
           <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
@@ -1637,19 +1927,24 @@
             <span class="srs-tag" id="edLookupBadge">1回目</span>
           </div>
           <div class="edict-phonetic" id="edPhonetic"></div>
+          <div class="ed-syllables" id="edSyllables" style="display:none;"></div>
+          <div class="ed-meta-badges" id="edMetaBadges"></div>
         </div>
-        <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
+          <button class="mini-btn" id="btnEdSpeakUS" style="display:none;" title="アメリカ英語発音">🔊US</button>
+          <button class="mini-btn" id="btnEdSpeakUK" style="display:none;" title="イギリス英語発音">🔊UK</button>
           <button class="mini-btn" id="btnEdSpeak">🔊発音</button>
           <button class="mini-btn" id="btnEdPin">📌ピン</button>
           <button class="btn-primary" id="btnEdSaveMyDict" style="padding:5px 10px; font-size:0.76rem;">⭐My辞書</button>
         </div>
       </div>
 
-      <!-- 辞書切替サブタブ（3等分でスマホ幅でも見切れない） -->
+      <!-- 辞書切替サブタブ（4等分でスマホ幅でも収まる） -->
       <div class="edict-subtabs" id="edictSubtabs">
         <button class="edict-subtab active" data-edtab="basic">📘 基本・例文</button>
         <button class="edict-subtab" data-edtab="synonyms">⚖️ 類語・違い</button>
         <button class="edict-subtab" data-edtab="collocation">🔗 連語・語源</button>
+        <button class="edict-subtab" data-edtab="mono" id="edTabMono">🇬🇧 英英</button>
       </div>
 
       <div class="edict-panel active" id="edPanel-basic">
@@ -1661,6 +1956,14 @@
           <div class="analysis-title">📖 品詞別 語義</div>
           <div id="edSenses"></div>
         </div>
+        <div class="analysis-section" id="edUsagePatternsSec" style="display:none;">
+          <div class="analysis-title">📐 語法・文法パターン</div>
+          <div class="usage-pattern-list" id="edUsagePatterns"></div>
+        </div>
+        <div class="analysis-section" id="edWordFamilySec" style="display:none;">
+          <div class="analysis-title">🧩 品詞変化ファミリー（タップでジャンプ）</div>
+          <div class="word-family-grid" id="edWordFamily"></div>
+        </div>
         <div class="analysis-section">
           <div class="analysis-title">💬 シーン別 実用例文</div>
           <div id="edExamples"></div>
@@ -1669,11 +1972,11 @@
 
       <div class="edict-panel" id="edPanel-synonyms">
         <div class="analysis-section">
-          <div class="analysis-title">⚖️ 類義語・ニュアンス使い分け</div>
+          <div class="analysis-title">⚖️ 類義語・ニュアンス使い分け（見出しタップでジャンプ）</div>
           <ul class="grammar-list" id="edSynonyms"></ul>
         </div>
         <div class="analysis-section" id="edAntonymsSec">
-          <div class="analysis-title">↔️ 対義語・関連語</div>
+          <div class="analysis-title">↔️ 対義語・関連語（タップでジャンプ）</div>
           <div class="alt-list" id="edAntonyms"></div>
         </div>
       </div>
@@ -1687,6 +1990,11 @@
           <div class="analysis-title">🌱 語源・成り立ち</div>
           <div class="good-box" id="edEtymology"></div>
         </div>
+      </div>
+
+      <!-- 4つ目のタブ: 英英辞典（Collins / Longman）または 中中辞典（オンデマンド） -->
+      <div class="edict-panel" id="edPanel-mono">
+        <div id="edMonoBody"></div>
       </div>
     </div>
 
@@ -1715,7 +2023,8 @@
 
     <div class="empty-state" id="edictEmpty">
       調べたい単語・フレーズを入力して「🔍 検索」を押してください。<br>
-      「基本・例文」「類語・違い」「連語・語源」をタブで切り替えられます。
+      「基本・例文」「類語・違い」「連語・語源」「英英 / 中中」をタブで切り替えられます。<br>
+      <span style="font-size:0.78rem;">💡 他のタブや例文中の単語を選択すると、フローティングボタンから即座に辞書へジャンプできます。</span>
     </div>
   </section>
 
@@ -2207,6 +2516,12 @@
   </div>
 </div>
 
+<div class="selection-popup" id="selectionPopup" role="dialog" aria-label="選択テキストメニュー">
+  <button type="button" id="btnFloatLookup">📖 辞書で引く</button>
+  <span class="sep"></span>
+  <button type="button" id="btnFloatSpeak" title="発音">🔊</button>
+</div>
+
 <div class="toast" id="toast"></div>
 
 <script>
@@ -2253,6 +2568,7 @@
       translate: { reqs: 0, inTok: 0, outTok: 0 },
       analyze:   { reqs: 0, inTok: 0, outTok: 0 },
       edict:     { reqs: 0, inTok: 0, outTok: 0 },
+      edictMono: { reqs: 0, inTok: 0, outTok: 0 },
       correct:     { reqs: 0, inTok: 0, outTok: 0 },
       corrAnalyze: { reqs: 0, inTok: 0, outTok: 0 },
       quiz:        { reqs: 0, inTok: 0, outTok: 0 },
@@ -2331,6 +2647,8 @@
     corrFixFilter: 'all',
     corrQa: [],
     currentEdict: null,
+    edictNavStack: [],
+    monoViewMode: 'both',
     edictCache: JSON.parse(localStorage.getItem(KEYS.EDICT_CACHE) || '[]'),
     dictionary: JSON.parse(localStorage.getItem(KEYS.DICT) || '[]'),
     glossary: JSON.parse(localStorage.getItem(KEYS.GLOSSARY) || '[]'),
@@ -2367,6 +2685,7 @@
     translate: '翻訳（テキスト/ファイル）',
     analyze: '文法・語彙解説 (Step 2)',
     edict: 'AI電子辞書',
+    edictMono: '英英・中中辞典 (オンデマンド)',
     correct: '作文添削 (Step 1)',
     corrAnalyze: '作文構文・文法詳細 (Step 2)',
     quiz: 'AIクイズ生成',
@@ -2631,9 +2950,15 @@
     if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
     window.speechSynthesis.cancel();
     const u = new SpeechSynthesisUtterance(text);
-    const map = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN' };
-    u.lang = map[langCode] || 'en-US';
+    const map = { ja: 'ja-JP', en: 'en-US', 'en-US': 'en-US', 'en-GB': 'en-GB', zh: 'zh-CN' };
+    const targetLocale = map[langCode] || 'en-US';
+    u.lang = targetLocale;
     u.rate = 0.96;
+    try {
+      const voices = window.speechSynthesis.getVoices() || [];
+      const exact = voices.find(v => v.lang && v.lang.toLowerCase() === targetLocale.toLowerCase());
+      if (exact) u.voice = exact;
+    } catch {}
     window.speechSynthesis.speak(u);
   }
 
@@ -3390,7 +3715,7 @@ ${pinRule}
     $('analysisCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  // ===== Selection to E-Dictionary Jump =====
+  // ===== Selection to E-Dictionary Jump & Global Floating Popup =====
   function getSelectedTextFromEl(el) {
     if (el && (el.tagName === 'TEXTAREA' || el.tagName === 'INPUT')) {
       const s = el.selectionStart, e = el.selectionEnd;
@@ -3399,29 +3724,179 @@ ${pinRule}
     return (window.getSelection ? window.getSelection().toString() : '').trim();
   }
 
-  function jumpToEdict(word) {
+  function guessShortLang(txt) {
+    if (/[\u3040-\u30ff]/.test(txt)) return 'ja';
+    if (/[\u4e00-\u9fff]/.test(txt)) return 'zh';
+    return 'en';
+  }
+
+  function extractJumpTerm(raw) {
+    const cleaned = String(raw || '').split(/[（(：:＝=—–]/)[0].trim();
+    return cleaned || String(raw || '').trim();
+  }
+
+  function jumpToEdict(word, opts = {}) {
     const clean = (word || '').trim();
     if (!clean) {
       showToast('調べたい単語を選択してから押してください');
       return;
     }
+    hideSelectionPopup();
     switchView('edict');
     $('edictInput').value = clean;
-    runEdictSearch(clean);
+    runEdictSearch(clean, opts);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   $('btnLookupSrc').addEventListener('click', () => jumpToEdict(getSelectedTextFromEl($('sourceText'))));
   $('btnLookupTgt').addEventListener('click', () => jumpToEdict(getSelectedTextFromEl($('targetArea'))));
   $('btnLookupCorr').addEventListener('click', () => jumpToEdict(getSelectedTextFromEl($('corrResultArea'))));
 
+  // Global Floating Selection Popup (works across all tabs & examples)
+  let floatSelectedText = '';
+  let floatTimer = null;
+
+  function hideSelectionPopup() {
+    const pop = $('selectionPopup');
+    if (pop) pop.classList.remove('show');
+    floatSelectedText = '';
+  }
+
+  function updateSelectionPopup() {
+    const pop = $('selectionPopup');
+    if (!pop) return;
+    if (document.querySelector('.modal-backdrop.show')) { hideSelectionPopup(); return; }
+
+    let selected = '';
+    let rect = null;
+    const activeEl = document.activeElement;
+
+    if (activeEl && activeEl.tagName === 'TEXTAREA' && activeEl.closest('main')) {
+      const s = activeEl.selectionStart, e = activeEl.selectionEnd;
+      if (s !== e) {
+        selected = activeEl.value.slice(s, e).trim();
+        const r = activeEl.getBoundingClientRect();
+        rect = { left: r.left + r.width / 2, right: r.left + r.width / 2, top: r.top + 12, bottom: r.top + 48, width: 0 };
+      }
+    } else {
+      const sel = window.getSelection ? window.getSelection() : null;
+      if (sel && sel.rangeCount > 0 && !sel.isCollapsed) {
+        const anchorNode = sel.anchorNode;
+        const containerEl = anchorNode && anchorNode.nodeType === 3 ? anchorNode.parentElement : anchorNode;
+        if (containerEl && containerEl.closest('main') && !containerEl.closest('.selection-popup')) {
+          selected = sel.toString().trim();
+          const range = sel.getRangeAt(0);
+          const r = range.getBoundingClientRect();
+          if (r && (r.width > 0 || r.height > 0)) rect = r;
+        }
+      }
+    }
+
+    // Ignore empty, multi-line paragraphs, or overly long selections
+    if (!selected || selected.length > 80 || selected.includes('\n') || !rect) {
+      hideSelectionPopup();
+      return;
+    }
+
+    floatSelectedText = selected;
+    const centerX = Math.max(96, Math.min(window.innerWidth - 96, rect.left + (rect.width || 0) / 2));
+    // Place below selection by default (avoids mobile OS native copy bar above); flip above if near bottom
+    let topY = rect.bottom + 10;
+    if (topY > window.innerHeight - 54) {
+      topY = Math.max(54, rect.top - 44);
+    }
+
+    pop.style.left = `${centerX}px`;
+    pop.style.top = `${topY}px`;
+    pop.classList.add('show');
+  }
+
+  function scheduleSelectionCheck() {
+    clearTimeout(floatTimer);
+    floatTimer = setTimeout(updateSelectionPopup, 140);
+  }
+
+  document.addEventListener('mouseup', (e) => {
+    if (e.target.closest('.selection-popup')) return;
+    scheduleSelectionCheck();
+  });
+  document.addEventListener('touchend', (e) => {
+    if (e.target.closest('.selection-popup')) return;
+    scheduleSelectionCheck();
+  });
+  document.addEventListener('selectionchange', () => {
+    scheduleSelectionCheck();
+  });
+  document.addEventListener('mousedown', (e) => {
+    if (!e.target.closest('.selection-popup')) hideSelectionPopup();
+  });
+  window.addEventListener('scroll', hideSelectionPopup, { passive: true });
+
+  $('btnFloatLookup').addEventListener('mousedown', e => e.preventDefault());
+  $('btnFloatLookup').addEventListener('click', () => {
+    if (!floatSelectedText) return;
+    const word = floatSelectedText;
+    try { window.getSelection()?.removeAllRanges(); } catch {}
+    jumpToEdict(word);
+  });
+  $('btnFloatSpeak').addEventListener('mousedown', e => e.preventDefault());
+  $('btnFloatSpeak').addEventListener('click', () => {
+    if (!floatSelectedText) return;
+    speakText(floatSelectedText, guessShortLang(floatSelectedText));
+  });
+
   // ===== 2. AI Electronic Dictionary View =====
-  document.querySelectorAll('#edictSubtabs .edict-subtab').forEach(btn => {
-    btn.addEventListener('click', () => {
-      document.querySelectorAll('#edictSubtabs .edict-subtab').forEach(b => b.classList.remove('active'));
-      document.querySelectorAll('.edict-panel').forEach(p => p.classList.remove('active'));
-      btn.classList.add('active');
-      $(`edPanel-${btn.dataset.edtab}`).classList.add('active');
+  function switchEdictSubtab(tabName) {
+    document.querySelectorAll('#edictSubtabs .edict-subtab').forEach(b => {
+      b.classList.toggle('active', b.dataset.edtab === tabName);
     });
+    document.querySelectorAll('.edict-panel').forEach(p => {
+      p.classList.toggle('active', p.id === `edPanel-${tabName}`);
+    });
+  }
+
+  document.querySelectorAll('#edictSubtabs .edict-subtab').forEach(btn => {
+    btn.addEventListener('click', () => switchEdictSubtab(btn.dataset.edtab));
+  });
+
+  function updateEdictNavBar() {
+    const bar = $('edictNavBar');
+    const crumbEl = $('edictBreadcrumb');
+    const stack = state.edictNavStack || [];
+    if (stack.length <= 1) {
+      bar.classList.remove('show');
+      return;
+    }
+    bar.classList.add('show');
+    crumbEl.innerHTML = '';
+    stack.forEach((word, idx) => {
+      if (idx > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'edict-crumb-sep';
+        sep.textContent = '›';
+        crumbEl.appendChild(sep);
+      }
+      const btn = document.createElement('button');
+      const isCur = idx === stack.length - 1;
+      btn.className = `edict-crumb ${isCur ? 'current' : ''}`;
+      btn.textContent = word;
+      if (!isCur) {
+        btn.addEventListener('click', () => {
+          state.edictNavStack = state.edictNavStack.slice(0, idx + 1);
+          $('edictInput').value = word;
+          runEdictSearch(word, { pushHistory: false });
+        });
+      }
+      crumbEl.appendChild(btn);
+    });
+  }
+
+  $('btnEdBack').addEventListener('click', () => {
+    if (state.edictNavStack.length <= 1) return;
+    state.edictNavStack.pop();
+    const prevWord = state.edictNavStack[state.edictNavStack.length - 1];
+    $('edictInput').value = prevWord;
+    runEdictSearch(prevWord, { pushHistory: false });
   });
 
   function saveEdictCache() {
@@ -3448,7 +3923,8 @@ ${pinRule}
       const chip = document.createElement('button');
       chip.className = `edict-chip ${entry.pinned ? 'pinned' : ''}`;
       const hasQa = Array.isArray(entry.qaHistory) && entry.qaHistory.length > 0;
-      chip.innerHTML = `${entry.pinned ? '📌' : ''}${escapeHtml(entry.query)}${hasQa ? ' 💬' : ''} <span class="chip-cnt">${entry.lookupCount || 1}</span>`;
+      const hasMono = !!entry.monolingual;
+      chip.innerHTML = `${entry.pinned ? '📌' : ''}${escapeHtml(entry.query)}${hasMono ? ' 🌐' : ''}${hasQa ? ' 💬' : ''} <span class="chip-cnt">${entry.lookupCount || 1}</span>`;
       chip.addEventListener('click', () => {
         $('edictInput').value = entry.query;
         runEdictSearch(entry.query);
@@ -3477,7 +3953,19 @@ ${pinRule}
     }
   }
 
-  async function runEdictSearch(forceWord) {
+  function pushEdictNav(label) {
+    const clean = (label || '').trim();
+    if (!clean) return;
+    const last = state.edictNavStack[state.edictNavStack.length - 1];
+    if (!last || last.toLowerCase() !== clean.toLowerCase()) {
+      state.edictNavStack.push(clean);
+      if (state.edictNavStack.length > 12) state.edictNavStack.shift();
+    }
+    updateEdictNavBar();
+  }
+
+  async function runEdictSearch(forceWord, opts = {}) {
+    const { pushHistory = true } = opts;
     const query = (typeof forceWord === 'string' ? forceWord : $('edictInput').value).trim();
     if (!query) { showToast('調べる単語・フレーズを入力してください'); return; }
 
@@ -3487,6 +3975,8 @@ ${pinRule}
       cached.ts = Date.now();
       saveEdictCache();
       state.currentEdict = cached;
+      if (pushHistory) pushEdictNav(cached.data?.headword || cached.query);
+      else updateEdictNavBar();
       renderEdictResult(cached.data, cached.lookupCount);
       $('edictTokenInfo').textContent = 'キャッシュ (0 tok)';
       checkAutoAddEdict(cached);
@@ -3501,7 +3991,7 @@ ${pinRule}
       ? '中国語は簡体字と声調付きピンインを使用してください。'
       : '中国語は簡体字のみを使用し、ピンインは一切出力しないでください（phoneticやreadingも空文字）。';
 
-    const prompt = `あなたは物書堂の複数辞書（英和・和英・中日・日中・コーパス・類語辞典・語源辞典）を統合した最高水準の電子辞書AIです。
+    const prompt = `あなたは物書堂の複数辞書（英和・和英・中日・日中・コーパス・類語辞典・語源辞典・語法辞典）を統合した最高水準の電子辞書AIです。
 検索語句「${query}」について、日本語話者向けに詳しく構造化して解説してください。
 - ${pinRule}
 - 日本語が検索された場合は、主要英訳と中国語訳を並列提示して解説してください。
@@ -3511,10 +4001,19 @@ ${pinRule}
   "headword": "見出し語",
   "lang": "en" | "zh" | "ja",
   "phonetic": "英語なら発音記号、中国語なら${showPinyinEnabled() ? '声調付きピンイン' : '空文字'}、日本語なら主要英訳・中訳",
+  "syllables": "英語の場合のみ音節区切りと強勢表記（例: re·spon·si·**bil**·i·ty）。英語以外は空文字",
+  "level": "英語なら CEFR B1/B2/C1 等、中国語なら HSK 4級/5級 等（不明なら空文字）",
+  "registers": ["TOEIC頻出", "Business", "Formal", "Casual", "Spoken" など該当するタグを最大3つ],
   "coreMeaning": "核となるコアイメージ（1〜2文）",
   "shortMeaning": "単語帳登録用の簡潔な日本語訳",
   "senses": [
     { "pos": "品詞", "definitions": ["語義1", "語義2"] }
+  ],
+  "usagePatterns": [
+    { "pattern": "語法・文法パターン（例: suggest + doing / [U] 不可算 / be responsible for ~ / 把 + O + V）", "meaning": "意味や使い方の注意点", "example": "短い使用例" }
+  ],
+  "wordFamily": [
+    { "word": "派生語・品詞変化（例: responsibility / responsibly）", "pos": "品詞略称（名/動/形/副など）", "meaning": "簡潔な日本語訳" }
   ],
   "examples": [
     {
@@ -3536,11 +4035,13 @@ ${pinRule}
 
     try {
       const { json, usage } = await callGemini(prompt, true, 'edict');
-      const entry = { query, data: json, pinned: false, lookupCount: 1, qaHistory: [], ts: Date.now() };
+      const entry = { query, data: json, monolingual: null, pinned: false, lookupCount: 1, qaHistory: [], ts: Date.now() };
       state.edictCache = state.edictCache.filter(x => x.query.toLowerCase() !== query.toLowerCase());
       state.edictCache.unshift(entry);
       saveEdictCache();
       state.currentEdict = entry;
+      if (pushHistory) pushEdictNav(json.headword || query);
+      else updateEdictNavBar();
       renderEdictResult(json, entry.lookupCount);
       if (usage) $('edictTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
       checkAutoAddEdict(entry);
@@ -3552,16 +4053,335 @@ ${pinRule}
     }
   }
 
+  function formatSyllables(raw) {
+    let s = escapeHtml(raw || '');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return s;
+  }
+
+  function renderEdictMonoPanel() {
+    const body = $('edMonoBody');
+    const entry = state.currentEdict;
+    const d = entry?.data;
+    if (!d) { body.innerHTML = ''; return; }
+
+    const isZh = d.lang === 'zh';
+    const mono = entry.monolingual;
+
+    if (!mono) {
+      const title = isZh
+        ? '🇨🇳 中中辞典（中国語による詳細定義・用法）'
+        : '🇬🇧 英英辞典（Collins式 ＆ Longman式）';
+      const desc = isZh
+        ? '中国語（簡体字）による平易な定義・学習者向け解説・語体（书面/口语）・搭配をオンデマンドで取得します。一度取得するとキャッシュされ、2回目以降は0トークンで表示されます。'
+        : '文脈で理解できる「Collins式（COBUILD風フルセンテンス定義）」と、約2,000語の基本語彙で分かりやすい「Longman式（LDOCE風・Signpost＆語法コード付き）」の2種類をオンデマンドで取得します。一度取得するとキャッシュされ、2回目以降は0トークンで表示されます。';
+      const btnLabel = isZh ? '🇨🇳 中中定義を取得する（オンデマンド）' : '🇬🇧 英英定義を取得する（Collins & Longman）';
+
+      body.innerHTML = `
+        <div class="step2-prompt-box">
+          <div style="font-size:0.92rem; font-weight:800; color:var(--text);">${title}</div>
+          <div style="font-size:0.8rem; color:var(--text-muted); max-width:500px; line-height:1.6;">${desc}</div>
+          <button class="btn-accent" id="btnFetchMono">${btnLabel}</button>
+        </div>`;
+      $('btnFetchMono').addEventListener('click', () => runEdictMonoFetch(false));
+      return;
+    }
+
+    // Render Chinese-Chinese Dictionary
+    if (mono.mode === 'zh' || isZh) {
+      const showPin = showPinyinEnabled();
+      const sensesHtml = (mono.senses || []).map((s, idx) => `
+        <div class="mono-sense-item">
+          <div class="mono-sense-meta">
+            <span class="lang-tag">${idx + 1}</span>
+            ${s.pos ? `<span class="vocab-pos">${escapeHtml(s.pos)}</span>` : ''}
+            ${s.grammarCode ? `<span class="mono-code">${escapeHtml(s.grammarCode)}</span>` : ''}
+            ${s.register ? `<span class="badge-reg">${escapeHtml(s.register)}</span>` : ''}
+          </div>
+          <div class="mono-def">${escapeHtml(s.definition || '')}</div>
+          ${s.learnerExplanation ? `<div style="margin-top:4px; font-size:0.84rem; color:var(--primary);">${escapeHtml(s.learnerExplanation)}</div>` : ''}
+          ${s.example ? `
+            <div class="mono-ex">
+              <div>
+                <div style="color:var(--text); font-weight:600;">${escapeHtml(s.example)}</div>
+                ${showPin && s.examplePinyin ? `<div style="font-size:0.76rem; color:var(--primary); margin-top:2px;">${escapeHtml(s.examplePinyin)}</div>` : ''}
+              </div>
+              <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="zh">🔊</button>
+            </div>` : ''}
+        </div>
+      `).join('');
+
+      const notesHtml = (mono.usageNotes && mono.usageNotes.length > 0)
+        ? `<div class="analysis-section" style="margin-top:12px;">
+            <div class="analysis-title">📝 用法・搭配说明（中文）</div>
+            <ul class="grammar-list">
+              ${mono.usageNotes.map(n => `<li class="grammar-item">${escapeHtml(n)}</li>`).join('')}
+            </ul>
+           </div>`
+        : '';
+
+      body.innerHTML = `
+        <div class="mono-header-bar">
+          <span style="font-size:0.76rem; color:var(--text-muted);">💡 定義内の知らない単語を選択すると、そのまま別単語へジャンプできます</span>
+          <button class="mini-btn" id="btnRefetchMono">🔄 再生成</button>
+        </div>
+        <div class="mono-dict-card mono-zh">
+          <div class="mono-card-title">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="mono-brand-badge">🇨🇳 中中辞典</span>
+              <strong>${escapeHtml(mono.targetWord || d.headword)}</strong>
+              ${mono.register ? `<span class="badge-reg">${escapeHtml(mono.register)}</span>` : ''}
+            </div>
+          </div>
+          ${mono.summary ? `<div class="summary-box" style="margin-bottom:10px; font-size:0.88rem;">${escapeHtml(mono.summary)}</div>` : ''}
+          ${sensesHtml}
+          ${notesHtml}
+        </div>`;
+
+      $('btnRefetchMono').addEventListener('click', () => runEdictMonoFetch(true));
+      body.querySelectorAll('.btn-mono-speak').forEach(b => {
+        b.addEventListener('click', () => speakText(b.dataset.txt, b.dataset.lang || 'zh'));
+      });
+      return;
+    }
+
+    // Render English-English Dictionary (Collins + Longman)
+    const col = mono.collins || {};
+    const lon = mono.longman || {};
+    const showCol = state.monoViewMode === 'both' || state.monoViewMode === 'collins';
+    const showLon = state.monoViewMode === 'both' || state.monoViewMode === 'longman';
+
+    const colSensesHtml = (col.senses || []).map((s, idx) => `
+      <div class="mono-sense-item">
+        <div class="mono-sense-meta">
+          <span class="lang-tag">${idx + 1}</span>
+          ${s.pos ? `<span class="vocab-pos">${escapeHtml(s.pos)}</span>` : ''}
+          ${s.grammarPattern ? `<span class="mono-code">${escapeHtml(s.grammarPattern)}</span>` : ''}
+        </div>
+        <div class="mono-def">${escapeHtml(s.definition || '')}</div>
+        ${s.example ? `
+          <div class="mono-ex">
+            <div style="color:var(--text); font-style:italic;">"${escapeHtml(s.example)}"</div>
+            <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="en-US">🔊</button>
+          </div>` : ''}
+      </div>
+    `).join('');
+
+    const lonSensesHtml = (lon.senses || []).map((s, idx) => `
+      <div class="mono-sense-item">
+        <div class="mono-sense-meta">
+          <span class="lang-tag">${idx + 1}</span>
+          ${s.signpost ? `<span class="mono-signpost">${escapeHtml(s.signpost)}</span>` : ''}
+          ${s.pos ? `<span class="vocab-pos">${escapeHtml(s.pos)}</span>` : ''}
+          ${s.grammarCode ? `<span class="mono-code">${escapeHtml(s.grammarCode)}</span>` : ''}
+          ${s.register ? `<span class="badge-reg">${escapeHtml(s.register)}</span>` : ''}
+        </div>
+        <div class="mono-def">${escapeHtml(s.definition || '')}</div>
+        ${s.example ? `
+          <div class="mono-ex">
+            <div style="color:var(--text);">• ${escapeHtml(s.example)}</div>
+            <button class="mini-btn btn-mono-speak" data-txt="${escapeHtml(s.example)}" data-lang="en-US">🔊</button>
+          </div>` : ''}
+      </div>
+    `).join('');
+
+    body.innerHTML = `
+      <div class="mono-header-bar">
+        <div class="mono-toggle-group">
+          <button class="pill-btn ${state.monoViewMode === 'both' ? 'active' : ''}" data-monomode="both">両方表示</button>
+          <button class="pill-btn ${state.monoViewMode === 'collins' ? 'active' : ''}" data-monomode="collins">Collins式のみ</button>
+          <button class="pill-btn ${state.monoViewMode === 'longman' ? 'active' : ''}" data-monomode="longman">Longman式のみ</button>
+        </div>
+        <button class="mini-btn" id="btnRefetchMono">🔄 再生成</button>
+      </div>
+      <div style="font-size:0.74rem; color:var(--text-muted); margin-bottom:10px;">
+        💡 英英定義の中で知らない単語を選択すると「📖 辞書で引く」からそのままジャンプできます
+      </div>
+      ${showCol ? `
+        <div class="mono-dict-card mono-collins">
+          <div class="mono-card-title">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="mono-brand-badge">Collins式 (COBUILD)</span>
+              <strong>${escapeHtml(mono.targetWord || d.headword)}</strong>
+            </div>
+            <span style="font-size:0.72rem; color:var(--text-muted);">自然なフルセンテンス定義</span>
+          </div>
+          ${col.overview ? `<div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:8px;">${escapeHtml(col.overview)}</div>` : ''}
+          ${colSensesHtml || '<div style="font-size:0.84rem; color:var(--text-muted);">定義なし</div>'}
+        </div>` : ''}
+      ${showLon ? `
+        <div class="mono-dict-card mono-longman">
+          <div class="mono-card-title">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="mono-brand-badge">Longman式 (LDOCE)</span>
+              <strong>${escapeHtml(mono.targetWord || d.headword)}</strong>
+              ${lon.frequency ? `<span class="badge-reg">${escapeHtml(lon.frequency)}</span>` : ''}
+            </div>
+            <span style="font-size:0.72rem; color:var(--text-muted);">基本2000語定義・語法コード</span>
+          </div>
+          ${lonSensesHtml || '<div style="font-size:0.84rem; color:var(--text-muted);">定義なし</div>'}
+        </div>` : ''}
+    `;
+
+    body.querySelectorAll('[data-monomode]').forEach(b => {
+      b.addEventListener('click', () => {
+        state.monoViewMode = b.dataset.monomode;
+        renderEdictMonoPanel();
+      });
+    });
+    $('btnRefetchMono').addEventListener('click', () => runEdictMonoFetch(true));
+    body.querySelectorAll('.btn-mono-speak').forEach(b => {
+      b.addEventListener('click', () => speakText(b.dataset.txt, b.dataset.lang || 'en-US'));
+    });
+  }
+
+  async function runEdictMonoFetch(forceRefresh = false) {
+    const entry = state.currentEdict;
+    const d = entry?.data;
+    if (!d) return;
+    if (entry.monolingual && !forceRefresh) {
+      renderEdictMonoPanel();
+      return;
+    }
+
+    const body = $('edMonoBody');
+    const isZh = d.lang === 'zh';
+    body.innerHTML = `<div style="text-align:center; padding:30px 0;"><span class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:22px; height:22px;"></span><div style="margin-top:8px; font-size:0.84rem; color:var(--text-muted);">${isZh ? '中中辞典の定義を生成中...' : 'Collins式 ＆ Longman式の英英定義を生成中...'}</div></div>`;
+
+    let prompt;
+    if (isZh) {
+      const wantPin = showPinyinEnabled();
+      prompt = `你是权威的现代汉语词典编纂专家（如《现代汉语词典》与对外汉语学习词典）。
+请用清晰、自然、易懂的【简体中文】为词条「${d.headword}」编写中中词典释义（不要使用日语）。
+${wantPin ? '例句请附带带声调的拼音(examplePinyin)。' : '不要输出任何拼音，examplePinyin 必须为空字符串 ""。'}
+
+必须严格按以下JSON格式返回:
+{
+  "mode": "zh",
+  "targetWord": "${d.headword}",
+  "register": "语体标注（例如: 书面语 / 口语 / 通用）",
+  "summary": "用1句简明通俗的中文概括核心含义",
+  "senses": [
+    {
+      "pos": "词性（如 动词 / 名词 / 形容词）",
+      "grammarCode": "语法特征（如 及物 / 不及物 / 离合词 / 可重叠 等，无则空字符串）",
+      "register": "该义项的语体标签（如 书面 / 口语 / 正式，无则空字符串）",
+      "definition": "规范、简洁的现代汉语释义",
+      "learnerExplanation": "用更浅显易懂的日常中文进一步解释使用场景（如：当你……时，可以说……）",
+      "example": "自然地道的中文例句",
+      "examplePinyin": "${wantPin ? '例句拼音' : ''}"
+    }
+  ],
+  "usageNotes": [
+    "常见搭配或语法使用注意点（简体中文，1〜3条）"
+  ]
+}`;
+    } else {
+      const targetHint = d.lang === 'ja'
+        ? `The user looked up the Japanese term "${d.headword}" (English hint: ${d.phonetic || d.shortMeaning || ''}). Identify the single most representative English equivalent headword and write the English-English dictionary entry for that English word.`
+        : `Write an English-English dictionary entry for "${d.headword}".`;
+
+      prompt = `You are a master lexicographer expert in both Collins COBUILD and Longman Dictionary of Contemporary English (LDOCE).
+${targetHint}
+Provide TWO distinct English-English dictionary definitions (pure English only, NO Japanese):
+1. "collins": Authentic Collins COBUILD style — EVERY definition MUST be written as a natural full sentence (e.g., "If you ..., you ...", "Someone who is ... ...", "Something that is ... ..."), naturally weaving in typical grammar patterns and prepositions.
+2. "longman": Authentic Longman LDOCE style — Use ONLY simple, clear defining vocabulary (around the 2,000 most common English words). Include a concise uppercase "signpost" for each sense, grammar codes like [C], [U], [T], [I], [usually passive], and register labels like formal / informal / spoken / business.
+
+Return ONLY valid JSON in this exact structure:
+{
+  "mode": "en",
+  "targetWord": "the English headword",
+  "collins": {
+    "overview": "1 short English sentence summarizing the core usage if helpful, or empty string",
+    "senses": [
+      {
+        "pos": "verb / noun / adjective / etc.",
+        "grammarPattern": "e.g. V n / V that / N of n",
+        "definition": "Full-sentence COBUILD-style definition.",
+        "example": "Natural example sentence."
+      }
+    ]
+  },
+  "longman": {
+    "frequency": "e.g. S2 W2 / Academic / Business",
+    "senses": [
+      {
+        "signpost": "SHORT SIGNPOST",
+        "pos": "verb / noun / adjective / etc.",
+        "grammarCode": "e.g. [T] / [C, U] / [I]",
+        "register": "e.g. formal / spoken / business / (or empty)",
+        "definition": "Simple, clear LDOCE-style definition using basic vocabulary.",
+        "example": "Clear learner-friendly example sentence."
+      }
+    ]
+  }
+}`;
+    }
+
+    try {
+      const { json, usage } = await callGemini(prompt, true, 'edictMono');
+      entry.monolingual = json;
+      saveEdictCache();
+      renderEdictMonoPanel();
+      if (usage) $('edictTokenInfo').textContent = `${isZh ? '中中' : '英英'}: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      showToast(isZh ? '✅ 中中定義を取得・キャッシュしました' : '✅ 英英定義（Collins & Longman）を取得・キャッシュしました');
+    } catch (err) {
+      renderEdictMonoPanel();
+      showToast(err.message);
+    }
+  }
+
   function renderEdictResult(d, lookupCount = 1) {
     $('edictEmpty').style.display = 'none';
     $('edictCard').classList.add('show');
 
-    $('edLangTag').textContent = (d.lang || 'EN').toUpperCase();
+    const lang = d.lang || 'en';
+    $('edLangTag').textContent = lang.toUpperCase();
     $('edHeadword').textContent = d.headword || '';
     $('edLookupBadge').textContent = `${lookupCount}回目`;
-    const hideZhPhonetic = d.lang === 'zh' && !showPinyinEnabled();
+    const hideZhPhonetic = lang === 'zh' && !showPinyinEnabled();
     $('edPhonetic').textContent = hideZhPhonetic ? '' : (d.phonetic || '');
     $('edPhonetic').style.display = (!hideZhPhonetic && d.phonetic) ? 'block' : 'none';
+
+    // Syllables
+    const sylEl = $('edSyllables');
+    if (lang === 'en' && d.syllables) {
+      sylEl.innerHTML = `音節: ${formatSyllables(d.syllables)}`;
+      sylEl.style.display = 'block';
+    } else {
+      sylEl.style.display = 'none';
+    }
+
+    // Level & Register Badges
+    const badgesEl = $('edMetaBadges');
+    badgesEl.innerHTML = '';
+    if (d.level) {
+      const b = document.createElement('span');
+      b.className = 'badge-level';
+      b.textContent = d.level;
+      badgesEl.appendChild(b);
+    }
+    (d.registers || []).forEach(reg => {
+      if (!reg) return;
+      const b = document.createElement('span');
+      b.className = 'badge-reg';
+      b.textContent = reg;
+      badgesEl.appendChild(b);
+    });
+
+    // Pronunciation Buttons (US / UK for English, standard for ZH/JA)
+    if (lang === 'en') {
+      $('btnEdSpeakUS').style.display = 'inline-flex';
+      $('btnEdSpeakUK').style.display = 'inline-flex';
+      $('btnEdSpeak').style.display = 'none';
+    } else {
+      $('btnEdSpeakUS').style.display = 'none';
+      $('btnEdSpeakUK').style.display = 'none';
+      $('btnEdSpeak').style.display = 'inline-flex';
+    }
+
+    // Update 4th subtab label
+    $('edTabMono').textContent = lang === 'zh' ? '🇨🇳 中中' : '🇬🇧 英英';
 
     $('btnEdPin').classList.toggle('active', !!state.currentEdict?.pinned);
     $('btnEdPin').textContent = state.currentEdict?.pinned ? '📌済' : '📌ピン';
@@ -3579,6 +4399,47 @@ ${pinRule}
       sensesEl.appendChild(wrap);
     });
 
+    // Usage Patterns
+    const upEl = $('edUsagePatterns');
+    upEl.innerHTML = '';
+    if (Array.isArray(d.usagePatterns) && d.usagePatterns.length > 0) {
+      $('edUsagePatternsSec').style.display = 'block';
+      d.usagePatterns.forEach(u => {
+        const div = document.createElement('div');
+        div.className = 'usage-pattern-item';
+        div.innerHTML = `
+          <div class="usage-pattern-head">${escapeHtml(u.pattern || '')}</div>
+          <div style="font-size:0.84rem;">${escapeHtml(u.meaning || '')}</div>
+          ${u.example ? `<div style="font-size:0.8rem; color:var(--text-muted); margin-top:3px;">例: ${escapeHtml(u.example)}</div>` : ''}
+        `;
+        upEl.appendChild(div);
+      });
+    } else {
+      $('edUsagePatternsSec').style.display = 'none';
+    }
+
+    // Word Family (clickable jump chips)
+    const wfEl = $('edWordFamily');
+    wfEl.innerHTML = '';
+    if (Array.isArray(d.wordFamily) && d.wordFamily.length > 0) {
+      $('edWordFamilySec').style.display = 'block';
+      d.wordFamily.forEach(wf => {
+        if (!wf.word) return;
+        const chip = document.createElement('button');
+        chip.className = 'wf-chip';
+        chip.title = `「${wf.word}」を辞書で引く`;
+        chip.innerHTML = `
+          ${wf.pos ? `<span class="wf-pos">${escapeHtml(wf.pos)}</span>` : ''}
+          <strong>${escapeHtml(wf.word)}</strong>
+          ${wf.meaning ? `<span style="color:var(--text-muted); font-size:0.74rem;">${escapeHtml(wf.meaning)}</span>` : ''}
+        `;
+        chip.addEventListener('click', () => jumpToEdict(wf.word));
+        wfEl.appendChild(chip);
+      });
+    } else {
+      $('edWordFamilySec').style.display = 'none';
+    }
+
     const exEl = $('edExamples');
     exEl.innerHTML = '';
     (d.examples || []).forEach(ex => {
@@ -3594,32 +4455,49 @@ ${pinRule}
         </div>
         <button class="mini-btn" title="例文を読み上げ">🔊</button>
       `;
-      row.querySelector('button').addEventListener('click', () => speakText(ex.sentence, d.lang === 'zh' ? 'zh' : 'en'));
+      row.querySelector('button').addEventListener('click', () => speakText(ex.sentence, lang === 'zh' ? 'zh' : 'en-US'));
       exEl.appendChild(row);
     });
 
+    // Synonyms (with 1-tap Jump & Speak)
     const synEl = $('edSynonyms');
     synEl.innerHTML = '';
     (d.synonyms || []).forEach(s => {
       const li = document.createElement('li');
       li.className = 'grammar-item';
-      li.innerHTML = `<strong>${escapeHtml(s.word)}</strong><div>${escapeHtml(s.diff)}</div>`;
+      const jumpWord = extractJumpTerm(s.word);
+      li.innerHTML = `
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; flex-wrap:wrap;">
+          <button class="jump-word-btn" title="「${escapeHtml(jumpWord)}」を辞書で引く">📖 ${escapeHtml(s.word)}</button>
+          <button class="mini-btn btn-syn-spk" title="発音">🔊</button>
+        </div>
+        <div>${escapeHtml(s.diff)}</div>`;
+      li.querySelector('.jump-word-btn').addEventListener('click', () => jumpToEdict(jumpWord));
+      li.querySelector('.btn-syn-spk').addEventListener('click', () => speakText(jumpWord, lang === 'zh' ? 'zh' : 'en-US'));
       synEl.appendChild(li);
     });
+
+    // Antonyms (with 1-tap Jump)
     const antEl = $('edAntonyms');
     antEl.innerHTML = '';
     if (d.antonyms && d.antonyms.length > 0) {
       $('edAntonymsSec').style.display = 'block';
       d.antonyms.forEach(a => {
+        const jumpWord = extractJumpTerm(a);
         const div = document.createElement('div');
         div.className = 'alt-item';
-        div.textContent = a;
+        div.style.cssText = 'display:flex; align-items:center; justify-content:space-between; gap:8px;';
+        div.innerHTML = `
+          <span>${escapeHtml(a)}</span>
+          <button class="mini-btn btn-ant-jump" title="辞書で引く">📖 引く</button>`;
+        div.querySelector('.btn-ant-jump').addEventListener('click', () => jumpToEdict(jumpWord));
         antEl.appendChild(div);
       });
     } else {
       $('edAntonymsSec').style.display = 'none';
     }
 
+    // Collocations (with 1-tap Jump, Speak, Save)
     const colEl = $('edCollocations');
     colEl.innerHTML = '';
     (d.collocations || []).forEach(c => {
@@ -3629,18 +4507,20 @@ ${pinRule}
         <div class="vocab-top">
           <div class="vocab-word" style="font-size:0.94rem;">${escapeHtml(c.phrase)}</div>
           <div style="display:flex; gap:4px;">
-            <button class="mini-btn btn-c-speak">🔊</button>
+            <button class="mini-btn btn-c-jump" title="辞書で引く">📖</button>
+            <button class="mini-btn btn-c-speak" title="発音">🔊</button>
             <button class="mini-btn btn-c-save">＋辞書</button>
           </div>
         </div>
         <div class="vocab-meaning">${escapeHtml(c.meaning)}</div>
         ${c.example ? `<div class="vocab-example">${escapeHtml(c.example)}</div>` : ''}
       `;
-      card.querySelector('.btn-c-speak').addEventListener('click', () => speakText(c.phrase, d.lang === 'ja' ? 'en' : d.lang));
+      card.querySelector('.btn-c-jump').addEventListener('click', () => jumpToEdict(c.phrase));
+      card.querySelector('.btn-c-speak').addEventListener('click', () => speakText(c.phrase, lang === 'ja' ? 'en-US' : lang));
       const sBtn = card.querySelector('.btn-c-save');
       sBtn.addEventListener('click', () => {
         addToDictionary({
-          word: c.phrase, lang: d.lang === 'ja' ? 'en' : (d.lang || 'en'),
+          word: c.phrase, lang: lang === 'ja' ? 'en' : (lang || 'en'),
           reading: '', meaning: c.meaning, note: `「${d.headword}」のコロケーション`, example: c.example || ''
         });
         sBtn.textContent = '✓済';
@@ -3649,6 +4529,10 @@ ${pinRule}
       colEl.appendChild(card);
     });
     $('edEtymology').textContent = d.etymology || '語源情報はありません。';
+
+    // Render Monolingual Panel (cached or on-demand prompt)
+    renderEdictMonoPanel();
+
     if (state.currentEdict && !Array.isArray(state.currentEdict.qaHistory)) state.currentEdict.qaHistory = [];
     $('edictQaCard').classList.add('show');
     $('edictQaToken').textContent = '';
@@ -3660,6 +4544,14 @@ ${pinRule}
   $('btnEdSpeak').addEventListener('click', () => {
     const d = state.currentEdict?.data;
     if (d) speakText(d.headword, d.lang || 'en');
+  });
+  $('btnEdSpeakUS').addEventListener('click', () => {
+    const d = state.currentEdict?.data;
+    if (d) speakText(d.headword, 'en-US');
+  });
+  $('btnEdSpeakUK').addEventListener('click', () => {
+    const d = state.currentEdict?.data;
+    if (d) speakText(d.headword, 'en-GB');
   });
   $('btnEdPin').addEventListener('click', () => {
     if (!state.currentEdict) return;
@@ -5058,6 +5950,17 @@ ${pinRule}
       const sensesTxt = (d.senses || []).map(s => `[${s.pos}] ${(s.definitions || []).join(' / ')}`).join('\n');
       const synTxt = (d.synonyms || []).map(s => `${s.word}: ${s.diff}`).join('\n');
       const colTxt = (d.collocations || []).map(c => `${c.phrase} (${c.meaning})`).join(', ');
+      let monoTxt = '';
+      const m = state.currentEdict?.monolingual;
+      if (m) {
+        if (m.mode === 'zh') {
+          monoTxt = `\n【中中辞典定義】\n${m.summary || ''}\n` + (m.senses || []).map(s => `- ${s.definition}`).join('\n');
+        } else {
+          const cTxt = (m.collins?.senses || []).map(s => `- [Collins] ${s.definition}`).join('\n');
+          const lTxt = (m.longman?.senses || []).map(s => `- [Longman] ${s.definition}`).join('\n');
+          monoTxt = `\n【英英辞典定義】\n${cTxt}\n${lTxt}`;
+        }
+      }
       return `あなたは物書堂の辞書群を熟知した語学の専門家です。ユーザーが現在引いている以下の単語・辞書内容に対する質問（類語の細かい使い分け、語法、ビジネス適性、誤用、追加例文など）に、日本語で的確かつ分かりやすく答えてください。
 ${pinRule}
 【現在の辞書見出し】
@@ -5065,7 +5968,7 @@ ${pinRule}
 コアイメージ: ${d.coreMeaning || ''}
 語義:\n${sensesTxt}
 類義語:\n${synTxt}
-コロケーション: ${colTxt}`;
+コロケーション: ${colTxt}${monoTxt}`;
     }
 
     if (mode === 'correct') {
