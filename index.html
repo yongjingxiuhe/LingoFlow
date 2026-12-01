@@ -2151,6 +2151,7 @@
     .brand { font-size: 0.96rem; gap: 5px; }
     .brand span.logo-badge { width: 22px; height: 22px; font-size: 0.72rem; border-radius: 6px; }
     .usage-pill-btn { height: 26px; padding: 0 6px; font-size: 0.68rem; gap: 3px; }
+    #btnUsageModal { display: none; }
     .icon-btn { height: 26px; padding: 0 6px; font-size: 0.76rem; }
     .settings-label-text { display: none; }
 
@@ -3074,6 +3075,11 @@
           <input type="checkbox" id="autoAnalyzeVocab"> 翻訳の「文法・語彙解説」の重要語彙も自動でMy辞書へ追加
         </label>
       </div>
+      <div class="form-group">
+        <label class="toggle-inline" style="color:var(--text); font-size:0.82rem;">
+          <input type="checkbox" id="chkShowStudyStrip"> My辞書の上部に学習目標・連続日数バーを表示する
+        </label>
+      </div>
       <div class="row-2col">
         <div class="form-group">
           <label for="ttsRateSelect">音声読み上げ速度</label>
@@ -3107,9 +3113,10 @@
       </div>
     </div>
 
-    <div style="display:flex; gap:8px; margin-bottom:14px;">
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px;">
       <button class="btn-primary" id="btnSaveSettings">設定を保存</button>
       <button class="btn-outline" id="btnTestApi">接続テスト</button>
+      <button class="btn-outline" id="btnOpenUsageFromSettings">📊 学習進捗・トークン</button>
     </div>
 
     <div class="section-divider">
@@ -3305,7 +3312,8 @@
     limitRpd: 500,
     limitTpm: 250000,
     ttsRate: 1.0,
-    dailyGoal: 10
+    dailyGoal: 10,
+    showStudyStrip: true
   });
 
   const defaultUsage = () => ({
@@ -3594,6 +3602,10 @@
   }
 
   function renderStudyStrip() {
+    const strip = $('dictStudyStrip');
+    if (strip) {
+      strip.style.display = state.prefs.showStudyStrip === false ? 'none' : 'flex';
+    }
     const streak = calcStreak(state.studyLog);
     const todayCnt = (state.studyLog.dailyCounts || {})[todayStr()] || 0;
     const goal = Math.max(1, Number(state.prefs.dailyGoal || 10));
@@ -3791,6 +3803,7 @@
   $('btnUsageModal').addEventListener('click', () => { renderUsageModal(); $('usageModal').classList.add('show'); });
   $('btnCloseUsage').addEventListener('click', () => $('usageModal').classList.remove('show'));
   $('btnOpenSettingsFromUsage').addEventListener('click', () => { $('usageModal').classList.remove('show'); openSettings(); });
+  $('btnOpenUsageFromSettings').addEventListener('click', () => { $('settingsModal').classList.remove('show'); renderUsageModal(); $('usageModal').classList.add('show'); });
   $('btnResetTodayUsage').addEventListener('click', async () => {
     if (!(await lfConfirm('本日のカウントをリセットしますか？'))) return;
     state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
@@ -7674,6 +7687,7 @@ ${wordsText}`;
     $('chkShowPinyin').checked = !!state.prefs.showPinyin;
     $('autoEdictThreshold').value = String(state.prefs.autoEdictThreshold ?? 2);
     $('autoAnalyzeVocab').checked = !!state.prefs.autoAnalyzeVocab;
+    if ($('chkShowStudyStrip')) $('chkShowStudyStrip').checked = state.prefs.showStudyStrip !== false;
     $('limitRpdInput').value = state.prefs.limitRpd || 500;
     $('limitTpmInput').value = state.prefs.limitTpm || 250000;
     if ($('ttsRateSelect')) $('ttsRateSelect').value = String(state.prefs.ttsRate || 1);
@@ -7713,7 +7727,8 @@ ${wordsText}`;
       limitRpd: Math.max(1, Number($('limitRpdInput').value) || 500),
       limitTpm: Math.max(1000, Number($('limitTpmInput').value) || 250000),
       ttsRate: Number($('ttsRateSelect')?.value || 1.0),
-      dailyGoal: Math.max(1, Number($('dailyGoalInput')?.value || 10))
+      dailyGoal: Math.max(1, Number($('dailyGoalInput')?.value || 10)),
+      showStudyStrip: $('chkShowStudyStrip') ? $('chkShowStudyStrip').checked : true
     };
     localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
     markDataUpdated();
