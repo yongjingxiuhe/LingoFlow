@@ -1853,6 +1853,295 @@
     color: var(--text-muted);
   }
 
+
+  /* ===== Enhanced Features: Slash Reading, Study Dashboard, Corr History, Drill, Tags ===== */
+  .slash-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 15px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .slash-card.show { display: block; }
+  .slash-full-box {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.94rem;
+    line-height: 1.85;
+    margin-bottom: 12px;
+  }
+  .slash-sep {
+    color: var(--accent);
+    font-weight: 900;
+    margin: 0 5px;
+  }
+  .slash-chunk-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .slash-chunk-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 9px 11px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .slash-chunk-row.speaking {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .slash-chunk-en {
+    font-weight: 800;
+    font-size: 0.94rem;
+    color: var(--text);
+  }
+  .slash-chunk-jp {
+    font-size: 0.84rem;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+  .slash-role-badge {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    margin-right: 5px;
+    vertical-align: middle;
+  }
+
+  /* Study Progress Strip (My Dict & Dashboard) */
+  .study-strip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 0.78rem;
+  }
+  .study-strip-metrics {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .streak-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+    padding: 2px 8px;
+    border-radius: 99px;
+    font-weight: 800;
+    font-size: 0.74rem;
+  }
+  .goal-mini-wrap {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .goal-mini-bar {
+    width: 72px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .goal-mini-fill {
+    height: 100%;
+    background: var(--success);
+    border-radius: 99px;
+    transition: width 0.3s;
+  }
+
+  /* Dictionary Tag Badges */
+  .dict-tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 2px;
+  }
+  .dict-tag-chip {
+    font-size: 0.66rem;
+    font-weight: 700;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    cursor: pointer;
+  }
+  .dict-tag-chip:hover { border-color: var(--primary); color: var(--primary); }
+
+  /* Flashcard Mode Switch & Shortcuts */
+  .fc-mode-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 10px;
+  }
+  .fc-kbd-hint {
+    text-align: center;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+  }
+
+  /* Drill Mode Selector & Writing Drill */
+  .drill-mode-bar {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .writing-drill-input {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 0.94rem;
+    font-family: inherit;
+    resize: vertical;
+    margin-bottom: 8px;
+  }
+  .writing-grade-box {
+    padding: 11px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.86rem;
+    margin-bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .writing-grade-box.pass { border-left: 4px solid var(--success); background: var(--success-soft); }
+  .writing-grade-box.partial { border-left: 4px solid var(--warning); background: var(--warning-soft); }
+  .writing-grade-box.fail { border-left: 4px solid var(--danger); background: var(--danger-soft); }
+
+  /* Correction Prompt Generator & History / Weakness Panel */
+  .corr-prompt-box {
+    display: none;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    border-radius: 9px;
+    padding: 9px 12px;
+    margin-bottom: 10px;
+    font-size: 0.82rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .corr-prompt-box.show { display: flex; }
+  .corr-history-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 13px 15px;
+    margin-top: 12px;
+    box-shadow: var(--shadow);
+  }
+  .weakness-bars {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .weakness-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.76rem;
+  }
+  .weakness-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .corr-hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    max-height: 300px;
+    overflow-y: auto;
+  }
+  .corr-hist-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s;
+    font-size: 0.82rem;
+  }
+  .corr-hist-row:hover { border-color: var(--primary); }
+
+  /* Usage/Dashboard Modal Tabs */
+  .modal-subtabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface-2);
+    padding: 3px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .modal-subtab {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 8px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .modal-subtab.active {
+    background: var(--surface);
+    color: var(--primary);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .srs-dist-bar {
+    display: flex;
+    height: 10px;
+    border-radius: 99px;
+    overflow: hidden;
+    background: var(--border);
+    margin: 6px 0;
+  }
+  .srs-seg-master { background: var(--success); }
+  .srs-seg-learn  { background: var(--primary); }
+  .srs-seg-due    { background: var(--warning); }
+
   /* ==================== スマホ向け大幅コンパクト化 ==================== */
   @media (max-width: 768px) {
     .mobile-only-inline { display: inline-flex; }
@@ -1920,7 +2209,10 @@
         <span>LingoFlow</span>
       </div>
       <div class="header-actions">
-        <button class="usage-pill-btn" id="btnUsageModal" title="本日のトークン使用量・残り回数目安を表示">
+        <button class="usage-pill-btn" id="btnTtsRate" title="音声読み上げ速度を切替 (0.75x / 1.0x / 1.25x)">
+          🔊 <span id="headerTtsRateText">1.0x</span>
+        </button>
+        <button class="usage-pill-btn" id="btnUsageModal" title="学習ダッシュボード＆トークン使用量を表示">
           📊 <span id="headerUsageText">0/500・0</span>
         </button>
         <button class="icon-btn" id="btnSyncModal" title="Google Drive 同期">☁️</button>
@@ -2073,8 +2365,25 @@
 
     <!-- Step 2: 解説トリガーバー -->
     <div class="analysis-bar">
-      <button class="btn-accent" id="btnAnalyze" disabled>✨ 文法・語彙を解説する（Step 2）</button>
+      <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
+        <button class="btn-accent" id="btnAnalyze" disabled>✨ 文法・語彙を解説する（Step 2）</button>
+        <button class="btn-outline" id="btnSlashRead" disabled style="border-color:var(--accent); color:var(--accent); font-weight:700;">✂️ スラッシュリーディング</button>
+      </div>
       <span style="font-size:0.74rem; color:var(--text-muted);">※単語を選択して「📖辞書で引く」で電子辞書へジャンプ</span>
+    </div>
+
+    <!-- スラッシュリーディング（語順チャンク訳＆シャドーイング）パネル -->
+    <div class="slash-card" id="slashReadCard">
+      <div class="analysis-title" style="justify-content:space-between; flex-wrap:wrap;">
+        <span>✂️ スラッシュリーディング（語順チャンク直読直解）</span>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button class="mini-btn" id="btnShadowPlay">🎧 連続シャドーイング再生</button>
+          <button class="mini-btn" id="btnShadowStop" style="display:none; color:var(--danger); border-color:var(--danger);">⏹ 停止</button>
+          <button class="mini-btn" id="btnCloseSlash">✕</button>
+        </div>
+      </div>
+      <div class="slash-full-box" id="slashFullBox"></div>
+      <div class="slash-chunk-list" id="slashChunkList"></div>
     </div>
 
     <!-- Step 2: 解説結果パネル -->
@@ -2326,8 +2635,26 @@
           <button class="pill-btn tone" data-ctone="business">ビジネス</button>
           <button class="pill-btn tone" data-ctone="technical">技術</button>
         </div>
-        <span style="font-size:0.74rem; color:var(--primary); font-weight:700;" id="corrAutoLangBadge">✨ 英語 / 中国語 自動判別</span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <select id="corrTopicCat" style="font-size:0.74rem; padding:3px 6px;" title="お題カテゴリ">
+            <option value="toeic_biz">TOEIC/ビジネス英</option>
+            <option value="daily_en">日常・意見(英)</option>
+            <option value="hsk_zh">HSK/実用(中)</option>
+            <option value="ai_custom">✨AI新規お題</option>
+          </select>
+          <button class="mini-btn" id="btnCorrPromptGen" style="color:var(--accent); border-color:var(--accent);">🎲 お題を出す</button>
+          <span style="font-size:0.74rem; color:var(--primary); font-weight:700;" id="corrAutoLangBadge">✨ 英語 / 中国語 自動判別</span>
+        </div>
       </div>
+    </div>
+
+    <div class="corr-prompt-box" id="corrPromptBox">
+      <div>
+        <strong style="color:var(--accent);" id="corrPromptTitle">🎲 練習お題</strong>
+        <div id="corrPromptDesc" style="margin-top:2px; font-weight:700;"></div>
+        <div id="corrPromptHint" style="font-size:0.74rem; color:var(--text-muted); margin-top:2px;"></div>
+      </div>
+      <button class="mini-btn" id="btnCloseCorrPrompt">✕</button>
     </div>
 
     <div class="panes">
@@ -2366,7 +2693,10 @@
           <span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>
         </div>
         <div class="pane-footer">
-          <button class="mini-btn" id="btnSaveCorrToDict" disabled>⭐My辞書へ</button>
+          <div style="display:flex; gap:5px; flex-wrap:wrap;">
+            <button class="mini-btn" id="btnSaveCorrToDict" disabled>⭐My辞書へ</button>
+            <button class="mini-btn" id="btnApplyCorrToSrc" disabled title="修正文を左の入力欄へ反映してブラッシュアップ">↩ 原文へ反映</button>
+          </div>
           <span class="token-info" id="corrTokenInfo"></span>
         </div>
       </div>
@@ -2444,10 +2774,43 @@
         <button class="btn-primary" id="btnSendCorrQa" style="padding:7px 13px;">送信</button>
       </div>
     </div>
+
+    <!-- 作文添削の弱点傾向 ＆ 添削履歴パネル -->
+    <div class="corr-history-card" id="corrHistoryCard">
+      <div class="qa-header" style="margin-bottom:10px;">
+        <div class="qa-title">📊 あなたの添削弱点傾向 ＆ 📜 添削履歴（直近30件）</div>
+        <div style="display:flex; gap:5px; align-items:center;">
+          <button class="mini-btn" id="btnToggleCorrHist">表示切替</button>
+          <button class="mini-btn" id="btnClearCorrHist" style="color:var(--danger);">🗑 履歴クリア</button>
+        </div>
+      </div>
+      <div id="corrHistoryBody">
+        <div class="weakness-bars" id="corrWeaknessBars"></div>
+        <div class="corr-hist-list" id="corrHistList"></div>
+      </div>
+    </div>
   </section>
 
   <!-- ==================== 4. My辞書ビュー ==================== -->
   <section id="view-dictionary" class="view-section">
+    <div class="study-strip" id="dictStudyStrip">
+      <div class="study-strip-metrics">
+        <span class="streak-pill" id="stripStreak">🔥 0日連続</span>
+        <span class="goal-mini-wrap">
+          今日: <span id="stripGoalText">0 / 10</span>
+          <span class="goal-mini-bar"><span class="goal-mini-fill" id="stripGoalFill" style="width:0%"></span></span>
+        </span>
+        <span style="color:var(--text-muted); font-weight:600;" id="stripMasteryText">習得済 0件 (0%)</span>
+      </div>
+      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="mini-btn" id="btnExportCsv" title="Anki・Excel対応CSVを書き出し">📤 Anki/CSV出力</button>
+        <label class="mini-btn" style="cursor:pointer;" title="CSV/TSV単語リストを一括取込">
+          📥 CSV取込
+          <input type="file" id="importCsvFile" accept=".csv,.tsv,.txt" style="display:none;">
+        </label>
+      </div>
+    </div>
+
     <div class="dict-toolbar">
       <div style="display:flex; gap:5px; flex-wrap:wrap; align-items:center;">
         <button class="pill-btn active" data-dict-filter="all">すべて</button>
@@ -2455,7 +2818,10 @@
         <button class="pill-btn" data-dict-filter="en">英語</button>
         <button class="pill-btn" data-dict-filter="zh">中国語</button>
         <button class="pill-btn" data-dict-filter="ja">日本語</button>
-        <input type="text" id="dictSearch" placeholder="検索..." style="width:130px;">
+        <select id="dictTagFilter" style="font-size:0.76rem; padding:3px 7px;">
+          <option value="">🏷️ すべてのタグ</option>
+        </select>
+        <input type="text" id="dictSearch" placeholder="検索..." style="width:120px;">
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button class="btn-outline" id="btnAddManual" style="padding:6px 10px; font-size:0.78rem;">＋追加</button>
@@ -2465,12 +2831,17 @@
     </div>
 
     <div class="mode-wrap" id="flashcardWrap">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
         <span id="fcProgress" style="font-size:0.84rem; font-weight:700; color:var(--text-muted);">1 / 1</span>
         <div style="display:flex; gap:5px;">
           <button class="mini-btn" id="btnFcShuffle">🔀シャッフル</button>
           <button class="mini-btn" id="btnFcClose">✕戻る</button>
         </div>
+      </div>
+      <div class="fc-mode-bar" id="fcModeBar">
+        <button class="pill-btn active" data-fcmode="normal">📖 読解 (外→日)</button>
+        <button class="pill-btn" data-fcmode="reverse">✍️ 能動 (日→外)</button>
+        <button class="pill-btn" data-fcmode="audio">🎧 リスニング (音→日)</button>
       </div>
       <div class="flashcard" id="flashcardBox">
         <div style="display:flex; gap:6px; margin-bottom:8px;">
@@ -2480,7 +2851,7 @@
         <div class="fc-word" id="fcWord"></div>
         <div class="fc-reading" id="fcReading"></div>
         <button class="mini-btn" id="btnFcSpeak" onclick="event.stopPropagation()">🔊発音</button>
-        <div style="font-size:0.76rem; color:var(--text-muted); margin-top:10px;" id="fcHint">タップして答えを表示</div>
+        <div style="font-size:0.76rem; color:var(--text-muted); margin-top:10px;" id="fcHint">タップ（またはSpaceキー）で答えを表示</div>
         <div class="fc-answer" id="fcAnswer">
           <div style="font-size:1.06rem; font-weight:700; margin-bottom:5px;" id="fcMeaning"></div>
           <div style="font-size:0.84rem; color:var(--text-muted); margin-bottom:5px;" id="fcNote"></div>
@@ -2492,15 +2863,21 @@
         <button class="btn-primary" id="btnFcGood" style="background:var(--success);">✓ 覚えた</button>
         <button class="btn-outline" id="btnFcSkip">スキップ →</button>
       </div>
+      <div class="fc-kbd-hint">⌨️ ショートカット: Space めくる / 1 もう一度 / 2 覚えた / 3 スキップ / R 発音</div>
     </div>
 
     <div class="mode-wrap" id="quizWrap">
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
-        <span id="quizProgress" style="font-size:0.86rem; font-weight:800; color:var(--primary);">AIクイズ</span>
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; flex-wrap:wrap; gap:6px;">
+        <span id="quizProgress" style="font-size:0.86rem; font-weight:800; color:var(--primary);">AI実践ドリル</span>
         <div style="display:flex; gap:6px; align-items:center;">
           <span class="token-info" id="quizTokenInfo"></span>
           <button class="mini-btn" id="btnQuizClose">✕戻る</button>
         </div>
+      </div>
+      <div class="drill-mode-bar" id="drillModeBar">
+        <button class="pill-btn active" data-drill="cloze">📝 文脈穴埋め4択</button>
+        <button class="pill-btn" data-drill="toeic">🎯 TOEIC/HSK 語法4択</button>
+        <button class="pill-btn" data-drill="writing">⚡ 瞬間英作文・中作文</button>
       </div>
       <div class="quiz-card" id="quizBody"></div>
     </div>
@@ -2546,10 +2923,49 @@
 <div class="modal-backdrop" id="usageModal">
   <div class="modal">
     <div class="modal-header">
-      <h3 style="font-size:1.02rem;">📊 トークン・使用回数カウンター</h3>
+      <h3 style="font-size:1.02rem;">📊 学習ダッシュボード ＆ トークン使用量</h3>
       <button class="mini-btn" id="btnCloseUsage">✕</button>
     </div>
 
+    <div class="modal-subtabs" id="usageModalTabs">
+      <button class="modal-subtab active" data-utab="study">🔥 学習進捗</button>
+      <button class="modal-subtab" data-utab="tokens">📊 トークン・上限</button>
+    </div>
+
+    <div id="usageTab-study">
+      <div class="stat-grid">
+        <div class="stat-box">
+          <div class="stat-label">連続学習ストリーク</div>
+          <div class="stat-val" id="dashStreakVal">🔥 0日</div>
+          <div class="stat-sub" id="dashLastStudy">最終学習: まだありません</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">本日の学習アクション</div>
+          <div class="stat-val" id="dashTodayAct">0 / 10</div>
+          <div class="progress-track"><div class="progress-fill" id="dashGoalBar" style="width:0%; background:var(--success);"></div></div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">My辞書 習得状況</div>
+          <div class="stat-val" id="dashMasteryVal">0 / 0</div>
+          <div class="srs-dist-bar">
+            <div class="srs-seg-master" id="dashSegMaster" style="width:0%"></div>
+            <div class="srs-seg-learn" id="dashSegLearn" style="width:0%"></div>
+            <div class="srs-seg-due" id="dashSegDue" style="width:0%"></div>
+          </div>
+          <div class="stat-sub" id="dashSrsSub">習得済 0 / 学習中 0 / 復習待ち 0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">作文添削の平均スコア</div>
+          <div class="stat-val" id="dashCorrAvg">- / 100</div>
+          <div class="stat-sub" id="dashCorrTopWeak">最多弱点: データなし</div>
+        </div>
+      </div>
+      <div class="help-text" style="margin-bottom:8px;">
+        ※翻訳・辞書検索・添削・スラッシュ読解・暗記カード・AIドリルを実行すると自動で学習アクションがカウントされます。日次目標は設定画面から変更できます。
+      </div>
+    </div>
+
+    <div id="usageTab-tokens" style="display:none;">
     <div class="stat-grid">
       <div class="stat-box">
         <div class="stat-label">本日のリクエスト (RPD目安)</div>
@@ -2599,6 +3015,7 @@
         <button class="mini-btn" id="btnResetAllUsage" style="color:var(--danger);">累計リセット</button>
       </div>
       <button class="btn-outline" id="btnOpenSettingsFromUsage" style="padding:4px 9px; font-size:0.76rem;">⚙️ 上限目安を変更</button>
+    </div>
     </div>
   </div>
 </div>
@@ -2656,6 +3073,20 @@
         <label class="toggle-inline" style="color:var(--text); font-size:0.82rem;">
           <input type="checkbox" id="autoAnalyzeVocab"> 翻訳の「文法・語彙解説」の重要語彙も自動でMy辞書へ追加
         </label>
+      </div>
+      <div class="row-2col">
+        <div class="form-group">
+          <label for="ttsRateSelect">音声読み上げ速度</label>
+          <select id="ttsRateSelect">
+            <option value="0.75">0.75x（ゆっくり・シャドーイング）</option>
+            <option value="1">1.0x（標準）</option>
+            <option value="1.25">1.25x（速め・TOEIC対策）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="dailyGoalInput">1日の学習目標（アクション数）</label>
+          <input type="number" id="dailyGoalInput" min="1" max="200" value="10">
+        </div>
       </div>
     </div>
 
@@ -2769,13 +3200,14 @@
   </div>
 </div>
 
-<!-- ==================== 手動単語追加モーダル ==================== -->
+<!-- ==================== 手動単語追加・編集モーダル ==================== -->
 <div class="modal-backdrop" id="manualDictModal">
   <div class="modal">
     <div class="modal-header">
-      <h3 style="font-size:1.02rem;">＋ My辞書に手動登録</h3>
+      <h3 style="font-size:1.02rem;" id="manualDictTitle">＋ My辞書に手動登録</h3>
       <button class="mini-btn" id="btnCloseManual">✕</button>
     </div>
+    <input type="hidden" id="mEditId" value="">
     <div class="form-group">
       <label>言語</label>
       <select id="mLang">
@@ -2797,8 +3229,16 @@
       <input type="text" id="mMeaning" placeholder="例: ～を考慮に入れる">
     </div>
     <div class="form-group">
-      <label>例文・メモ（任意）</label>
-      <input type="text" id="mExample" placeholder="例文やニュアンスのメモ">
+      <label>メモ・ニュアンス（任意）</label>
+      <input type="text" id="mNote" placeholder="使い分けや文法メモ">
+    </div>
+    <div class="form-group">
+      <label>例文（任意）</label>
+      <input type="text" id="mExample" placeholder="実用例文">
+    </div>
+    <div class="form-group">
+      <label>タグ（任意・カンマ区切り）</label>
+      <input type="text" id="mTags" placeholder="例: TOEIC, ビジネス, HSK, 苦手">
     </div>
     <button class="btn-primary" id="btnSaveManual">My辞書に保存</button>
   </div>
@@ -2808,6 +3248,22 @@
   <button type="button" id="btnFloatLookup">📖 辞書で引く</button>
   <span class="sep"></span>
   <button type="button" id="btnFloatSpeak" title="発音">🔊</button>
+</div>
+
+
+<!-- ==================== 確認モーダル ==================== -->
+<div class="modal-backdrop" id="confirmModal" style="z-index:220;">
+  <div class="modal" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 style="font-size:0.98rem;">確認</h3>
+      <button class="mini-btn" id="btnConfirmCancelX">✕</button>
+    </div>
+    <div id="confirmModalMsg" style="font-size:0.88rem; line-height:1.65; white-space:pre-wrap; margin-bottom:16px;"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px;">
+      <button class="btn-outline" id="btnConfirmCancel">キャンセル</button>
+      <button class="btn-primary" id="btnConfirmOk">OK</button>
+    </div>
+  </div>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -2827,7 +3283,9 @@
     PREFS: 'lf_prefs',
     USAGE: 'lf_usage_stats',
     SYNC_META: 'lf_sync_meta',
-    ROLLBACK_BACKUP: 'lf_rollback_backup'
+    ROLLBACK_BACKUP: 'lf_rollback_backup',
+    CORR_HISTORY: 'lf_corr_history',
+    STUDY_LOG: 'lf_study_log'
   };
 
   const SRS_DAYS = [0, 1, 3, 7, 14, 30];
@@ -2845,7 +3303,9 @@
     autoEdictThreshold: 2,
     autoAnalyzeVocab: false,
     limitRpd: 500,
-    limitTpm: 250000
+    limitTpm: 250000,
+    ttsRate: 1.0,
+    dailyGoal: 10
   });
 
   const defaultUsage = () => ({
@@ -2861,7 +3321,9 @@
       correct:     { reqs: 0, inTok: 0, outTok: 0 },
       corrAnalyze: { reqs: 0, inTok: 0, outTok: 0 },
       quiz:        { reqs: 0, inTok: 0, outTok: 0 },
-      qa:        { reqs: 0, inTok: 0, outTok: 0 }
+      qa:        { reqs: 0, inTok: 0, outTok: 0 },
+      slashRead:   { reqs: 0, inTok: 0, outTok: 0 },
+      writingDrill:{ reqs: 0, inTok: 0, outTok: 0 }
     },
     recentMinute: []
   });
@@ -2920,6 +3382,26 @@
   }
 
 
+  function loadCorrHistory() {
+    try {
+      const arr = JSON.parse(localStorage.getItem(KEYS.CORR_HISTORY) || '[]');
+      return Array.isArray(arr) ? arr : [];
+    } catch { return []; }
+  }
+
+  function loadStudyLog() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEYS.STUDY_LOG) || 'null');
+      return {
+        dailyCounts: (raw && raw.dailyCounts && typeof raw.dailyCounts === 'object') ? raw.dailyCounts : {},
+        streak: Number(raw?.streak || 0),
+        lastStudyDate: raw?.lastStudyDate || ''
+      };
+    } catch {
+      return { dailyCounts: {}, streak: 0, lastStudyDate: '' };
+    }
+  }
+
   // ===== State =====
   let state = {
     srcLang: 'auto',
@@ -2942,21 +3424,32 @@
     dictionary: JSON.parse(localStorage.getItem(KEYS.DICT) || '[]'),
     glossary: JSON.parse(localStorage.getItem(KEYS.GLOSSARY) || '[]'),
     history: JSON.parse(localStorage.getItem(KEYS.HISTORY) || '[]'),
+    corrHistory: loadCorrHistory(),
+    studyLog: loadStudyLog(),
     prefs: loadPrefs(),
     usage: loadUsage(),
     syncMeta: loadSyncMeta(),
     dictFilter: 'all',
+    dictTagFilter: '',
     dictQuery: '',
+    fcMode: 'normal',
     fcIndex: 0,
     fcList: [],
+    drillMode: 'cloze',
     quizQuestions: [],
     quizIndex: 0,
-    quizScore: 0
+    quizScore: 0,
+    writingItems: [],
+    writingIndex: 0,
+    writingPassed: 0,
+    lastSlashData: null,
+    shadowStopFlag: false
   };
 
   state.dictionary.forEach(d => {
     if (typeof d.srsLevel !== 'number') d.srsLevel = d.mastered ? 5 : 0;
     if (!d.nextReview) d.nextReview = todayStr();
+    if (!Array.isArray(d.tags)) d.tags = [];
   });
   state.edictCache.forEach(e => {
     if (typeof e.lookupCount !== 'number') e.lookupCount = 1;
@@ -2979,7 +3472,9 @@
     correct: '作文添削 (Step 1)',
     corrAnalyze: '作文構文・文法詳細 (Step 2)',
     quiz: 'AIクイズ生成',
-    qa: 'AI質問（翻訳/辞書/添削）'
+    qa: 'AI質問（翻訳/辞書/添削）',
+    slashRead: 'スラッシュリーディング',
+    writingDrill: '瞬間英作文・中作文採点'
   };
 
   const $ = id => document.getElementById(id);
@@ -2990,6 +3485,32 @@
     clearTimeout(t._timer);
     t._timer = setTimeout(() => t.classList.remove('show'), 3000);
   };
+
+  function lfConfirm(msg) {
+    return new Promise((resolve) => {
+      const modal = $('confirmModal');
+      const msgEl = $('confirmModalMsg');
+      const okBtn = $('btnConfirmOk');
+      const cancelBtn = $('btnConfirmCancel');
+      const xBtn = $('btnConfirmCancelX');
+      if (!modal || !msgEl) { resolve(true); return; }
+      msgEl.textContent = String(msg || '');
+      modal.classList.add('show');
+      const cleanup = (val) => {
+        modal.classList.remove('show');
+        okBtn.removeEventListener('click', onOk);
+        cancelBtn.removeEventListener('click', onCancel);
+        xBtn.removeEventListener('click', onCancel);
+        resolve(val);
+      };
+      const onOk = () => cleanup(true);
+      const onCancel = () => cleanup(false);
+      okBtn.addEventListener('click', onOk);
+      cancelBtn.addEventListener('click', onCancel);
+      xBtn.addEventListener('click', onCancel);
+    });
+  }
+
 
   function getApiKey() { return (localStorage.getItem(KEYS.API_KEY) || '').trim(); }
   function getActiveModel() {
@@ -3037,6 +3558,56 @@
     state.usage.recentMinute = (state.usage.recentMinute || []).filter(x => x.ts >= cutoff);
   }
 
+  function calcStreak(log) {
+    const counts = log.dailyCounts || {};
+    const today = todayStr();
+    const yest = addDaysStr(-1);
+    let curDate = counts[today] > 0 ? today : (counts[yest] > 0 ? yest : null);
+    if (!curDate) return 0;
+    let streak = 0;
+    let d = new Date(curDate + 'T00:00:00');
+    while (true) {
+      const k = d.toISOString().slice(0, 10);
+      if ((counts[k] || 0) > 0) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function recordStudyActivity(amount = 1) {
+    const t = todayStr();
+    if (!state.studyLog.dailyCounts) state.studyLog.dailyCounts = {};
+    state.studyLog.dailyCounts[t] = (state.studyLog.dailyCounts[t] || 0) + amount;
+    state.studyLog.lastStudyDate = t;
+    state.studyLog.streak = calcStreak(state.studyLog);
+    // Keep last 90 days only
+    const keys = Object.keys(state.studyLog.dailyCounts).sort();
+    if (keys.length > 90) {
+      keys.slice(0, keys.length - 90).forEach(k => delete state.studyLog.dailyCounts[k]);
+    }
+    try { localStorage.setItem(KEYS.STUDY_LOG, JSON.stringify(state.studyLog)); } catch {}
+    renderStudyStrip();
+  }
+
+  function renderStudyStrip() {
+    const streak = calcStreak(state.studyLog);
+    const todayCnt = (state.studyLog.dailyCounts || {})[todayStr()] || 0;
+    const goal = Math.max(1, Number(state.prefs.dailyGoal || 10));
+    const pct = Math.min(100, Math.round((todayCnt / goal) * 100));
+    const total = state.dictionary.length;
+    const mastered = state.dictionary.filter(d => d.srsLevel >= 5).length;
+    const mPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
+
+    if ($('stripStreak')) $('stripStreak').textContent = `🔥 ${streak}日連続`;
+    if ($('stripGoalText')) $('stripGoalText').textContent = `${todayCnt} / ${goal}`;
+    if ($('stripGoalFill')) $('stripGoalFill').style.width = `${pct}%`;
+    if ($('stripMasteryText')) $('stripMasteryText').textContent = `習得済 ${mastered}/${total} (${mPct}%)`;
+  }
+
   function recordUsage(featureKey, usageMeta) {
     if (state.usage.todayDate !== todayStr()) {
       state.usage.todayDate = todayStr();
@@ -3062,6 +3633,7 @@
     state.usage.recentMinute.push({ ts: Date.now(), inTok });
 
     localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+    recordStudyActivity(1);
     markDataUpdated();
     updateStatusUI();
   }
@@ -3103,9 +3675,75 @@
     $('edictAutoRuleLabel').textContent = th > 0
       ? `✨ 自動登録ON: ${th}回検索でMy辞書へ追加`
       : '自動登録: OFF（設定から変更可）';
+    if ($('headerTtsRateText')) {
+      const r = Number(state.prefs.ttsRate || 1.0);
+      $('headerTtsRateText').textContent = `${r}x`;
+    }
+    renderStudyStrip();
   }
 
+  function renderStudyDashboard() {
+    const streak = calcStreak(state.studyLog);
+    const todayCnt = (state.studyLog.dailyCounts || {})[todayStr()] || 0;
+    const goal = Math.max(1, Number(state.prefs.dailyGoal || 10));
+    const goalPct = Math.min(100, Math.round((todayCnt / goal) * 100));
+
+    $('dashStreakVal').textContent = `🔥 ${streak}日`;
+    $('dashLastStudy').textContent = state.studyLog.lastStudyDate
+      ? `最終学習: ${state.studyLog.lastStudyDate}`
+      : '最終学習: まだありません';
+    $('dashTodayAct').textContent = `${todayCnt} / ${goal}${todayCnt >= goal ? ' 🎉' : ''}`;
+    $('dashGoalBar').style.width = `${goalPct}%`;
+
+    const total = state.dictionary.length;
+    const mastered = state.dictionary.filter(d => d.srsLevel >= 5).length;
+    const due = state.dictionary.filter(d => d.srsLevel < 5 && isDue(d)).length;
+    const learning = Math.max(0, total - mastered - due);
+    $('dashMasteryVal').textContent = `${mastered} / ${total}`;
+    $('dashSrsSub').textContent = `習得済 ${mastered} / 学習中 ${learning} / 復習待ち ${due}`;
+    if (total > 0) {
+      $('dashSegMaster').style.width = `${(mastered / total) * 100}%`;
+      $('dashSegLearn').style.width = `${(learning / total) * 100}%`;
+      $('dashSegDue').style.width = `${(due / total) * 100}%`;
+    } else {
+      $('dashSegMaster').style.width = '0%';
+      $('dashSegLearn').style.width = '0%';
+      $('dashSegDue').style.width = '0%';
+    }
+
+    const hist = state.corrHistory || [];
+    if (hist.length > 0) {
+      const scored = hist.filter(h => typeof h.score === 'number');
+      const avg = scored.length > 0
+        ? Math.round(scored.reduce((s, x) => s + x.score, 0) / scored.length)
+        : null;
+      $('dashCorrAvg').textContent = avg !== null ? `${avg} / 100` : '- / 100';
+      const totals = { correctness: 0, clarity: 0, delivery: 0, word_choice: 0 };
+      hist.forEach(h => {
+        Object.keys(totals).forEach(k => { totals[k] += Number(h.categoryCounts?.[k] || 0); });
+      });
+      const topKey = Object.keys(totals).sort((a, b) => totals[b] - totals[a])[0];
+      $('dashCorrTopWeak').textContent = totals[topKey] > 0
+        ? `最多弱点: ${CORR_CATEGORIES[topKey].short} (${totals[topKey]}件)`
+        : '最多弱点: なし';
+    } else {
+      $('dashCorrAvg').textContent = '- / 100';
+      $('dashCorrTopWeak').textContent = '最多弱点: 添削履歴なし';
+    }
+  }
+
+  document.querySelectorAll('#usageModalTabs .modal-subtab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#usageModalTabs .modal-subtab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      const t = btn.dataset.utab;
+      $('usageTab-study').style.display = t === 'study' ? 'block' : 'none';
+      $('usageTab-tokens').style.display = t === 'tokens' ? 'block' : 'none';
+    });
+  });
+
   function renderUsageModal() {
+    renderStudyDashboard();
     pruneRecentMinute();
     const u = state.usage;
     const rpd = Math.max(1, Number(state.prefs.limitRpd || 500));
@@ -3153,15 +3791,15 @@
   $('btnUsageModal').addEventListener('click', () => { renderUsageModal(); $('usageModal').classList.add('show'); });
   $('btnCloseUsage').addEventListener('click', () => $('usageModal').classList.remove('show'));
   $('btnOpenSettingsFromUsage').addEventListener('click', () => { $('usageModal').classList.remove('show'); openSettings(); });
-  $('btnResetTodayUsage').addEventListener('click', () => {
-    if (!confirm('本日のカウントをリセットしますか？')) return;
+  $('btnResetTodayUsage').addEventListener('click', async () => {
+    if (!(await lfConfirm('本日のカウントをリセットしますか？'))) return;
     state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
     state.usage.recentMinute = [];
     localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
     updateStatusUI(); renderUsageModal(); showToast('本日のカウントをリセットしました');
   });
-  $('btnResetAllUsage').addEventListener('click', () => {
-    if (!confirm('全期間の累計をリセットしますか？')) return;
+  $('btnResetAllUsage').addEventListener('click', async () => {
+    if (!(await lfConfirm('全期間の累計をリセットしますか？'))) return;
     state.usage = defaultUsage();
     localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
     updateStatusUI(); renderUsageModal(); showToast('累計統計をリセットしました');
@@ -3235,7 +3873,18 @@
     });
   });
 
-  function speakText(text, langCode) {
+  $('btnTtsRate').addEventListener('click', () => {
+    const rates = [0.75, 1.0, 1.25];
+    const cur = Number(state.prefs.ttsRate || 1.0);
+    const idx = rates.findIndex(x => Math.abs(x - cur) < 0.05);
+    const next = rates[(idx + 1) % rates.length];
+    state.prefs.ttsRate = next;
+    try { localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    updateStatusUI();
+    showToast(`🔊 読み上げ速度を ${next}x に変更しました`);
+  });
+
+  function speakText(text, langCode, onEndCb) {
     if (!text) return;
     if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
     window.speechSynthesis.cancel();
@@ -3243,7 +3892,8 @@
     const map = { ja: 'ja-JP', en: 'en-US', 'en-US': 'en-US', 'en-GB': 'en-GB', zh: 'zh-CN' };
     const targetLocale = map[langCode] || 'en-US';
     u.lang = targetLocale;
-    u.rate = 0.96;
+    u.rate = Number(state.prefs.ttsRate || 1.0);
+    if (typeof onEndCb === 'function') u.onend = onEndCb;
     try {
       const voices = window.speechSynthesis.getVoices() || [];
       const exact = voices.find(v => v.lang && v.lang.toLowerCase() === targetLocale.toLowerCase());
@@ -3757,11 +4407,15 @@ ${JSON.stringify(payload)}`;
     $('targetArea').innerHTML = '<span class="target-placeholder">翻訳結果がここに表示されます。</span><div class="pinyin-box" id="pinyinBox"></div>';
     $('btnPinyinToggle').style.display = 'none';
     $('btnAnalyze').disabled = true;
+    $('btnSlashRead').disabled = true;
     $('btnSaveSentence').disabled = true;
     $('btnTransSyntax').disabled = true;
     $('btnDownloadTxt').disabled = true;
     $('btnPrintPdf').disabled = true;
     $('analysisCard').classList.remove('show');
+    $('slashReadCard').classList.remove('show');
+    state.lastSlashData = null;
+    state.shadowStopFlag = true;
     $('transQaCard').classList.remove('show');
     $('transQaMessages').innerHTML = '';
     $('transQaToken').textContent = '';
@@ -3985,6 +4639,8 @@ ${srcText}`;
     }
 
     $('btnAnalyze').disabled = false;
+    const hasForeign = (r.tgtLang === 'en' || r.tgtLang === 'zh' || r.detectedLang === 'en' || r.detectedLang === 'zh');
+    $('btnSlashRead').disabled = !hasForeign;
     $('btnSaveSentence').disabled = false;
     $('btnTransSyntax').disabled = !(r.tgtLang === 'en' || r.tgtLang === 'zh');
     $('btnDownloadTxt').disabled = false;
@@ -4129,6 +4785,126 @@ ${pinRule}
     });
     $('analysisCard').classList.add('show');
     $('analysisCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+
+  // ===== Slash Reading (Chunk-by-chunk direct reading & Shadowing) =====
+  $('btnCloseSlash').addEventListener('click', () => {
+    state.shadowStopFlag = true;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    $('btnShadowPlay').style.display = 'inline-flex';
+    $('btnShadowStop').style.display = 'none';
+    $('slashReadCard').classList.remove('show');
+  });
+
+  $('btnShadowStop').addEventListener('click', () => {
+    state.shadowStopFlag = true;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    $('btnShadowPlay').style.display = 'inline-flex';
+    $('btnShadowStop').style.display = 'none';
+    document.querySelectorAll('.slash-chunk-row.speaking').forEach(el => el.classList.remove('speaking'));
+  });
+
+  $('btnShadowPlay').addEventListener('click', () => {
+    const d = state.lastSlashData;
+    if (!d || !Array.isArray(d.chunks) || d.chunks.length === 0) return;
+    if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
+    state.shadowStopFlag = false;
+    $('btnShadowPlay').style.display = 'none';
+    $('btnShadowStop').style.display = 'inline-flex';
+
+    const rows = Array.from($('slashChunkList').querySelectorAll('.slash-chunk-row'));
+    let idx = 0;
+    const playNext = () => {
+      if (state.shadowStopFlag || idx >= d.chunks.length) {
+        rows.forEach(el => el.classList.remove('speaking'));
+        $('btnShadowPlay').style.display = 'inline-flex';
+        $('btnShadowStop').style.display = 'none';
+        return;
+      }
+      rows.forEach((el, i) => el.classList.toggle('speaking', i === idx));
+      if (rows[idx]) rows[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      const ch = d.chunks[idx];
+      idx++;
+      speakText(ch.text, d.lang || 'en', () => {
+        if (!state.shadowStopFlag) setTimeout(playNext, 450);
+      });
+    };
+    playNext();
+  });
+
+  $('btnSlashRead').addEventListener('click', async () => {
+    const r = state.lastResult;
+    if (!r) return;
+    const targetLang = (r.tgtLang === 'en' || r.tgtLang === 'zh') ? r.tgtLang : (r.detectedLang === 'zh' ? 'zh' : 'en');
+    const targetText = (r.tgtLang === 'en' || r.tgtLang === 'zh') ? r.translation : r.source;
+    if (!targetText || !targetText.trim()) { showToast('解析するテキストがありません'); return; }
+
+    const btn = $('btnSlashRead');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="border-color:var(--border); border-top-color:var(--accent);"></span> 分割中...';
+
+    const wantPin = targetLang === 'zh' && showPinyinEnabled();
+    const prompt = `あなたはTOEIC速読・多読指導および中国語直読直解の専門講師です。
+以下の${targetLang === 'zh' ? '中国語（簡体字）' : '英語'}の文章を、返り読みせずに頭から意味を理解できる「スラッシュリーディング用の意味の塊（チャンク）」に分割し、各チャンクに語順通りの自然な日本語訳を付けてください。
+${wantPin ? '中国語チャンクには声調付きピンイン(reading)を付けてください。' : 'reading は必ず空文字 "" にしてください。'}
+
+対象テキスト:
+${targetText.slice(0, 2500)}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "lang": "${targetLang}",
+  "chunks": [
+    {
+      "text": "分割された意味の塊（元の語順を一切変えず連結すれば原文を復元できること）",
+      "reading": "${wantPin ? 'ピンイン' : ''}",
+      "jp": "英語/中国語の語順のまま理解できる直読用の日本語訳",
+      "role": "簡潔な役割（例: 主語 / 動詞 / 目的語 / 時・場所 / 修飾 / 接続）"
+    }
+  ]
+}`;
+
+    try {
+      const { json, usage } = await callGemini(prompt, true, 'slashRead');
+      const chunks = Array.isArray(json.chunks) ? json.chunks : [];
+      if (chunks.length === 0) throw new Error('チャンク分割データを取得できませんでした');
+      state.lastSlashData = { lang: json.lang || targetLang, chunks };
+      renderSlashReading(state.lastSlashData);
+      if (usage) $('tokenInfo').textContent = `スラッシュ読解: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✂️ スラッシュリーディング';
+    }
+  });
+
+  function renderSlashReading(data) {
+    const fullBox = $('slashFullBox');
+    fullBox.innerHTML = (data.chunks || []).map((c, idx) =>
+      `<span>${escapeHtml(c.text)}</span>${idx < data.chunks.length - 1 ? '<span class="slash-sep">/</span>' : ''}`
+    ).join('');
+
+    const listEl = $('slashChunkList');
+    listEl.innerHTML = '';
+    const showPin = data.lang === 'zh' && showPinyinEnabled();
+    (data.chunks || []).forEach(c => {
+      const row = document.createElement('div');
+      row.className = 'slash-chunk-row';
+      row.innerHTML = `
+        <div>
+          <div class="slash-chunk-en">${c.role ? `<span class="slash-role-badge">${escapeHtml(c.role)}</span>` : ''}${escapeHtml(c.text)}</div>
+          ${showPin && c.reading ? `<div style="font-size:0.76rem; color:var(--primary);">${escapeHtml(c.reading)}</div>` : ''}
+          <div class="slash-chunk-jp">${escapeHtml(c.jp || '')}</div>
+        </div>
+        <button class="mini-btn btn-ch-speak" title="このチャンクを発音">🔊</button>
+      `;
+      row.querySelector('.btn-ch-speak').addEventListener('click', () => speakText(c.text, data.lang || 'en'));
+      listEl.appendChild(row);
+    });
+    $('slashReadCard').classList.add('show');
+    $('slashReadCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
   // ===== Selection to E-Dictionary Jump & Global Floating Popup =====
@@ -5770,6 +6546,7 @@ ${corrText}
     state.lastCorrAnalysis = null;
     state.corrFixFilter = 'all';
     $('btnSaveCorrToDict').disabled = true;
+    $('btnApplyCorrToSrc').disabled = true;
     $('corrTokenInfo').textContent = '';
     switchCorrSubtab('review');
   });
@@ -5885,6 +6662,8 @@ ${text}
       $('corrQaCard').classList.add('show');
       renderQaMessages('corrQaMessages', state.corrQa);
       $('btnSaveCorrToDict').disabled = false;
+      $('btnApplyCorrToSrc').disabled = false;
+      saveCorrHistoryEntry(text, json, state.corrDetectedLang);
       if (usage) $('corrTokenInfo').textContent = `Step1: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
       showToast(err.message);
@@ -5904,6 +6683,183 @@ ${text}
       note: `元の文: ${$('corrText').value.trim()}`,
       example: ''
     });
+  });
+
+
+  // ===== Writing Topic Generator (0-token local bank + AI custom) =====
+  const LOCAL_WRITING_TOPICS = {
+    toeic_biz: [
+      { title: 'TOEIC ビジネスメール：納期変更のお詫びと調整', jp: '部品の供給遅延により納品が3日遅れることをお詫びし、新しい納品予定日と代替案を丁寧に伝えてください。', hint: '使えそうな表現: apologize for the delay / due to / revised schedule' },
+      { title: 'TOEIC ビジネスメール：会議日程の再調整', jp: '来週火曜日の定例会議について、急な出張が入ったため木曜日の午後に変更できないか提案してください。', hint: '使えそうな表現: reschedule / due to an urgent business trip / Would ... work for you?' },
+      { title: 'TOEIC 業務報告：四半期売上の進捗共有', jp: '今四半期のオンライン売上が前年比15%増加したことを報告し、来月の販促キャンペーンへの協力を依頼してください。', hint: '使えそうな表現: increased by 15% year-over-year / promotional campaign / appreciate your cooperation' },
+      { title: 'TOEIC 問い合わせ：見積書の修正依頼', jp: '昨日いただいた見積書に数量の誤りがあったため、正しい数量（50個）で再発行してほしいと依頼してください。', hint: '使えそうな表現: quotation / discrepancy in quantity / issue a revised one' },
+      { title: 'TOEIC 社内連絡：新システムの導入案内', jp: '来月から新しい勤怠管理システムを導入することを周知し、今週金曜までにテストログインを完了するよう案内してください。', hint: '使えそうな表現: implement / attendance management system / by this Friday' },
+      { title: 'TOEIC 提案：リモートワーク制度の拡充', jp: '通勤時間の削減と生産性向上のため、週2日のリモートワークを試験導入することを上司に提案してください。', hint: '使えそうな表現: boost productivity / on a trial basis / commuting time' }
+    ],
+    daily_en: [
+      { title: '意見表現：AIツールの活用について', jp: '仕事や語学学習にAIを使うメリットと、使う際に気をつけるべき点を自分の意見として2〜3文で述べてください。', hint: '使えそうな表現: On the one hand / rely too much on / verify the accuracy' },
+      { title: '日常会話：最近の習慣と効果', jp: '最近始めた健康習慣や勉強のルーティンについて、なぜ始めたのかとどんな変化があったかを書いてください。', hint: '使えそうな表現: get into the habit of / make a difference / stick with' },
+      { title: '旅行・体験：おすすめの場所を紹介', jp: '海外の友人に日本のおすすめの観光地や食べ物を1つ紹介し、なぜ気に入っているかを伝えてください。', hint: '使えそうな表現: highly recommend / worth visiting / atmosphere' },
+      { title: '仕事・キャリア：今後の目標', jp: '今年中に英語力や専門スキルをどう伸ばしたいか、具体的な取り組みとあわせて書いてください。', hint: '使えそうな表現: aim to / make steady progress / practical skills' }
+    ],
+    hsk_zh: [
+      { title: 'HSK実用：中国語ビジネス日程調整', jp: '明日のオンライン会議の時間を午後2時から午後3時半に変更したいことを、丁寧に中国語で伝えてください。', hint: '使えそうな表現: 能不能把…改到… / 实在抱歉 / 方便吗' },
+      { title: 'HSK実用：資料の確認依頼', jp: '添付したプロジェクト計画書を確認していただき、修正点があれば今週中に知らせてほしいと書いてください。', hint: '使えそうな表現: 附件 / 审阅 / 如有任何修改意见 / 本周内' },
+      { title: 'HSK日常：語学学習の工夫', jp: '毎日30分中国語を勉強していること、特にリスニングと作文の練習が大切だと思う理由を書いてください。', hint: '使えそうな表現: 坚持 / 不仅…而且… / 提高' },
+      { title: 'HSK実用：出張の報告とお礼', jp: '上海出張が無事に終わったことと、現地チームのサポートに感謝していることを中国語で伝えてください。', hint: '使えそうな表現: 顺利结束 / 非常感谢 / 大力支持' }
+    ]
+  };
+
+  $('btnCloseCorrPrompt').addEventListener('click', () => $('corrPromptBox').classList.remove('show'));
+
+  $('btnCorrPromptGen').addEventListener('click', async () => {
+    const cat = $('corrTopicCat').value;
+    if (cat !== 'ai_custom') {
+      const bank = LOCAL_WRITING_TOPICS[cat] || LOCAL_WRITING_TOPICS.toeic_biz;
+      const pick = bank[Math.floor(Math.random() * bank.length)];
+      $('corrPromptTitle').textContent = `🎲 ${pick.title}`;
+      $('corrPromptDesc').textContent = pick.jp;
+      $('corrPromptHint').textContent = `💡 ${pick.hint}`;
+      $('corrIntent').value = pick.jp;
+      $('corrPromptBox').classList.add('show');
+      if (cat === 'hsk_zh') $('corrMicLang').value = 'zh';
+      else $('corrMicLang').value = 'en';
+      showToast('お題をセットしました！（0トークン）');
+      return;
+    }
+
+    const btn = $('btnCorrPromptGen');
+    btn.disabled = true;
+    btn.textContent = '生成中...';
+    try {
+      const prompt = `英語または中国語の実践作文練習用のお題を1つ作成してください（TOEICビジネスメール・実用コミュニケーション・HSKレベル）。
+必ず以下のJSON形式のみで返答してください:
+{
+  "title": "短いお題タイトル",
+  "jp": "学習者が英語または中国語で書くべき日本語のお題（1〜2文）",
+  "hint": "使えるキーワード・表現のヒント（3つ程度）"
+}`;
+      const { json } = await callGemini(prompt, true, 'correct');
+      $('corrPromptTitle').textContent = `✨ ${json.title || 'AIカスタムお題'}`;
+      $('corrPromptDesc').textContent = json.jp || '';
+      $('corrPromptHint').textContent = json.hint ? `💡 ${json.hint}` : '';
+      $('corrIntent').value = json.jp || '';
+      $('corrPromptBox').classList.add('show');
+      showToast('AIお題を生成しました');
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🎲 お題を出す';
+    }
+  });
+
+  $('btnApplyCorrToSrc').addEventListener('click', () => {
+    if (!state.lastCorr?.corrected) return;
+    $('corrText').value = state.lastCorr.corrected;
+    $('corrCharCount').textContent = `${$('corrText').value.length} 文字`;
+    showToast('修正文を原文欄へ反映しました。さらに編集・再添削できます');
+  });
+
+  // ===== Correction History & Weakness Tracker =====
+  function saveCorrHistoryEntry(origText, json, lang) {
+    const counts = { correctness: 0, clarity: 0, delivery: 0, word_choice: 0 };
+    (json.fixes || []).forEach(f => {
+      const c = normalizeFixCategory(f.category);
+      counts[c] = (counts[c] || 0) + 1;
+    });
+    state.corrHistory.unshift({
+      id: Date.now().toString(36),
+      ts: new Date().toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+      lang: lang || 'en',
+      tone: state.corrTone,
+      orig: origText,
+      corrected: json.corrected || '',
+      intent: $('corrIntent').value.trim(),
+      score: typeof json.score === 'number' ? json.score : null,
+      categoryCounts: counts,
+      fixesCount: (json.fixes || []).length
+    });
+    if (state.corrHistory.length > 30) state.corrHistory = state.corrHistory.slice(0, 30);
+    try { localStorage.setItem(KEYS.CORR_HISTORY, JSON.stringify(state.corrHistory)); } catch {}
+    markDataUpdated();
+    renderCorrHistoryPanel();
+  }
+
+  function renderCorrHistoryPanel() {
+    const barsEl = $('corrWeaknessBars');
+    const listEl = $('corrHistList');
+    if (!barsEl || !listEl) return;
+
+    const totals = { correctness: 0, clarity: 0, delivery: 0, word_choice: 0 };
+    (state.corrHistory || []).forEach(h => {
+      Object.keys(totals).forEach(k => { totals[k] += Number(h.categoryCounts?.[k] || 0); });
+    });
+    const sum = Object.values(totals).reduce((a, b) => a + b, 0);
+    const colors = {
+      correctness: 'var(--danger)',
+      clarity: 'var(--primary)',
+      delivery: 'var(--accent)',
+      word_choice: 'var(--warning)'
+    };
+
+    barsEl.innerHTML = Object.keys(CORR_CATEGORIES).map(k => {
+      const cnt = totals[k];
+      const pct = sum > 0 ? Math.round((cnt / sum) * 100) : 0;
+      return `
+        <div class="weakness-item">
+          <div class="weakness-head">
+            <span>${CORR_CATEGORIES[k].label}</span>
+            <span>${cnt}件 (${pct}%)</span>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%; background:${colors[k]};"></div></div>
+        </div>`;
+    }).join('');
+
+    listEl.innerHTML = '';
+    if (!state.corrHistory || state.corrHistory.length === 0) {
+      listEl.innerHTML = '<div style="font-size:0.8rem; color:var(--text-muted); text-align:center; padding:12px;">まだ添削履歴がありません。添削を実行するとここに自動保存され、弱点傾向が集計されます。</div>';
+      return;
+    }
+
+    state.corrHistory.forEach(h => {
+      const row = document.createElement('div');
+      row.className = 'corr-hist-row';
+      row.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px; flex-wrap:wrap;">
+          <div style="display:flex; gap:5px; align-items:center;">
+            <span class="lang-tag">${(h.lang || 'en').toUpperCase()}</span>
+            <span class="srs-tag">スコア: ${h.score ?? '-'}</span>
+            <span style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(h.ts || '')}</span>
+          </div>
+          <span style="font-size:0.72rem; color:var(--primary); font-weight:700;">タップで復元</span>
+        </div>
+        <div style="color:var(--text-muted); font-size:0.78rem; margin-bottom:2px;">元: ${escapeHtml((h.orig || '').slice(0, 120))}</div>
+        <div style="font-weight:700; font-size:0.82rem;">修: ${escapeHtml((h.corrected || '').slice(0, 120))}</div>
+      `;
+      row.addEventListener('click', () => {
+        $('corrText').value = h.orig || '';
+        $('corrIntent').value = h.intent || '';
+        $('corrCharCount').textContent = `${$('corrText').value.length} 文字`;
+        state.corrDetectedLang = h.lang || 'en';
+        $('corrAutoLangBadge').textContent = state.corrDetectedLang === 'zh' ? '✨ 復元: 中国語' : '✨ 復元: 英語';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        showToast('過去の作文を復元しました。「ネイティブ添削」で再確認できます');
+      });
+      listEl.appendChild(row);
+    });
+  }
+
+  $('btnToggleCorrHist').addEventListener('click', () => {
+    const b = $('corrHistoryBody');
+    b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  });
+  $('btnClearCorrHist').addEventListener('click', async () => {
+    if (!(await lfConfirm('作文添削の履歴と弱点データをすべてクリアしますか？'))) return;
+    state.corrHistory = [];
+    try { localStorage.setItem(KEYS.CORR_HISTORY, '[]'); } catch {}
+    renderCorrHistoryPanel();
+    showToast('添削履歴をクリアしました');
   });
 
   // ===== 4. My Dictionary & SRS Logic =====
@@ -5927,6 +6883,7 @@ ${text}
       meaning: entry.meaning || '',
       note: entry.note || '',
       example: entry.example || '',
+      tags: Array.isArray(entry.tags) ? entry.tags : [],
       autoAdded: !!entry.autoAdded,
       srsLevel: 0,
       nextReview: todayStr(),
@@ -5953,22 +6910,44 @@ ${text}
     });
   });
 
+  function refreshDictTagOptions() {
+    const sel = $('dictTagFilter');
+    if (!sel) return;
+    const tagSet = new Set();
+    state.dictionary.forEach(d => (d.tags || []).forEach(t => { if (t) tagSet.add(t); }));
+    const cur = state.dictTagFilter || '';
+    sel.innerHTML = '<option value="">🏷️ すべてのタグ</option>';
+    Array.from(tagSet).sort().forEach(t => {
+      const opt = document.createElement('option');
+      opt.value = t;
+      opt.textContent = `#${t}`;
+      sel.appendChild(opt);
+    });
+    sel.value = tagSet.has(cur) ? cur : '';
+    if (!tagSet.has(cur)) state.dictTagFilter = '';
+  }
+
   function getFilteredDict() {
     return state.dictionary.filter(item => {
       let matchFilter = true;
       if (state.dictFilter === 'due') matchFilter = isDue(item);
       else if (state.dictFilter !== 'all') matchFilter = item.lang === state.dictFilter;
 
+      const matchTag = !state.dictTagFilter || (Array.isArray(item.tags) && item.tags.includes(state.dictTagFilter));
+
       const q = state.dictQuery.toLowerCase();
       const matchQ = !q ||
         item.word.toLowerCase().includes(q) ||
         item.meaning.toLowerCase().includes(q) ||
-        (item.reading || '').toLowerCase().includes(q);
-      return matchFilter && matchQ;
+        (item.reading || '').toLowerCase().includes(q) ||
+        (item.tags || []).some(t => t.toLowerCase().includes(q));
+      return matchFilter && matchTag && matchQ;
     });
   }
 
   function renderDictionary() {
+    refreshDictTagOptions();
+    renderStudyStrip();
     const list = getFilteredDict();
     const container = $('dictList');
     container.innerHTML = '';
@@ -5990,6 +6969,7 @@ ${text}
           </div>
           <div style="display:flex; gap:4px;">
             <button class="mini-btn btn-d-edict" title="電子辞書で引く">📖</button>
+            <button class="mini-btn btn-d-edit" title="編集・タグ設定">✏️</button>
             <button class="mini-btn btn-d-speak" title="発音">🔊</button>
             <button class="mini-btn btn-d-del" style="color:var(--danger);" title="削除">🗑</button>
           </div>
@@ -5999,11 +6979,20 @@ ${text}
         <div style="font-size:0.9rem; font-weight:600;">${escapeHtml(item.meaning)}</div>
         ${item.note ? `<div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(item.note)}</div>` : ''}
         ${item.example ? `<div class="vocab-example">${escapeHtml(item.example)}</div>` : ''}
+        ${(item.tags && item.tags.length > 0) ? `<div class="dict-tags-row">${item.tags.map(t => `<span class="dict-tag-chip" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
       `;
       card.querySelector('.btn-d-edict').addEventListener('click', () => jumpToEdict(item.word));
+      card.querySelector('.btn-d-edit').addEventListener('click', () => openManualDictModal(item));
       card.querySelector('.btn-d-speak').addEventListener('click', () => speakText(item.word, item.lang));
-      card.querySelector('.btn-d-del').addEventListener('click', () => {
-        if (!confirm(`「${item.word}」を削除しますか？`)) return;
+      card.querySelectorAll('.dict-tag-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          state.dictTagFilter = chip.dataset.tag;
+          $('dictTagFilter').value = chip.dataset.tag;
+          renderDictionary();
+        });
+      });
+      card.querySelector('.btn-d-del').addEventListener('click', async () => {
+        if (!(await lfConfirm(`「${item.word}」を削除しますか？`))) return;
         state.dictionary = state.dictionary.filter(d => d.id !== item.id);
         saveDictionary();
         renderDictionary();
@@ -6022,6 +7011,117 @@ ${text}
     });
   });
   $('dictSearch').addEventListener('input', e => { state.dictQuery = e.target.value.trim(); renderDictionary(); });
+  $('dictTagFilter').addEventListener('change', e => { state.dictTagFilter = e.target.value; renderDictionary(); });
+
+  // ===== Anki / CSV Export & Import =====
+  function csvEscape(val) {
+    const s = String(val ?? '');
+    if (/[",\r\n]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+
+  $('btnExportCsv').addEventListener('click', () => {
+    const list = getFilteredDict();
+    if (list.length === 0) { showToast('書き出す単語がありません'); return; }
+    const header = ['word', 'reading', 'meaning', 'example', 'note', 'lang', 'tags'];
+    const lines = [header.join(',')];
+    list.forEach(item => {
+      lines.push([
+        item.word,
+        item.reading || '',
+        item.meaning || '',
+        item.example || '',
+        item.note || '',
+        item.lang || 'en',
+        (item.tags || []).join(' ')
+      ].map(csvEscape).join(','));
+    });
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lingoflow_anki_${todayStr()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`📤 ${list.length}件をAnki/CSV形式で書き出しました`);
+  });
+
+  function parseCsvLine(line, sep) {
+    const res = [];
+    let cur = '', inQ = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (inQ) {
+        if (ch === '"' && line[i + 1] === '"') { cur += '"'; i++; }
+        else if (ch === '"') inQ = false;
+        else cur += ch;
+      } else {
+        if (ch === '"') inQ = true;
+        else if (ch === sep) { res.push(cur.trim()); cur = ''; }
+        else cur += ch;
+      }
+    }
+    res.push(cur.trim());
+    return res;
+  }
+
+  $('importCsvFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+      const rawLines = text.split(/\r?\n/).filter(l => l.trim());
+      if (rawLines.length === 0) { showToast('空のファイルです'); return; }
+      const sep = rawLines[0].includes('\t') ? '\t' : ',';
+      const firstCols = parseCsvLine(rawLines[0], sep).map(c => c.toLowerCase());
+      const hasHeader = firstCols.includes('word') || firstCols.includes('単語') || firstCols.includes('meaning') || firstCols.includes('意味');
+      const startIdx = hasHeader ? 1 : 0;
+
+      const colIdx = (names, fallback) => {
+        if (!hasHeader) return fallback;
+        for (const n of names) {
+          const idx = firstCols.indexOf(n);
+          if (idx >= 0) return idx;
+        }
+        return -1;
+      };
+      const iWord = colIdx(['word', '単語', 'front', 'term'], 0);
+      const iMean = colIdx(['meaning', '意味', 'back', 'definition'], hasHeader ? 2 : 1);
+      const iRead = colIdx(['reading', '読み', 'phonetic', 'pinyin'], hasHeader ? 1 : -1);
+      const iEx   = colIdx(['example', '例文'], hasHeader ? 3 : -1);
+      const iNote = colIdx(['note', 'メモ'], hasHeader ? 4 : -1);
+      const iLang = colIdx(['lang', '言語'], hasHeader ? 5 : -1);
+      const iTags = colIdx(['tags', 'tag', 'タグ'], hasHeader ? 6 : -1);
+
+      let added = 0, skipped = 0;
+      for (let i = startIdx; i < rawLines.length; i++) {
+        const cols = parseCsvLine(rawLines[i], sep);
+        const word = (cols[iWord] || '').trim();
+        const meaning = (cols[iMean] || '').trim();
+        if (!word || !meaning) { skipped++; continue; }
+        const rawLang = iLang >= 0 ? (cols[iLang] || '').toLowerCase() : '';
+        const lang = ['en', 'zh', 'ja'].includes(rawLang) ? rawLang : guessShortLang(word);
+        const rawTags = iTags >= 0 ? (cols[iTags] || '') : '';
+        const tags = rawTags ? rawTags.split(/[,\s]+/).map(x => x.trim()).filter(Boolean) : [];
+        const ok = addToDictionary({
+          word,
+          lang,
+          reading: iRead >= 0 ? (cols[iRead] || '') : '',
+          meaning,
+          example: iEx >= 0 ? (cols[iEx] || '') : '',
+          note: iNote >= 0 ? (cols[iNote] || '') : '',
+          tags
+        }, true);
+        if (ok) added++; else skipped++;
+      }
+      renderDictionary();
+      showToast(`📥 CSV取込完了: ${added}件追加（スキップ ${skipped}件）`);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
 
   function closeStudyModes() {
     $('flashcardWrap').classList.remove('show');
@@ -6029,7 +7129,16 @@ ${text}
     $('dictList').style.display = 'grid';
   }
 
-  // ===== Flashcards (SRS) =====
+  // ===== Flashcards (SRS + 3 Modes + Keyboard) =====
+  document.querySelectorAll('#fcModeBar .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#fcModeBar .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.fcMode = btn.dataset.fcmode;
+      renderFlashcard();
+    });
+  });
+
   function renderFlashcard() {
     if (state.fcList.length === 0) {
       showToast('🎉 すべての復習が完了しました！');
@@ -6042,16 +7151,46 @@ ${text}
     $('fcLangTag').textContent = item.lang.toUpperCase();
     const nextLv = Math.min(item.srsLevel + 1, 5);
     $('fcSrsTag').textContent = `Lv.${item.srsLevel} → +${SRS_DAYS[nextLv]}日`;
-    $('fcWord').textContent = item.word;
     const showRead = !(item.lang === 'zh' && !showPinyinEnabled()) && item.reading;
-    $('fcReading').textContent = showRead ? item.reading : '';
-    $('fcMeaning').textContent = item.meaning;
+
+    if (state.fcMode === 'reverse') {
+      $('fcWord').textContent = item.meaning;
+      $('fcReading').textContent = `（${LANG_NAMES[item.lang] || item.lang}で何と言う？）`;
+      $('fcMeaning').textContent = item.word + (showRead ? `  [${item.reading}]` : '');
+    } else if (state.fcMode === 'audio') {
+      $('fcWord').textContent = '🎧 音声を聞いて意味を思い浮かべてください';
+      $('fcReading').textContent = '';
+      $('fcMeaning').textContent = `${item.word}${showRead ? ' (' + item.reading + ')' : ''} — ${item.meaning}`;
+      setTimeout(() => speakText(item.word, item.lang), 120);
+    } else {
+      $('fcWord').textContent = item.word;
+      $('fcReading').textContent = showRead ? item.reading : '';
+      $('fcMeaning').textContent = item.meaning;
+    }
+
     $('fcNote').textContent = item.note || '';
     $('fcExample').textContent = item.example || '';
     $('fcExample').style.display = item.example ? 'block' : 'none';
     $('fcAnswer').classList.remove('show');
     $('fcHint').style.display = 'block';
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (!$('flashcardWrap').classList.contains('show')) return;
+    if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+    if (e.code === 'Space' || e.key === 'Enter') {
+      e.preventDefault();
+      $('flashcardBox').click();
+    } else if (e.key === '1') {
+      $('btnFcAgain').click();
+    } else if (e.key === '2') {
+      $('btnFcGood').click();
+    } else if (e.key === '3') {
+      $('btnFcSkip').click();
+    } else if (e.key === 'r' || e.key === 'R') {
+      $('btnFcSpeak').click();
+    }
+  });
 
   $('btnFlashcardMode').addEventListener('click', () => {
     const list = getFilteredDict();
@@ -6074,18 +7213,22 @@ ${text}
   });
   $('btnFcAgain').addEventListener('click', () => {
     const item = state.fcList[state.fcIndex];
+    if (!item) return;
     item.srsLevel = 0; item.nextReview = todayStr(); item.mastered = false;
     saveDictionary();
+    recordStudyActivity(1);
     state.fcIndex = (state.fcIndex + 1) % state.fcList.length;
     showToast('レベルリセット（今日再復習）');
     renderFlashcard();
   });
   $('btnFcGood').addEventListener('click', () => {
     const item = state.fcList[state.fcIndex];
+    if (!item) return;
     item.srsLevel = Math.min(item.srsLevel + 1, 5);
     item.nextReview = addDaysStr(SRS_DAYS[item.srsLevel]);
     item.mastered = item.srsLevel >= 5;
     saveDictionary();
+    recordStudyActivity(1);
     showToast(`✓ 次回復習: ${SRS_DAYS[item.srsLevel]}日後`);
     state.fcList.splice(state.fcIndex, 1);
     if (state.fcIndex >= state.fcList.length) state.fcIndex = 0;
@@ -6097,21 +7240,41 @@ ${text}
     state.fcIndex = 0; renderFlashcard(); showToast('シャッフルしました');
   });
 
-  // ===== AI Quiz Generator =====
-  $('btnQuizMode').addEventListener('click', async () => {
+  // ===== AI Drill Generator (Cloze / TOEIC-HSK / Instant Writing) =====
+  document.querySelectorAll('#drillModeBar .pill-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#drillModeBar .pill-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.drillMode = btn.dataset.drill;
+      startActiveDrill();
+    });
+  });
+
+  async function startActiveDrill() {
     const list = getFilteredDict();
-    if (list.length === 0) { showToast('クイズを作る単語をMy辞書に登録してください'); return; }
+    if (list.length === 0) { showToast('ドリルを作る単語をMy辞書に登録してください'); closeStudyModes(); return; }
     $('dictList').style.display = 'none';
     $('flashcardWrap').classList.remove('show');
     $('quizWrap').classList.add('show');
     $('quizTokenInfo').textContent = '';
-    $('quizBody').innerHTML = '<div style="text-align:center; padding:26px 0;"><span class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:22px; height:22px;"></span><div style="margin-top:8px; font-size:0.86rem; color:var(--text-muted);">AIクイズを作成中...</div></div>';
+
+    if (state.drillMode === 'writing') {
+      await startWritingDrill(list);
+      return;
+    }
+
+    const isToeic = state.drillMode === 'toeic';
+    $('quizBody').innerHTML = `<div style="text-align:center; padding:26px 0;"><span class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:22px; height:22px;"></span><div style="margin-top:8px; font-size:0.86rem; color:var(--text-muted);">${isToeic ? 'TOEIC/HSK 語法・品詞4択を作成中...' : 'AI文脈穴埋めクイズを作成中...'}</div></div>`;
 
     const sample = [...list].sort(() => Math.random() - 0.5).slice(0, 5);
     const wordsText = sample.map((w, i) => `${i+1}. [${w.lang}] ${w.word} (意味: ${w.meaning})`).join('\n');
     const pinRule = showPinyinEnabled() ? '中国語の解説にはピンインを含めてください。' : '中国語は簡体字のみを使用しピンインは不要です。';
 
-    const prompt = `あなたは語学教師です。以下の単語リストを使って、文脈の中で使い方を問う「穴埋め4択クイズ」を最大${sample.length}問作成してください。
+    const modeInst = isToeic
+      ? `TOEIC Part 5（英語）またはHSK語法問題（中国語）の形式で、品詞変化（派生語）・前置詞・コロケーション・文法的語法を問う実践的な4択問題を最大${sample.length}問作成してください。誤答選択肢には紛らわしい同語族の別品詞や類義語を混ぜてください。`
+      : `以下の単語リストを使って、文脈の中で使い方を問う「穴埋め4択クイズ」を最大${sample.length}問作成してください。`;
+
+    const prompt = `あなたは語学試験対策のプロ講師です。${modeInst}
 ${pinRule}
 
 単語リスト:
@@ -6126,7 +7289,7 @@ ${wordsText}
       "translation": "例文の日本語訳",
       "options": ["選択肢1", "選択肢2", "選択肢3", "選択肢4"],
       "answerIndex": 0から3の正解インデックス,
-      "explanation": "なぜそれが正解なのかの簡潔な日本語解説"
+      "explanation": "なぜそれが正解で、他の選択肢がなぜ不可なのかの簡潔な日本語解説"
     }
   ]
 }`;
@@ -6141,7 +7304,149 @@ ${wordsText}
     } catch (err) {
       showToast(err.message); closeStudyModes();
     }
-  });
+  }
+
+  async function startWritingDrill(list) {
+    const foreignList = list.filter(w => w.lang === 'en' || w.lang === 'zh');
+    const pool = foreignList.length > 0 ? foreignList : list;
+    const sample = [...pool].sort(() => Math.random() - 0.5).slice(0, 3);
+    $('quizProgress').textContent = '⚡ 瞬間英作文・中作文（準備中）';
+    $('quizBody').innerHTML = '<div style="text-align:center; padding:26px 0;"><span class="spinner" style="border-color:var(--border); border-top-color:var(--primary); width:22px; height:22px;"></span><div style="margin-top:8px; font-size:0.86rem; color:var(--text-muted);">My辞書の単語から瞬間作文のお題を作成中...</div></div>';
+
+    const wordsText = sample.map((w, i) => `${i+1}. [${w.lang}] ${w.word} (意味: ${w.meaning})`).join('\n');
+    const prompt = `あなたは英作文・中国語作文の講師です。以下の単語リストそれぞれを使って、学習者がその単語を使って作文できる「短い実践的な日本語文のお題」を${sample.length}問作成してください。
+必ず以下のJSON形式のみで返答してください:
+{
+  "items": [
+    {
+      "targetWord": "使用すべき元の単語",
+      "lang": "en" | "zh",
+      "jpPrompt": "ビジネスや日常で使える短い日本語文（1文）",
+      "modelAnswer": "自然な模範解答（英語または中国語簡体字）",
+      "hint": "構文や前置詞などの短いヒント"
+    }
+  ]
+}
+単語リスト:
+${wordsText}`;
+
+    try {
+      const { json, usage } = await callGemini(prompt, true, 'writingDrill');
+      if (usage) $('quizTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      state.writingItems = json.items || [];
+      state.writingIndex = 0;
+      state.writingPassed = 0;
+      if (state.writingItems.length === 0) throw new Error('瞬間作文のお題を生成できませんでした');
+      renderWritingDrillItem();
+    } catch (err) {
+      showToast(err.message); closeStudyModes();
+    }
+  }
+
+  function renderWritingDrillItem() {
+    const items = state.writingItems;
+    if (state.writingIndex >= items.length) {
+      $('quizProgress').textContent = '⚡ 瞬間作文 結果';
+      $('quizBody').innerHTML = `
+        <div style="text-align:center; padding:18px 0;">
+          <div style="font-size:1.7rem; font-weight:800; color:var(--primary); margin-bottom:6px;">${state.writingPassed} / ${items.length} 問合格！</div>
+          <div style="font-size:0.86rem; color:var(--text-muted); margin-bottom:14px;">合格した単語のSRS復習間隔を延長しました。</div>
+          <button class="btn-primary" id="btnWDrillRetry">もう3問チャレンジ</button>
+        </div>`;
+      $('btnWDrillRetry').addEventListener('click', () => startActiveDrill());
+      return;
+    }
+
+    const it = items[state.writingIndex];
+    const langName = it.lang === 'zh' ? '中国語（簡体字）' : '英語';
+    $('quizProgress').textContent = `⚡ 瞬間作文 ${state.writingIndex + 1} / ${items.length}`;
+    $('quizBody').innerHTML = `
+      <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
+        <span class="lang-tag">${(it.lang || 'en').toUpperCase()}</span>
+        <span class="badge-level">必須語: ${escapeHtml(it.targetWord)}</span>
+      </div>
+      <div class="quiz-q">${escapeHtml(it.jpPrompt)}</div>
+      <div style="font-size:0.78rem; color:var(--text-muted); margin-bottom:10px;">💡 ヒント: ${escapeHtml(it.hint || '')}</div>
+      <textarea class="writing-drill-input" id="wdUserAns" placeholder="${langName}で入力してください..."></textarea>
+      <div id="wdFeedbackArea"></div>
+      <div style="display:flex; gap:8px; justify-content:space-between; flex-wrap:wrap;">
+        <button class="btn-primary" id="btnWdGrade">✨ AI採点する</button>
+        <button class="btn-outline" id="btnWdSkip">模範解答を見る / 次へ →</button>
+      </div>
+    `;
+
+    $('btnWdSkip').addEventListener('click', () => {
+      if ($('btnWdSkip').dataset.next === '1') {
+        state.writingIndex++;
+        renderWritingDrillItem();
+        return;
+      }
+      $('wdFeedbackArea').innerHTML = `
+        <div class="writing-grade-box">
+          <strong>📘 模範解答:</strong>
+          <div style="font-weight:700;">${escapeHtml(it.modelAnswer || '')}</div>
+        </div>`;
+      $('btnWdSkip').dataset.next = '1';
+      $('btnWdSkip').textContent = '次の問題へ →';
+    });
+
+    $('btnWdGrade').addEventListener('click', async () => {
+      const userAns = $('wdUserAns').value.trim();
+      if (!userAns) { showToast('解答を入力してください'); return; }
+      const gBtn = $('btnWdGrade');
+      gBtn.disabled = true;
+      gBtn.innerHTML = '<span class="spinner"></span> 採点中...';
+      try {
+        const gPrompt = `あなたは語学講師です。学習者の瞬間作文を厳密かつ励ます姿勢で採点してください。
+日本語のお題: ${it.jpPrompt}
+必須単語: ${it.targetWord}
+対象言語: ${langName}
+模範解答例: ${it.modelAnswer}
+学習者の解答: ${userAns}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "verdict": "pass" | "partial" | "fail",
+  "score": 0から100の整数,
+  "naturalVersion": "学習者の文を活かした最も自然な修正案",
+  "comment": "良かった点と改善点の簡潔な日本語フィードバック（2〜3文）"
+}`;
+        const { json, usage } = await callGemini(gPrompt, true, 'writingDrill');
+        if (usage) $('quizTokenInfo').textContent = `採点: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+        const v = json.verdict || (json.score >= 80 ? 'pass' : (json.score >= 55 ? 'partial' : 'fail'));
+        const vLabel = v === 'pass' ? '✅ 合格！' : (v === 'partial' ? '🟡 おしい！' : '❌ もう一度確認');
+        if (v === 'pass') {
+          state.writingPassed++;
+          const dictItem = state.dictionary.find(d => d.word.toLowerCase() === (it.targetWord || '').toLowerCase());
+          if (dictItem) {
+            dictItem.srsLevel = Math.min(dictItem.srsLevel + 1, 5);
+            dictItem.nextReview = addDaysStr(SRS_DAYS[dictItem.srsLevel]);
+            dictItem.mastered = dictItem.srsLevel >= 5;
+            saveDictionary();
+          }
+        }
+        $('wdFeedbackArea').innerHTML = `
+          <div class="writing-grade-box ${v}">
+            <div style="display:flex; justify-content:space-between; align-items:center;">
+              <strong>${vLabel}（スコア: ${json.score ?? '-'} / 100）</strong>
+              <button class="mini-btn" id="btnWdSpeakNat">🔊 模範発音</button>
+            </div>
+            <div><strong>自然な表現:</strong> ${escapeHtml(json.naturalVersion || it.modelAnswer)}</div>
+            <div style="font-size:0.82rem;">${escapeHtml(json.comment || '')}</div>
+          </div>`;
+        $('btnWdSpeakNat').addEventListener('click', () => speakText(json.naturalVersion || it.modelAnswer, it.lang || 'en'));
+        gBtn.style.display = 'none';
+        $('btnWdSkip').dataset.next = '1';
+        $('btnWdSkip').textContent = '次の問題へ →';
+      } catch (err) {
+        showToast(err.message);
+        gBtn.disabled = false;
+        gBtn.textContent = '✨ AI採点する';
+      }
+    });
+  }
+
+  $('btnQuizMode').addEventListener('click', () => startActiveDrill());
 
   $('btnQuizClose').addEventListener('click', () => { closeStudyModes(); renderDictionary(); });
 
@@ -6200,18 +7505,61 @@ ${wordsText}
     $('btnQuizNext').addEventListener('click', () => { state.quizIndex++; renderQuizQuestion(); });
   }
 
-  // ===== Manual Dictionary Add =====
-  $('btnAddManual').addEventListener('click', () => $('manualDictModal').classList.add('show'));
+  // ===== Manual Dictionary Add & Edit =====
+  function openManualDictModal(item = null) {
+    if (item) {
+      $('manualDictTitle').textContent = '✏️ My辞書の単語を編集';
+      $('mEditId').value = item.id;
+      $('mLang').value = item.lang || 'en';
+      $('mWord').value = item.word || '';
+      $('mReading').value = item.reading || '';
+      $('mMeaning').value = item.meaning || '';
+      $('mNote').value = item.note || '';
+      $('mExample').value = item.example || '';
+      $('mTags').value = (item.tags || []).join(', ');
+      $('btnSaveManual').textContent = '変更を保存';
+    } else {
+      $('manualDictTitle').textContent = '＋ My辞書に手動登録';
+      $('mEditId').value = '';
+      $('mLang').value = 'en';
+      $('mWord').value = '';
+      $('mReading').value = '';
+      $('mMeaning').value = '';
+      $('mNote').value = '';
+      $('mExample').value = '';
+      $('mTags').value = '';
+      $('btnSaveManual').textContent = 'My辞書に保存';
+    }
+    $('manualDictModal').classList.add('show');
+  }
+
+  $('btnAddManual').addEventListener('click', () => openManualDictModal(null));
   $('btnCloseManual').addEventListener('click', () => $('manualDictModal').classList.remove('show'));
   $('btnSaveManual').addEventListener('click', () => {
     const word = $('mWord').value.trim();
     const meaning = $('mMeaning').value.trim();
     if (!word || !meaning) { showToast('単語と意味を入力してください'); return; }
-    addToDictionary({
-      lang: $('mLang').value, word, reading: $('mReading').value.trim(),
-      meaning, example: $('mExample').value.trim()
-    });
-    $('mWord').value = ''; $('mReading').value = ''; $('mMeaning').value = ''; $('mExample').value = '';
+    const tags = $('mTags').value.split(/[,、\s]+/).map(x => x.trim()).filter(Boolean);
+    const editId = $('mEditId').value;
+    if (editId) {
+      const target = state.dictionary.find(d => d.id === editId);
+      if (target) {
+        target.lang = $('mLang').value;
+        target.word = word;
+        target.reading = $('mReading').value.trim();
+        target.meaning = meaning;
+        target.note = $('mNote').value.trim();
+        target.example = $('mExample').value.trim();
+        target.tags = tags;
+        saveDictionary();
+        showToast('単語を更新しました');
+      }
+    } else {
+      addToDictionary({
+        lang: $('mLang').value, word, reading: $('mReading').value.trim(),
+        meaning, note: $('mNote').value.trim(), example: $('mExample').value.trim(), tags
+      });
+    }
     $('manualDictModal').classList.remove('show');
     renderDictionary();
   });
@@ -6308,8 +7656,8 @@ ${wordsText}
     });
   }
 
-  $('btnClearHistory').addEventListener('click', () => {
-    if (!confirm('翻訳履歴をすべて削除しますか？')) return;
+  $('btnClearHistory').addEventListener('click', async () => {
+    if (!(await lfConfirm('翻訳履歴をすべて削除しますか？'))) return;
     state.history = [];
     localStorage.setItem(KEYS.HISTORY, '[]');
     renderHistory();
@@ -6328,6 +7676,8 @@ ${wordsText}
     $('autoAnalyzeVocab').checked = !!state.prefs.autoAnalyzeVocab;
     $('limitRpdInput').value = state.prefs.limitRpd || 500;
     $('limitTpmInput').value = state.prefs.limitTpm || 250000;
+    if ($('ttsRateSelect')) $('ttsRateSelect').value = String(state.prefs.ttsRate || 1);
+    if ($('dailyGoalInput')) $('dailyGoalInput').value = state.prefs.dailyGoal || 10;
     $('pasteJsonBox').style.display = 'none';
 
     updateSyncStatusUI();
@@ -6361,7 +7711,9 @@ ${wordsText}
       autoEdictThreshold: Number($('autoEdictThreshold').value),
       autoAnalyzeVocab: $('autoAnalyzeVocab').checked,
       limitRpd: Math.max(1, Number($('limitRpdInput').value) || 500),
-      limitTpm: Math.max(1000, Number($('limitTpmInput').value) || 250000)
+      limitTpm: Math.max(1000, Number($('limitTpmInput').value) || 250000),
+      ttsRate: Number($('ttsRateSelect')?.value || 1.0),
+      dailyGoal: Math.max(1, Number($('dailyGoalInput')?.value || 10))
     };
     localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
     markDataUpdated();
@@ -6406,6 +7758,8 @@ ${wordsText}
       edictCache: state.edictCache,
       glossary: state.glossary,
       history: state.history,
+      corrHistory: state.corrHistory,
+      studyLog: state.studyLog,
       prefs: state.prefs,
       usage: state.usage
     };
@@ -6421,7 +7775,7 @@ ${wordsText}
     URL.revokeObjectURL(url);
   }
 
-  function applyImportedJson(rawStr, options = {}) {
+  async function applyImportedJson(rawStr, options = {}) {
     const { skipTimestampCheck = false, skipRollbackSave = false, isSync = false } = options;
     const data = JSON.parse(rawStr);
     if (!data || typeof data !== 'object') {
@@ -6439,7 +7793,7 @@ ${wordsText}
       const locMs = Date.parse(localIso);
       if (!isNaN(inMs) && !isNaN(locMs) && inMs < locMs) {
         const devInfo = data.deviceHint ? ` / ${data.deviceHint}` : '';
-        const ok = confirm(
+        const ok = await lfConfirm(
           `⚠️ 上書き警告\n` +
           `読み込もうとしているデータ（${fmtDateTime(incomingIso)}${devInfo}）は、` +
           `現在の端末のデータ（${fmtDateTime(localIso)}）より古いです。\n\n本当に上書きしますか？`
@@ -6464,6 +7818,7 @@ ${wordsText}
       state.dictionary.forEach(d => {
         if (typeof d.srsLevel !== 'number') d.srsLevel = d.mastered ? 5 : 0;
         if (!d.nextReview) d.nextReview = todayStr();
+        if (!Array.isArray(d.tags)) d.tags = [];
       });
       localStorage.setItem(KEYS.DICT, JSON.stringify(state.dictionary));
     }
@@ -6482,6 +7837,14 @@ ${wordsText}
     if (Array.isArray(data.history)) {
       state.history = data.history;
       localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history));
+    }
+    if (Array.isArray(data.corrHistory)) {
+      state.corrHistory = data.corrHistory;
+      localStorage.setItem(KEYS.CORR_HISTORY, JSON.stringify(state.corrHistory));
+    }
+    if (data.studyLog && typeof data.studyLog === 'object') {
+      state.studyLog = { dailyCounts: {}, streak: 0, lastStudyDate: '', ...data.studyLog };
+      localStorage.setItem(KEYS.STUDY_LOG, JSON.stringify(state.studyLog));
     }
     if (data.prefs) {
       state.prefs = { ...defaultPrefs(), ...data.prefs };
@@ -6503,6 +7866,7 @@ ${wordsText}
     renderEdictChips();
     renderGlossary();
     renderHistory();
+    renderCorrHistoryPanel();
 
     if (isSync && incomingIso) {
       const devTag = data.deviceHint ? ` (${data.deviceHint})` : '';
@@ -6637,9 +8001,9 @@ ${wordsText}
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = ev => {
+    reader.onload = async ev => {
       try {
-        applyImportedJson(ev.target.result, { isSync: true });
+        await applyImportedJson(ev.target.result, { isSync: true });
       } catch (err) {
         showToast('同期ファイルの読み込みに失敗しました: ' + err.message);
       }
@@ -6648,16 +8012,16 @@ ${wordsText}
     e.target.value = '';
   });
 
-  $('btnSyncRollback').addEventListener('click', () => {
+  $('btnSyncRollback').addEventListener('click', async () => {
     const raw = localStorage.getItem(KEYS.ROLLBACK_BACKUP);
     if (!raw) {
       showToast('退避データがありません');
       updateSyncStatusUI();
       return;
     }
-    if (!confirm('直前の読み込みを取り消し、読み込み前のデータに戻しますか？')) return;
+    if (!(await lfConfirm('直前の読み込みを取り消し、読み込み前のデータに戻しますか？'))) return;
     try {
-      applyImportedJson(raw, { skipTimestampCheck: true, skipRollbackSave: true, isSync: false });
+      await applyImportedJson(raw, { skipTimestampCheck: true, skipRollbackSave: true, isSync: false });
       localStorage.removeItem(KEYS.ROLLBACK_BACKUP);
       updateSyncStatusUI();
       showToast('↩️ 読み込み直前の状態に戻しました');
@@ -6670,8 +8034,8 @@ ${wordsText}
     const file = e.target.files[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = ev => {
-      try { applyImportedJson(ev.target.result); }
+    reader.onload = async ev => {
+      try { await applyImportedJson(ev.target.result); }
       catch { showToast('JSONファイルの読み込みに失敗しました'); }
     };
     reader.readAsText(file);
@@ -6682,9 +8046,9 @@ ${wordsText}
     const box = $('pasteJsonBox');
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
   });
-  $('btnRunPasteRestore').addEventListener('click', () => {
+  $('btnRunPasteRestore').addEventListener('click', async () => {
     try {
-      applyImportedJson($('pasteJsonArea').value.trim());
+      await applyImportedJson($('pasteJsonArea').value.trim());
       $('pasteJsonArea').value = '';
       $('pasteJsonBox').style.display = 'none';
       $('settingsModal').classList.remove('show');
@@ -6871,9 +8235,9 @@ ${pinRule}
 
   $('btnSendEdictQa').addEventListener('click', () => sendQaQuestion('edict'));
   $('edictQaInput').addEventListener('keydown', e => { if (e.key === 'Enter') sendQaQuestion('edict'); });
-  $('btnClearEdictQa').addEventListener('click', () => {
+  $('btnClearEdictQa').addEventListener('click', async () => {
     if (!state.currentEdict) return;
-    if ((state.currentEdict.qaHistory || []).length > 0 && !confirm('この単語の質問履歴をクリアしますか？')) return;
+    if ((state.currentEdict.qaHistory || []).length > 0 && !(await lfConfirm('この単語の質問履歴をクリアしますか？'))) return;
     state.currentEdict.qaHistory = [];
     saveEdictCache();
     renderQaMessages('edictQaMessages', []);
@@ -6909,6 +8273,7 @@ ${pinRule}
   updateStatusUI();
   renderEdictChips();
   updateSyncStatusUI();
+  renderCorrHistoryPanel();
 })();
 </script>
 </body>
