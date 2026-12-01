@@ -1816,6 +1816,17 @@
       </button>
     </div>
 
+    <div id="syncFallbackNotice" style="display:none; margin-bottom:10px; padding:9px 11px; border-radius:8px; background:var(--warning-soft); border:1px solid var(--warning); font-size:0.78rem; line-height:1.55;">
+      <div style="font-weight:700; color:var(--warning); margin-bottom:3px;">⚠️ ブラウザ制限によりファイルとしてダウンロード保存されました</div>
+      <div>お使いのスマホブラウザではOS共有シートからの直接ファイル送信が制限されています。下のボタンから Google Drive を開き、<code>LingoFlow_Sync</code> フォルダ内で「＋」→「アップロード」から <strong>lingoflow_sync.json</strong> を選んでください。</div>
+    </div>
+
+    <div style="margin-bottom:10px;">
+      <a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer" class="btn-outline" style="width:100%; justify-content:center; text-decoration:none; padding:8px 10px;">
+        📂 Google Drive（マイドライブ）を開く
+      </a>
+    </div>
+
     <div class="help-text" style="line-height:1.6;">
       ・同期用ファイル名は <strong>lingoflow_sync.json</strong> 固定です（Google Driveの専用フォルダ例: <code>LingoFlow_Sync</code> に保存すると管理しやすくなります）。<br>
       ・<strong>PC (Chrome/Edge)</strong>：初回に保存先を選ぶと、同じタブ内では2回目以降<strong>1クリックで直接上書き</strong>できます。<br>
@@ -4121,26 +4132,40 @@ ${wordsText}
     const jsonStr = JSON.stringify(payload, null, 2);
     const fileName = 'lingoflow_sync.json';
     const isMobile = detectDeviceHint() === 'Mobile';
+    if ($('syncFallbackNotice')) $('syncFallbackNotice').style.display = 'none';
 
     // 1. スマホ向け: Web Share API (共有シートから直接 Google Drive へ保存)
+    // Android / iOS ブラウザごとに受け付ける MIME タイプが異なるため順に判定する
     if (isMobile && typeof navigator.share === 'function') {
-      try {
-        const file = new File([jsonStr], fileName, { type: 'application/json' });
-        if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) {
+      const candidateTypes = ['application/json', 'text/plain', 'application/octet-stream'];
+      let shareFile = null;
+      if (typeof navigator.canShare === 'function') {
+        for (const mime of candidateTypes) {
+          const f = new File([jsonStr], fileName, { type: mime });
+          if (navigator.canShare({ files: [f] })) {
+            shareFile = f;
+            break;
+          }
+        }
+      } else {
+        shareFile = new File([jsonStr], fileName, { type: 'text/plain' });
+      }
+
+      if (shareFile) {
+        try {
           await navigator.share({
-            files: [file],
-            title: 'LingoFlow 同期データ',
-            text: 'Google Drive の同期フォルダへ保存してください'
+            files: [shareFile],
+            title: 'LingoFlow 同期データ'
           });
           state.syncMeta.lastExportedAt = payload.exportedAt;
           saveSyncMeta();
           updateSyncStatusUI();
           showToast('☁️ 共有メニューから書き出しました');
           return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          console.warn('Web Share API failed, falling back:', err);
         }
-      } catch (err) {
-        if (err && err.name === 'AbortError') return;
-        console.warn('Web Share API failed, falling back:', err);
       }
     }
 
@@ -4186,7 +4211,12 @@ ${wordsText}
     state.syncMeta.lastExportedAt = payload.exportedAt;
     saveSyncMeta();
     updateSyncStatusUI();
-    showToast('☁️ lingoflow_sync.json を書き出しました');
+    if (isMobile) {
+      if ($('syncFallbackNotice')) $('syncFallbackNotice').style.display = 'block';
+      showToast('⚠️ 共有非対応のためダウンロード保存しました（Driveへアップロードしてください）');
+    } else {
+      showToast('☁️ lingoflow_sync.json を書き出しました');
+    }
   }
 
   $('btnSyncExport').addEventListener('click', runSyncExport);
