@@ -8358,6 +8358,30 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
   renderEdictChips();
   updateSyncStatusUI();
   renderCorrHistoryPanel();
+
+  // ===== External App URL Parameter Deep-Link Handler (DrillFlow -> LingoFlow) =====
+  (function handleExternalUrlParams() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const dictWord = (params.get('dict') || '').trim();
+      const syntaxText = (params.get('syntax') || '').trim();
+      const syntaxLang = (params.get('lang') || 'en').trim();
+      const syntaxJp = (params.get('jp') || '').trim();
+      if (dictWord) {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        setTimeout(() => jumpToEdict(dictWord), 150);
+      } else if (syntaxText) {
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        setTimeout(() => analyzeSentenceInCorrectTab(syntaxText, syntaxLang, syntaxJp), 150);
+      }
+    } catch (e) {
+      console.warn('URL param handler skipped:', e);
+    }
+  })();
 })();
 </script>
 </body>
