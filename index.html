@@ -2915,7 +2915,7 @@
   <!-- ==================== 6. 履歴ビュー ==================== -->
   <section id="view-history" class="view-section">
     <div class="dict-toolbar">
-      <span style="font-weight:700; font-size:0.88rem;">翻訳履歴（直近50件を自動保存）</span>
+      <span style="font-weight:700; font-size:0.88rem;">翻訳履歴（<span id="historyCountLabel">0</span> / 直近200件を自動保存）</span>
       <button class="mini-btn" id="btnClearHistory" style="color:var(--danger);">🗑 履歴を削除</button>
     </div>
     <div id="historyList" class="history-list"></div>
@@ -7681,31 +7681,43 @@ ${wordsText}`;
       ...res,
       timestamp: new Date().toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
     });
-    if (state.history.length > 50) state.history = state.history.slice(0, 50);
-    localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history));
+    if (state.history.length > 200) state.history = state.history.slice(0, 200);
+    try { localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history)); } catch {}
     markDataUpdated();
   }
 
   function renderHistory() {
+    if ($('historyCountLabel')) $('historyCountLabel').textContent = state.history.length;
     const container = $('historyList');
     container.innerHTML = '';
     if (state.history.length === 0) {
       container.innerHTML = '<div class="empty-state">翻訳履歴はまだありません。</div>';
       return;
     }
-    state.history.forEach(h => {
+    state.history.forEach((h, idx) => {
       const div = document.createElement('div');
       div.className = 'history-item';
       div.innerHTML = `
         <div class="history-meta">
-          <span>${(h.detectedLang || 'auto').toUpperCase()} → ${(h.tgtLang || '').toUpperCase()} ・ ${h.timestamp}</span>
-          <span>復元</span>
+          <span>${(h.detectedLang || 'auto').toUpperCase()} → ${(h.tgtLang || '').toUpperCase()} ・ ${escapeHtml(h.timestamp || '')}</span>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <span style="color:var(--primary); font-weight:700;">復元</span>
+            <button type="button" class="mini-btn btn-hist-del" style="color:var(--danger); padding:1px 6px;" title="この履歴を削除">🗑</button>
+          </div>
         </div>
         <div class="history-grid">
-          <div style="color:var(--text-muted);">${escapeHtml(h.source.slice(0, 180))}</div>
-          <div style="font-weight:600;">${escapeHtml(h.translation.slice(0, 180))}</div>
+          <div style="color:var(--text-muted);">${escapeHtml((h.source || '').slice(0, 180))}</div>
+          <div style="font-weight:600;">${escapeHtml((h.translation || '').slice(0, 180))}</div>
         </div>
       `;
+      div.querySelector('.btn-hist-del').addEventListener('click', (e) => {
+        e.stopPropagation();
+        state.history.splice(idx, 1);
+        try { localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history)); } catch {}
+        markDataUpdated();
+        renderHistory();
+        showToast('履歴を1件削除しました');
+      });
       div.addEventListener('click', () => {
         clearAttachedFile();
         $('sourceText').value = h.source;
