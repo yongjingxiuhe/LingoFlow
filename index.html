@@ -3899,22 +3899,117 @@
     showToast(`🔊 読み上げ速度を ${next}x に変更しました`);
   });
 
+  let ttsVoicesCache = [];
+  let ttsSpeakSeq = 0;
+  let ttsSpeakTimer = null;
+  let ttsActiveUtterance = null;
+
+  function loadTtsVoices() {
+    if (!('speechSynthesis' in window)) return [];
+    try {
+      const list = window.speechSynthesis.getVoices() || [];
+      if (list.length > 0) ttsVoicesCache = list;
+      return ttsVoicesCache;
+    } catch {
+      return [];
+    }
+  }
+  if ('speechSynthesis' in window) {
+    loadTtsVoices();
+    if ('onvoiceschanged' in window.speechSynthesis) {
+      window.speechSynthesis.onvoiceschanged = loadTtsVoices;
+    }
+  }
+
+  function stopSpeech() {
+    ttsSpeakSeq++;
+    if (ttsSpeakTimer) { clearTimeout(ttsSpeakTimer); ttsSpeakTimer = null; }
+    ttsActiveUtterance = null;
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.cancel(); } catch {}
+    }
+  }
+
+  function pickStableVoice(targetLocale) {
+    const voices = loadTtsVoices();
+    if (!voices.length) return null;
+    const norm = (s) => String(s || '').replace(/_/g, '-').toLowerCase();
+    const target = norm(targetLocale);
+    const prefix = target.split('-')[0];
+
+    // 1. ローカル音声 (localService === true) の完全一致を最優先
+    const exactLocal = voices.find(v => v.localService && norm(v.lang) === target);
+    if (exactLocal) return exactLocal;
+
+    // 2. ローカル音声の言語プレフィックス一致
+    const prefixLocal = voices.find(v => v.localService && norm(v.lang).startsWith(prefix + '-'));
+    if (prefixLocal) return prefixLocal;
+
+    // 3. ローカル音声が見つからない場合は voice を強制指定せず端末既定 (u.lang のみ) に任せる
+    return null;
+  }
+
   function speakText(text, langCode, onEndCb) {
-    if (!text) return;
+    const cleanText = String(text || '').trim();
+    if (!cleanText) return;
     if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
-    window.speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(text);
+
     const map = { ja: 'ja-JP', en: 'en-US', 'en-US': 'en-US', 'en-GB': 'en-GB', zh: 'zh-CN' };
     const targetLocale = map[langCode] || 'en-US';
-    u.lang = targetLocale;
-    u.rate = Number(state.prefs.ttsRate || 1.0);
-    if (typeof onEndCb === 'function') u.onend = onEndCb;
-    try {
-      const voices = window.speechSynthesis.getVoices() || [];
-      const exact = voices.find(v => v.lang && v.lang.toLowerCase() === targetLocale.toLowerCase());
-      if (exact) u.voice = exact;
-    } catch {}
-    window.speechSynthesis.speak(u);
+    const rate = Number(state.prefs.ttsRate || 1.0);
+
+    const synth = window.speechSynthesis;
+    const mySeq = ++ttsSpeakSeq;
+    if (ttsSpeakTimer) { clearTimeout(ttsSpeakTimer); ttsSpeakTimer = null; }
+
+    const wasBusy = synth.speaking || synth.pending || synth.paused;
+    try { synth.cancel(); } catch {}
+    if (synth.paused) { try { synth.resume(); } catch {} }
+
+    const runSpeak = (useVoice) => {
+      if (mySeq !== ttsSpeakSeq) return;
+      const u = new SpeechSynthesisUtterance(cleanText);
+      u.lang = targetLocale;
+      u.rate = rate;
+
+      const selectedVoice = useVoice ? pickStableVoice(targetLocale) : null;
+      if (selectedVoice) u.voice = selectedVoice;
+
+      ttsActiveUtterance = u;
+
+      u.onend = () => {
+        if (ttsActiveUtterance === u) ttsActiveUtterance = null;
+        if (mySeq === ttsSpeakSeq && typeof onEndCb === 'function') onEndCb();
+      };
+
+      u.onerror = (e) => {
+        if (ttsActiveUtterance === u) ttsActiveUtterance = null;
+        const errCode = e?.error || 'unknown';
+        if (errCode === 'interrupted' || errCode === 'canceled') return;
+        if (selectedVoice && mySeq === ttsSpeakSeq) {
+          try { synth.cancel(); } catch {}
+          ttsSpeakTimer = setTimeout(() => runSpeak(false), 120);
+          return;
+        }
+        showToast(`⚠️ 音声エラー: ${errCode}`);
+      };
+
+      try {
+        synth.speak(u);
+      } catch {
+        if (selectedVoice && mySeq === ttsSpeakSeq) {
+          ttsSpeakTimer = setTimeout(() => runSpeak(false), 120);
+        } else {
+          showToast('⚠️ 音声の再生に失敗しました');
+        }
+      }
+    };
+
+    const delayMs = wasBusy ? 120 : 40;
+    ttsSpeakTimer = setTimeout(() => {
+      ttsSpeakTimer = null;
+      runSpeak(true);
+    }, delayMs);
   }
 
   // ===== Gemini API Helper =====
@@ -4806,7 +4901,7 @@ ${pinRule}
   // ===== Slash Reading (Chunk-by-chunk direct reading & Shadowing) =====
   $('btnCloseSlash').addEventListener('click', () => {
     state.shadowStopFlag = true;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopSpeech();
     $('btnShadowPlay').style.display = 'inline-flex';
     $('btnShadowStop').style.display = 'none';
     $('slashReadCard').classList.remove('show');
@@ -4814,7 +4909,7 @@ ${pinRule}
 
   $('btnShadowStop').addEventListener('click', () => {
     state.shadowStopFlag = true;
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    stopSpeech();
     $('btnShadowPlay').style.display = 'inline-flex';
     $('btnShadowStop').style.display = 'none';
     document.querySelectorAll('.slash-chunk-row.speaking').forEach(el => el.classList.remove('speaking'));
