@@ -2198,6 +2198,202 @@
     .qa-msg { font-size: 0.84rem; max-width: 96%; }
 
   }
+
+  /* ===== Enhanced Office/PDF Options, Parallel View & Term Extraction ===== */
+  body { overflow-x: hidden; }
+  .vocab-grid { grid-template-columns: repeat(auto-fill, minmax(min(265px, 100%), 1fr)); }
+  .dict-list { grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
+
+  .file-banner-options {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+    padding-top: 4px;
+    border-top: 1px dashed var(--border);
+    font-size: 0.74rem;
+    color: var(--text);
+  }
+  .file-banner-options select {
+    padding: 2px 6px;
+    font-size: 0.74rem;
+    background: var(--surface);
+  }
+
+  /* Parallel Bilingual View */
+  .parallel-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .parallel-card.show { display: block; }
+  .parallel-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+  .parallel-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 540px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .parallel-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .parallel-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .parallel-col-src {
+    font-size: 0.88rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+    white-space: pre-wrap;
+    word-break: break-word;
+    padding-right: 8px;
+    border-right: 1px dashed var(--border);
+  }
+  .parallel-col-tgt {
+    font-size: 0.92rem;
+    color: var(--text);
+    font-weight: 500;
+    line-height: 1.65;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .parallel-row-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 5px;
+    border-top: 1px solid var(--border);
+  }
+  .parallel-seg-num {
+    font-size: 0.68rem;
+    font-weight: 800;
+    color: var(--text-muted);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 1px 6px;
+    border-radius: 99px;
+  }
+  .parallel-gloss-inline {
+    display: none;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    padding: 7px 8px;
+    background: var(--surface);
+    border: 1px solid var(--primary);
+    border-radius: 7px;
+    margin-top: 2px;
+  }
+  .parallel-gloss-inline.show { display: flex; }
+  .parallel-gloss-inline input {
+    flex: 1 1 130px;
+    min-width: 0;
+    font-size: 0.78rem;
+    padding: 4px 7px;
+  }
+
+  /* Term Extraction Modal List */
+  .term-extract-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 52vh;
+    overflow-y: auto;
+    margin-bottom: 12px;
+    padding-right: 2px;
+  }
+  .term-extract-row {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 8px 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .term-extract-row.exists {
+    opacity: 0.72;
+    border-style: dashed;
+  }
+  .term-extract-top {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .term-extract-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 6px;
+    align-items: center;
+  }
+  .term-extract-inputs input {
+    width: 100%;
+    min-width: 0;
+    font-size: 0.82rem;
+    padding: 5px 8px;
+    background: var(--surface);
+  }
+
+  /* Glossary CSV Toolbar */
+  .glossary-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 768px) {
+    .parallel-cols {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .parallel-col-src {
+      border-right: none;
+      border-bottom: 1px dashed var(--border);
+      padding-right: 0;
+      padding-bottom: 6px;
+    }
+    .term-extract-inputs {
+      grid-template-columns: 1fr;
+    }
+    .term-extract-arrow { display: none; }
+    .modal { padding: 14px; }
+    .sync-btn-row { grid-template-columns: 1fr; }
+    #dictSearch { width: 100%; max-width: 160px; }
+    #pdfPageRange { width: 130px !important; }
+    .pane-tools { gap: 3px; }
+    .mini-btn { padding: 3px 6px; font-size: 0.71rem; }
+  }
+
 </style>
 </head>
 <body>
@@ -2316,6 +2512,18 @@
             <input type="text" id="pdfPageRange" placeholder="ページ指定(任意 例: 1-3)" style="display:none; width:145px; padding:2px 6px; font-size:0.75rem;">
           </div>
           <button class="mini-btn" id="btnRemoveFile" style="color:var(--danger);">✕ 解除</button>
+          <div class="file-banner-options" id="fileBannerOptions" style="display:none;">
+            <label style="display:inline-flex; align-items:center; gap:4px; font-weight:700;">
+              出力モード:
+              <select id="fileOutputMode">
+                <option value="translated">訳文のみ</option>
+                <option value="bilingual">原文＋訳文（バイリンガル併記）</option>
+              </select>
+            </label>
+            <label class="toggle-inline" id="pptNotesOptWrap" style="display:none; color:var(--text);">
+              <input type="checkbox" id="chkPptNotes" checked> 発表者ノートも翻訳
+            </label>
+          </div>
         </div>
 
         <div class="image-preview-bar" id="imagePreviewBar">
@@ -2341,6 +2549,7 @@
         <div class="pane-header">
           <span id="tgtLabel">訳文（日本語）</span>
           <div class="pane-tools">
+            <button class="mini-btn" id="btnToggleParallelView" disabled title="原文と訳文をセグメント単位で並列表示">📑対訳</button>
             <button class="mini-btn" id="btnLookupTgt" title="選択した単語を辞書で引く">📖辞書で引く</button>
             <button class="mini-btn" id="btnPinyinToggle" style="display:none;">拼音</button>
             <button class="mini-btn" id="btnSpeakTgt">🔊</button>
@@ -2357,6 +2566,7 @@
             <button class="mini-btn" id="btnSaveSentence" disabled>⭐My辞書</button>
             <button class="mini-btn" id="btnTransSyntax" disabled title="訳文を構文解析（SVOCM/中国語構文）へ送る">📐構文</button>
             <button class="mini-btn" id="btnDownloadTxt" disabled>⬇TXT</button>
+            <button class="mini-btn" id="btnDownloadPdfDocx" style="display:none; color:var(--primary); border-color:var(--primary);" disabled>📘Word(.docx)</button>
             <button class="mini-btn" id="btnPrintPdf" style="display:none;" disabled>🖨PDF保存</button>
           </div>
           <span class="token-info" id="tokenInfo"></span>
@@ -2364,11 +2574,27 @@
       </div>
     </div>
 
+    <!-- 対訳パラレルビュー（セグメント単位 原文／訳文並列表示） -->
+    <div class="parallel-card" id="parallelViewCard">
+      <div class="parallel-header">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span style="font-weight:800; font-size:0.9rem; color:var(--primary);">📑 対訳パラレルビュー</span>
+          <span class="srs-tag" id="parallelSegCount">0 セグメント</span>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button class="mini-btn" id="btnCopyParallel">📋 対訳コピー</button>
+          <button class="mini-btn" id="btnCloseParallel">✕ 通常表示へ</button>
+        </div>
+      </div>
+      <div class="parallel-list" id="parallelList"></div>
+    </div>
+
     <!-- Step 2: 解説トリガーバー -->
     <div class="analysis-bar">
       <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
         <button class="btn-accent" id="btnAnalyze" disabled>✨ 文法・語彙を解説する（Step 2）</button>
         <button class="btn-outline" id="btnSlashRead" disabled style="border-color:var(--accent); color:var(--accent); font-weight:700;">✂️ スラッシュリーディング</button>
+        <button class="btn-outline" id="btnExtractTerms" disabled style="border-color:var(--primary); color:var(--primary); font-weight:700;">🔍 専門用語を抽出</button>
       </div>
       <span style="font-size:0.74rem; color:var(--text-muted);">※単語を選択して「📖辞書で引く」で電子辞書へジャンプ</span>
     </div>
@@ -2891,9 +3117,20 @@
   <!-- ==================== 5. 用語集ビュー ==================== -->
   <section id="view-glossary" class="view-section">
     <div class="control-card">
-      <div style="font-weight:700; font-size:0.9rem;">📖 マイ用語集（固定訳ルール）</div>
-      <div style="font-size:0.78rem; color:var(--text-muted);">
-        よく使う専門用語・製品名・社内用語を登録しておくと、翻訳時にAIが必ず指定の訳語を優先使用します。
+      <div class="glossary-header-row">
+        <div>
+          <div style="font-weight:700; font-size:0.9rem;">📖 マイ用語集（固定訳ルール）</div>
+          <div style="font-size:0.78rem; color:var(--text-muted);">
+            よく使う専門用語・製品名・社内用語を登録しておくと、翻訳時にAIが必ず指定の訳語を優先使用します。
+          </div>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="mini-btn" id="btnExportGlossaryCsv" title="Excel対応UTF-8 CSVで書き出し">📤 CSVエクスポート</button>
+          <label class="mini-btn" style="cursor:pointer;" title="CSV/TSVファイルから対訳用語を一括登録">
+            📥 CSVインポート
+            <input type="file" id="importGlossaryCsvFile" accept=".csv,.tsv,.txt" style="display:none;">
+          </label>
+        </div>
       </div>
     </div>
 
@@ -3260,6 +3497,28 @@
 </div>
 
 
+<!-- ==================== 専門用語自動抽出モーダル ==================== -->
+<div class="modal-backdrop" id="termExtractModal">
+  <div class="modal" style="max-width:620px;">
+    <div class="modal-header">
+      <h3 style="font-size:1.02rem;">🔍 抽出された専門用語・固有名詞</h3>
+      <button class="mini-btn" id="btnCloseTermExtract">✕</button>
+    </div>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+      <span style="font-size:0.78rem; color:var(--text-muted);" id="termExtractSummary">チェックした用語を「マイ用語集」へ一括登録します（編集可）</span>
+      <div style="display:flex; gap:5px;">
+        <button class="mini-btn" id="btnTermSelectAll">すべて選択</button>
+        <button class="mini-btn" id="btnTermSelectNone">選択解除</button>
+      </div>
+    </div>
+    <div class="term-extract-list" id="termExtractList"></div>
+    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button class="btn-outline" id="btnCancelTermExtract">閉じる</button>
+      <button class="btn-primary" id="btnRegisterExtractedTerms">✅ 選択した用語を用語集へ一括登録</button>
+    </div>
+  </div>
+</div>
+
 <!-- ==================== 確認モーダル ==================== -->
 <div class="modal-backdrop" id="confirmModal" style="z-index:220;">
   <div class="modal" style="max-width:420px;">
@@ -3306,6 +3565,17 @@
   };
   const fmtNum = (n) => Number(n || 0).toLocaleString('ja-JP');
 
+  function safeParseStorage(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed !== null && parsed !== undefined ? parsed : fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
   // ===== Default Prefs & Usage =====
   const defaultPrefs = () => ({
     showPinyin: false,         // デフォルト OFF
@@ -3315,7 +3585,9 @@
     limitTpm: 250000,
     ttsRate: 1.0,
     dailyGoal: 10,
-    showStudyStrip: true
+    showStudyStrip: true,
+    fileOutputMode: 'translated',
+    pptTranslateNotes: true
   });
 
   const defaultUsage = () => ({
@@ -3333,7 +3605,10 @@
       quiz:        { reqs: 0, inTok: 0, outTok: 0 },
       qa:        { reqs: 0, inTok: 0, outTok: 0 },
       slashRead:   { reqs: 0, inTok: 0, outTok: 0 },
-      writingDrill:{ reqs: 0, inTok: 0, outTok: 0 }
+      writingDrill:{ reqs: 0, inTok: 0, outTok: 0 },
+      pdfDocx:     { reqs: 0, inTok: 0, outTok: 0 },
+      termExtract: { reqs: 0, inTok: 0, outTok: 0 },
+      retranslate: { reqs: 0, inTok: 0, outTok: 0 }
     },
     recentMinute: []
   });
@@ -3419,8 +3694,13 @@
     tone: 'natural',
     lastResult: null,
     transQa: [],
-    attachedFile: null,      // { type: 'pdf'|'docx'|'xlsx'|'pptx', name, size, file, base64? }
+    attachedFile: null,      // { type: 'pdf'|'docx'|'xlsx'|'pptx'|'image', name, size, file, base64? }
     translatedBlob: null,    // { blob, fileName }
+    pdfDocxBlob: null,       // { blob, fileName }
+    pdfStructuredDoc: null,  // structured JSON for PDF->DOCX
+    parallelSegments: [],    // [{ orig, trans }]
+    parallelViewOpen: false,
+    extractedTerms: [],
     corrTone: 'natural',
     corrDetectedLang: 'en',
     lastCorr: null,
@@ -3430,10 +3710,10 @@
     currentEdict: null,
     edictNavStack: [],
     monoViewMode: 'both',
-    edictCache: JSON.parse(localStorage.getItem(KEYS.EDICT_CACHE) || '[]'),
-    dictionary: JSON.parse(localStorage.getItem(KEYS.DICT) || '[]'),
-    glossary: JSON.parse(localStorage.getItem(KEYS.GLOSSARY) || '[]'),
-    history: JSON.parse(localStorage.getItem(KEYS.HISTORY) || '[]'),
+    edictCache: safeParseStorage(KEYS.EDICT_CACHE, []),
+    dictionary: safeParseStorage(KEYS.DICT, []),
+    glossary: safeParseStorage(KEYS.GLOSSARY, []),
+    history: safeParseStorage(KEYS.HISTORY, []),
     corrHistory: loadCorrHistory(),
     studyLog: loadStudyLog(),
     prefs: loadPrefs(),
@@ -3484,7 +3764,10 @@
     quiz: 'AIクイズ生成',
     qa: 'AI質問（翻訳/辞書/添削）',
     slashRead: 'スラッシュリーディング',
-    writingDrill: '瞬間英作文・中作文採点'
+    writingDrill: '瞬間英作文・中作文採点',
+    pdfDocx: 'PDF構造化翻訳 (Word出力)',
+    termExtract: '専門用語自動抽出',
+    retranslate: 'セグメント個別再翻訳'
   };
 
   const $ = id => document.getElementById(id);
@@ -3513,11 +3796,21 @@
         xBtn.removeEventListener('click', onCancel);
         resolve(val);
       };
-      const onOk = () => cleanup(true);
-      const onCancel = () => cleanup(false);
+      const onBackdrop = (ev) => { if (ev.target === modal) cleanup(false); };
+      const onKey = (ev) => { if (ev.key === 'Escape') cleanup(false); };
+      const origCleanup = cleanup;
+      const fullCleanup = (val) => {
+        modal.removeEventListener('click', onBackdrop);
+        document.removeEventListener('keydown', onKey);
+        origCleanup(val);
+      };
+      const onOk = () => fullCleanup(true);
+      const onCancel = () => fullCleanup(false);
       okBtn.addEventListener('click', onOk);
       cancelBtn.addEventListener('click', onCancel);
       xBtn.addEventListener('click', onCancel);
+      modal.addEventListener('click', onBackdrop);
+      document.addEventListener('keydown', onKey);
     });
   }
 
@@ -3830,7 +4123,20 @@
     localStorage.setItem(KEYS.THEME, next);
   });
 
+  let shadowTimer = null;
+  function stopShadowing(alsoStopSpeech = true) {
+    state.shadowStopFlag = true;
+    if (shadowTimer) { clearTimeout(shadowTimer); shadowTimer = null; }
+    if (alsoStopSpeech) stopSpeech();
+    if ($('btnShadowPlay')) $('btnShadowPlay').style.display = 'inline-flex';
+    if ($('btnShadowStop')) $('btnShadowStop').style.display = 'none';
+    document.querySelectorAll('.slash-chunk-row.speaking').forEach(el => el.classList.remove('speaking'));
+  }
+
   function switchView(viewName) {
+    stopShadowing(true);
+    if (activeRec) { try { activeRec.stop(); } catch {} }
+    hideSelectionPopup();
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
     document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${viewName}`));
     if (viewName === 'dictionary') { closeStudyModes(); renderDictionary(); }
@@ -3949,9 +4255,12 @@
     return null;
   }
 
-  function speakText(text, langCode, onEndCb) {
+  function speakText(text, langCode, onEndCb, opts = {}) {
     const cleanText = String(text || '').trim();
     if (!cleanText) return;
+    if (!opts.fromShadowing && !state.shadowStopFlag) {
+      stopShadowing(false);
+    }
     if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
 
     const map = { ja: 'ja-JP', en: 'en-US', 'en-US': 'en-US', 'en-GB': 'en-GB', zh: 'zh-CN' };
@@ -4012,6 +4321,106 @@
     }, delayMs);
   }
 
+  // ===== XML Sanitization & Robust JSON Parser =====
+  function sanitizeXmlText(str) {
+    if (str === null || str === undefined) return '';
+    // Remove XML 1.0 illegal control characters (0x00-0x08, 0x0B, 0x0C, 0x0E-0x1F, 0x7F, 0xFFFE, 0xFFFF)
+    let s = String(str).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F\uFFFE\uFFFF]/g, '');
+    // Strip unpaired UTF-16 surrogates that can corrupt Office XML
+    let out = '';
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      if (c >= 0xD800 && c <= 0xDBFF) {
+        const next = i + 1 < s.length ? s.charCodeAt(i + 1) : 0;
+        if (next >= 0xDC00 && next <= 0xDFFF) {
+          out += s[i] + s[i + 1];
+          i++;
+        }
+      } else if (c >= 0xDC00 && c <= 0xDFFF) {
+        // skip stray low surrogate
+      } else {
+        out += s[i];
+      }
+    }
+    return out;
+  }
+
+  function escapeXml(str) {
+    return sanitizeXmlText(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  function extractBalancedJson(text) {
+    const startObj = text.indexOf('{');
+    const startArr = text.indexOf('[');
+    let start = -1;
+    if (startObj >= 0 && startArr >= 0) start = Math.min(startObj, startArr);
+    else start = Math.max(startObj, startArr);
+    if (start < 0) return null;
+
+    const openCh = text[start];
+    const closeCh = openCh === '{' ? '}' : ']';
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) {
+        if (esc) { esc = false; }
+        else if (ch === '\\') { esc = true; }
+        else if (ch === '"') { inStr = false; }
+      } else {
+        if (ch === '"') { inStr = true; }
+        else if (ch === openCh) { depth++; }
+        else if (ch === closeCh) {
+          depth--;
+          if (depth === 0) return text.slice(start, i + 1);
+        }
+      }
+    }
+    return null;
+  }
+
+  function tryJsonParseWithCleanup(candidate) {
+    if (!candidate) return null;
+    try { return JSON.parse(candidate); } catch {}
+    // Strip illegal raw control chars except \t, \n, \r and trailing commas before } or ]
+    const cleaned = candidate
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/,\s*([}\]])/g, '$1');
+    try { return JSON.parse(cleaned); } catch {}
+    return null;
+  }
+
+  function parseGeminiJson(rawText) {
+    const raw = String(rawText || '').trim();
+    if (!raw) throw new Error('Empty AI response');
+
+    // 1. Direct parse
+    const direct = tryJsonParseWithCleanup(raw);
+    if (direct !== null) return direct;
+
+    // 2. Extract fenced code blocks (```json ... ``` or ``` ... ```)
+    const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
+    let m;
+    while ((m = fenceRegex.exec(raw)) !== null) {
+      const parsed = tryJsonParseWithCleanup((m[1] || '').trim());
+      if (parsed !== null) return parsed;
+    }
+
+    // 3. Extract outermost balanced JSON object/array
+    const balanced = extractBalancedJson(raw);
+    const parsedBalanced = tryJsonParseWithCleanup(balanced);
+    if (parsedBalanced !== null) return parsedBalanced;
+
+    throw new Error('JSON parse failed');
+  }
+
   // ===== Gemini API Helper =====
   async function callGemini(partsOrPrompt, expectJson = true, featureKey = null) {
     const apiKey = getApiKey();
@@ -4052,9 +4461,8 @@
 
     if (!expectJson) return { text: rawText, usage };
 
-    const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
     try {
-      return { json: JSON.parse(cleaned), usage };
+      return { json: parseGeminiJson(rawText), usage };
     } catch {
       throw new Error('AIからの応答を解析できませんでした。もう一度お試しください。');
     }
@@ -4102,16 +4510,52 @@
   }
 
 
-  // ===== Direct Office File Translation Engine (Word / Excel / PPT) =====
+  // ===== Direct Office File Translation Engine (Word / Excel / PPT) & PDF->DOCX =====
+  function syncFileBannerOptionsUI() {
+    const af = state.attachedFile;
+    const optBar = $('fileBannerOptions');
+    const pptWrap = $('pptNotesOptWrap');
+    if (!optBar) return;
+    if (af && ['docx', 'xlsx', 'pptx', 'pdf'].includes(af.type)) {
+      optBar.style.display = 'flex';
+      if ($('fileOutputMode')) $('fileOutputMode').value = state.prefs.fileOutputMode || 'translated';
+      if (pptWrap) pptWrap.style.display = af.type === 'pptx' ? 'inline-flex' : 'none';
+      if ($('chkPptNotes')) $('chkPptNotes').checked = state.prefs.pptTranslateNotes !== false;
+    } else {
+      optBar.style.display = 'none';
+      if (pptWrap) pptWrap.style.display = 'none';
+    }
+  }
+
+  $('fileOutputMode').addEventListener('change', (e) => {
+    state.prefs.fileOutputMode = e.target.value === 'bilingual' ? 'bilingual' : 'translated';
+    try { localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    markDataUpdated();
+  });
+
+  $('chkPptNotes').addEventListener('change', (e) => {
+    state.prefs.pptTranslateNotes = !!e.target.checked;
+    try { localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    markDataUpdated();
+  });
+
   function clearAttachedFile() {
     state.attachedFile = null;
     state.translatedBlob = null;
+    state.pdfDocxBlob = null;
+    state.pdfStructuredDoc = null;
     $('fileBanner').classList.remove('show');
+    if ($('fileBannerOptions')) $('fileBannerOptions').style.display = 'none';
+    if ($('pptNotesOptWrap')) $('pptNotesOptWrap').style.display = 'none';
     $('imagePreviewBar').classList.remove('show');
     $('imagePreviewThumb').removeAttribute('src');
     $('pdfPageRange').style.display = 'none';
     $('pdfPageRange').value = '';
     $('btnPrintPdf').style.display = 'none';
+    if ($('btnDownloadPdfDocx')) {
+      $('btnDownloadPdfDocx').style.display = 'none';
+      $('btnDownloadPdfDocx').disabled = true;
+    }
     $('docFileInput').value = '';
     if ($('cameraImgInput')) $('cameraImgInput').value = '';
     if ($('galleryImgInput')) $('galleryImgInput').value = '';
@@ -4231,16 +4675,19 @@
         $('fileBannerName').textContent = `📎 PDF: ${file.name} (${(file.size/1024/1024).toFixed(2)}MB)`;
         $('pdfPageRange').style.display = 'inline-block';
         $('fileBanner').classList.add('show');
+        syncFileBannerOptionsUI();
         $('btnPrintPdf').style.display = 'inline-flex';
+        if ($('btnDownloadPdfDocx')) $('btnDownloadPdfDocx').style.display = 'inline-flex';
         $('sourceText').value = '';
-        $('charCount').textContent = 'PDF添付中（「翻訳する」で実行）';
-        showToast('PDFを読み込みました');
+        $('charCount').textContent = 'PDF添付中（Word .docx出力対応・「翻訳する」で実行）';
+        showToast('PDFを読み込みました（翻訳後にWord .docx出力も可能です）');
       } else if (['docx', 'xlsx', 'pptx'].includes(ext)) {
         if (typeof JSZip === 'undefined') { showToast('ファイル処理ライブラリの読み込み中です。少し待って再試行してください'); return; }
         const icons = { docx: '📘 Word', xlsx: '📗 Excel', pptx: '📙 PPT' };
         state.attachedFile = { type: ext, name: file.name, size: file.size, file };
         $('fileBannerName').textContent = `${icons[ext]} 直接翻訳モード: ${file.name}`;
         $('fileBanner').classList.add('show');
+        syncFileBannerOptionsUI();
         $('sourceText').value = '';
         $('charCount').textContent = '書式維持・直接翻訳モード（「翻訳する」で実行）';
         showToast(`${file.name} を直接翻訳モードでセットしました`);
@@ -4250,6 +4697,7 @@
         $('charCount').textContent = `${text.length} 文字`;
         $('fileBannerName').textContent = `📄 ${file.name}`;
         $('fileBanner').classList.add('show');
+        syncFileBannerOptionsUI();
         showToast('テキストファイルを読み込みました');
       } else {
         showToast('対応形式: .docx / .xlsx / .pptx / .pdf / .txt / .csv');
@@ -4260,46 +4708,120 @@
     e.target.value = '';
   });
 
-  async function translateSegmentsBatch(texts, tgtLang, tone, onProgress) {
-    // Filter non-empty, non-pure-number/symbol segments while preserving index mapping
-    const targets = [];
-    texts.forEach((t, idx) => {
-      const trimmed = t.trim();
-      if (!trimmed) return;
-      if (/^[\d\s.,:%+\-/$¥€()\[\]#@!?*=~]+$/.test(trimmed)) return;
-      targets.push({ idx, text: t });
-    });
-    if (targets.length === 0) return { translatedMap: {}, inTok: 0, outTok: 0 };
+  // Visual width estimator (CJK wide chars count as 1.9, ASCII as 1.0)
+  function estimateVisualWidth(str) {
+    let maxLine = 0;
+    const lines = String(str || '').split(/\r?\n/);
+    for (const line of lines) {
+      let w = 0;
+      for (const ch of line) {
+        w += /[\u3000-\u9fff\uff00-\uffef\uac00-\ud7af]/.test(ch) ? 1.9 : 1.0;
+      }
+      if (w > maxLine) maxLine = w;
+    }
+    return maxLine;
+  }
 
-    // Chunk into batches (~45 items or ~3200 chars each)
+  function estimateTotalVisualLength(str) {
+    let w = 0;
+    for (const ch of String(str || '')) {
+      w += /[\u3000-\u9fff\uff00-\uffef\uac00-\ud7af]/.test(ch) ? 1.85 : 1.0;
+    }
+    return w;
+  }
+
+  function excelColLetterToIndex(colLetters) {
+    let n = 0;
+    for (let i = 0; i < colLetters.length; i++) {
+      n = n * 26 + (colLetters.charCodeAt(i) - 64);
+    }
+    return n; // 1-based
+  }
+
+  function sanitizeExcelSheetName(name, usedLowerSet) {
+    let clean = sanitizeXmlText(name)
+      .replace(/[:\\/?*\[\]]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .replace(/^'+|'+$/g, '');
+    if (!clean) clean = 'Sheet';
+    if (clean.length > 31) clean = clean.slice(0, 31).trim();
+    let candidate = clean;
+    let suffix = 2;
+    while (usedLowerSet.has(candidate.toLowerCase())) {
+      const tag = `(${suffix})`;
+      candidate = clean.slice(0, Math.max(1, 31 - tag.length)).trim() + tag;
+      suffix++;
+    }
+    usedLowerSet.add(candidate.toLowerCase());
+    return candidate;
+  }
+
+  // Enhanced Batch Translation with Translation Memory (Deduplication) + Missing-ID Retry
+  async function translateSegmentsBatch(texts, tgtLang, tone, onProgress) {
+    // 1. Deduplicate identical core strings (preserving leading/trailing whitespace)
+    const uniqueEntries = []; // { uid, core }
+    const coreToUid = new Map();
+    const indexMeta = [];     // { idx, uid, lead, trail }
+    let duplicateHits = 0;
+
+    texts.forEach((raw, idx) => {
+      const str = String(raw || '');
+      const trimmed = str.trim();
+      if (!trimmed) return;
+      if (/^[\d\s.,:%+\-/$¥€£()\[\]{}#@!?*=~_<>|\\\/]+$/.test(trimmed)) return;
+
+      const leadMatch = str.match(/^\s*/);
+      const trailMatch = str.match(/\s*$/);
+      const lead = leadMatch ? leadMatch[0] : '';
+      const trail = trailMatch ? trailMatch[0] : '';
+
+      let uid;
+      if (coreToUid.has(trimmed)) {
+        uid = coreToUid.get(trimmed);
+        duplicateHits++;
+      } else {
+        uid = uniqueEntries.length;
+        coreToUid.set(trimmed, uid);
+        uniqueEntries.push({ uid, core: trimmed });
+      }
+      indexMeta.push({ idx, uid, lead, trail });
+    });
+
+    if (uniqueEntries.length === 0) {
+      return { translatedMap: {}, inTok: 0, outTok: 0, duplicateHits: 0, retriedCount: 0 };
+    }
+
+    // 2. Chunk unique items (~40 items or ~3000 chars each)
     const chunks = [];
     let cur = [], curChars = 0;
-    for (const item of targets) {
-      if (cur.length >= 45 || (curChars + item.text.length > 3200 && cur.length > 0)) {
+    for (const item of uniqueEntries) {
+      if (cur.length >= 40 || (curChars + item.core.length > 3000 && cur.length > 0)) {
         chunks.push(cur);
         cur = []; curChars = 0;
       }
       cur.push(item);
-      curChars += item.text.length;
+      curChars += item.core.length;
     }
     if (cur.length > 0) chunks.push(cur);
 
     const glossaryRule = buildGlossaryInstruction(tgtLang);
     const zhRule = tgtLang === 'zh' ? '訳文は必ず中国語（簡体字）で出力してください。' : '';
-    const translatedMap = {};
-    let totalIn = 0, totalOut = 0;
+    const uidTranslated = {};
+    let totalIn = 0, totalOut = 0, retriedCount = 0;
 
-    for (let c = 0; c < chunks.length; c++) {
-      if (onProgress) onProgress(c + 1, chunks.length);
-      const chunk = chunks[c];
-      const payload = chunk.map(x => ({ id: x.idx, text: x.text }));
+    async function sendBatch(items, isRetry = false) {
+      const payload = items.map(x => ({ id: x.uid, text: x.core }));
+      const retryNote = isRetry
+        ? '\n【重要・再送】前回の応答で欠落した項目のみ再送しています。以下のすべての "id" を1件も漏らさず必ず返却してください。'
+        : '';
       const prompt = `あなたはプロのドキュメント翻訳者です。
 以下のJSON配列内の各要素の "text" を「${LANG_NAMES[tgtLang]} (${tgtLang})」へ翻訳してください。
 トーン: ${TONE_DESC[tone]}
-${zhRule}${glossaryRule}
+${zhRule}${glossaryRule}${retryNote}
 ルール:
-- すべての "id" を欠かさずそのまま維持して返すこと。
-- すでにターゲット言語になっている固有名詞・型番・記号は無理に変えず自然に残すこと。
+- 入力にあるすべての "id"（全${payload.length}件）を1件も欠かさずそのまま維持して返すこと。
+- すでにターゲット言語になっている固有名詞・型番・単位・記号は無理に変えず自然に残すこと。
 - 必ず以下のJSON形式のみで返答すること:
 { "items": [ { "id": 数値, "text": "翻訳後テキスト" } ] }
 
@@ -4312,66 +4834,416 @@ ${JSON.stringify(payload)}`;
         totalOut += Number(usage.candidatesTokenCount || 0);
       }
       (json.items || []).forEach(it => {
-        if (typeof it.id === 'number' && typeof it.text === 'string') {
-          translatedMap[it.id] = it.text;
+        const idNum = Number(it.id);
+        if (Number.isInteger(idNum) && typeof it.text === 'string' && it.text.trim().length > 0) {
+          uidTranslated[idNum] = sanitizeXmlText(it.text);
         }
       });
     }
-    return { translatedMap, inTok: totalIn, outTok: totalOut };
+
+    for (let c = 0; c < chunks.length; c++) {
+      if (onProgress) onProgress(c + 1, chunks.length, false);
+      const chunk = chunks[c];
+      await sendBatch(chunk, false);
+
+      // 3. Missing-ID detection & automatic 1-time retry
+      const missing = chunk.filter(x => typeof uidTranslated[x.uid] !== 'string');
+      if (missing.length > 0) {
+        retriedCount += missing.length;
+        if (onProgress) onProgress(c + 1, chunks.length, true);
+        try {
+          await sendBatch(missing, true);
+        } catch (retryErr) {
+          console.warn('Missing-ID retry failed:', retryErr);
+        }
+      }
+    }
+
+    // 4. Reconstruct full index -> translated text map
+    const translatedMap = {};
+    indexMeta.forEach(({ idx, uid, lead, trail }) => {
+      if (typeof uidTranslated[uid] === 'string') {
+        translatedMap[idx] = lead + uidTranslated[uid] + trail;
+      }
+    });
+
+    return { translatedMap, inTok: totalIn, outTok: totalOut, duplicateHits, retriedCount };
+  }
+
+  // Helper: Find dominant run in a Word/PPT paragraph so main styling (bold/color/size) is preserved
+  function findDominantTextNodeIndex(tNodes) {
+    let bestIdx = 0;
+    let bestScore = -1;
+    tNodes.forEach((n, idx) => {
+      const len = (n.textContent || '').trim().length;
+      if (len > bestScore) {
+        bestScore = len;
+        bestIdx = idx;
+      }
+    });
+    return bestIdx;
+  }
+
+  function applyWordLayoutSafety(pEl, xmlDoc) {
+    const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    // 1. If inside a table cell (w:tc), remove w:noWrap so expanded text wraps cleanly
+    let cur = pEl.parentNode;
+    while (cur && cur.nodeType === 1) {
+      if (cur.localName === 'tc' || cur.tagName === 'w:tc') {
+        const tcPr = cur.getElementsByTagName('w:tcPr')[0];
+        if (tcPr) {
+          const noWrap = tcPr.getElementsByTagName('w:noWrap')[0];
+          if (noWrap) tcPr.removeChild(noWrap);
+        }
+        break;
+      }
+      cur = cur.parentNode;
+    }
+    // 2. If paragraph has exact line spacing, switch to "atLeast" to prevent vertical clipping
+    const pPr = pEl.getElementsByTagName('w:pPr')[0];
+    if (pPr) {
+      const spacing = pPr.getElementsByTagName('w:spacing')[0];
+      if (spacing && spacing.getAttribute('w:lineRule') === 'exact') {
+        spacing.setAttribute('w:lineRule', 'atLeast');
+      }
+    }
+  }
+
+  function applyPptFontAutoScale(pEl, xmlDoc, origText, finalText) {
+    const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+    const origW = Math.max(1, estimateTotalVisualLength(origText));
+    const newW = estimateTotalVisualLength(finalText);
+    const ratio = newW / origW;
+    if (ratio <= 1.25) return;
+
+    // 2D area-aware font scaling with lower floor (0.60)
+    const scale = Math.max(0.60, Math.min(0.95, Math.sqrt(1.1 / ratio)));
+    const MIN_SZ = 800; // 8pt in hundredths of a point
+
+    let scaledExplicit = false;
+    const rPrList = Array.from(pEl.getElementsByTagName('a:rPr'));
+    const endPara = pEl.getElementsByTagName('a:endParaRPr')[0];
+    if (endPara) rPrList.push(endPara);
+
+    rPrList.forEach(rPr => {
+      const szAttr = rPr.getAttribute('sz');
+      if (szAttr) {
+        const curSz = parseInt(szAttr, 10);
+        if (!isNaN(curSz) && curSz > MIN_SZ) {
+          const nextSz = Math.max(MIN_SZ, Math.round(curSz * scale));
+          rPr.setAttribute('sz', String(nextSz));
+          scaledExplicit = true;
+        }
+      }
+    });
+
+    // Also enable normAutofit on containing txBody's bodyPr if no explicit sz was scaled or ratio is large
+    if (!scaledExplicit || ratio > 1.6) {
+      let cur = pEl.parentNode;
+      while (cur && cur.nodeType === 1) {
+        if (cur.localName === 'txBody') {
+          const bodyPr = cur.getElementsByTagName('a:bodyPr')[0];
+          if (bodyPr) {
+            const hasSpAuto = bodyPr.getElementsByTagName('a:spAutoFit').length > 0;
+            if (!hasSpAuto) {
+              const noAutofit = bodyPr.getElementsByTagName('a:noAutofit')[0];
+              if (noAutofit) bodyPr.removeChild(noAutofit);
+              let normAuto = bodyPr.getElementsByTagName('a:normAutofit')[0];
+              const fontScalePct = Math.max(60000, Math.min(95000, Math.round(scale * 100000)));
+              if (!normAuto) {
+                normAuto = xmlDoc.createElementNS(A_NS, 'a:normAutofit');
+                normAuto.setAttribute('fontScale', String(fontScalePct));
+                bodyPr.appendChild(normAuto);
+              } else {
+                const prev = parseInt(normAuto.getAttribute('fontScale') || '100000', 10);
+                if (fontScalePct < prev) normAuto.setAttribute('fontScale', String(fontScalePct));
+              }
+            }
+          }
+          break;
+        }
+        cur = cur.parentNode;
+      }
+    }
+  }
+
+  function applyExcelWrapAndWidths(zip, parser, serializer, expandedSharedIdxSet, expandedInlineInfo, sharedTextByIdx) {
+    return (async () => {
+      const S_NS = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main';
+      // 1. Prepare xl/styles.xml wrapText style cloning map
+      let stylesDoc = null;
+      let cellXfsEl = null;
+      const wrapStyleCache = new Map(); // origStyleIdx -> newStyleIdx
+
+      if (zip.files['xl/styles.xml']) {
+        const sXml = await zip.files['xl/styles.xml'].async('string');
+        stylesDoc = parser.parseFromString(sXml, 'application/xml');
+        cellXfsEl = stylesDoc.getElementsByTagName('cellXfs')[0];
+      }
+
+      function getWrappedStyleIdx(origIdx) {
+        if (!stylesDoc || !cellXfsEl) return null;
+        const key = String(origIdx ?? 0);
+        if (wrapStyleCache.has(key)) return wrapStyleCache.get(key);
+
+        const xfs = Array.from(cellXfsEl.children).filter(el => el.localName === 'xf');
+        const baseXf = xfs[origIdx || 0] || xfs[0];
+        let cloned;
+        if (baseXf) {
+          cloned = baseXf.cloneNode(true);
+        } else {
+          cloned = stylesDoc.createElementNS(S_NS, 'xf');
+          cloned.setAttribute('numFmtId', '0');
+          cloned.setAttribute('fontId', '0');
+          cloned.setAttribute('fillId', '0');
+          cloned.setAttribute('borderId', '0');
+          cloned.setAttribute('xfId', '0');
+        }
+        cloned.setAttribute('applyAlignment', '1');
+        let align = cloned.getElementsByTagName('alignment')[0];
+        if (!align) {
+          align = stylesDoc.createElementNS(S_NS, 'alignment');
+          cloned.appendChild(align);
+        }
+        align.setAttribute('wrapText', '1');
+        if (!align.getAttribute('vertical')) align.setAttribute('vertical', 'top');
+
+        cellXfsEl.appendChild(cloned);
+        const newIdx = xfs.length;
+        cellXfsEl.setAttribute('count', String(newIdx + 1));
+        wrapStyleCache.set(key, newIdx);
+        return newIdx;
+      }
+
+      // 2. Scan each worksheet to apply wrapText & expand column widths
+      const sheetPaths = Object.keys(zip.files).filter(p => /^xl\/worksheets\/sheet\d+\.xml$/.test(p));
+      let stylesModified = false;
+
+      for (const sPath of sheetPaths) {
+        const xmlStr = await zip.files[sPath].async('string');
+        const wsDoc = parser.parseFromString(xmlStr, 'application/xml');
+        const colMaxWidths = new Map(); // 1-based colIdx -> desired width
+        let sheetModified = false;
+
+        const cells = wsDoc.getElementsByTagName('c');
+        for (let i = 0; i < cells.length; i++) {
+          const cEl = cells[i];
+          const tAttr = cEl.getAttribute('t');
+          let cellText = null;
+          let shouldWrap = false;
+
+          if (tAttr === 's') {
+            const vEl = cEl.getElementsByTagName('v')[0];
+            const siIdx = vEl ? parseInt(vEl.textContent, 10) : -1;
+            if (expandedSharedIdxSet.has(siIdx)) {
+              shouldWrap = true;
+              cellText = sharedTextByIdx.get(siIdx) || '';
+            }
+          } else if (tAttr === 'inlineStr') {
+            const ref = cEl.getAttribute('r') || '';
+            const key = `${sPath}::${ref}`;
+            if (expandedInlineInfo.has(key)) {
+              shouldWrap = true;
+              cellText = expandedInlineInfo.get(key);
+            }
+          }
+
+          if (shouldWrap) {
+            const curS = parseInt(cEl.getAttribute('s') || '0', 10);
+            const wrappedS = getWrappedStyleIdx(isNaN(curS) ? 0 : curS);
+            if (wrappedS !== null) {
+              cEl.setAttribute('s', String(wrappedS));
+              stylesModified = true;
+              sheetModified = true;
+            }
+            const ref = cEl.getAttribute('r') || '';
+            const colMatch = ref.match(/^([A-Z]+)/i);
+            if (colMatch && cellText) {
+              const colIdx = excelColLetterToIndex(colMatch[1].toUpperCase());
+              const visW = Math.min(55, Math.max(14, Math.ceil(estimateVisualWidth(cellText) * 1.12) + 3));
+              if (visW > (colMaxWidths.get(colIdx) || 0)) {
+                colMaxWidths.set(colIdx, visW);
+              }
+            }
+          }
+        }
+
+        // Expand <cols> widths if needed
+        if (colMaxWidths.size > 0) {
+          let colsEl = wsDoc.getElementsByTagName('cols')[0];
+          const sheetDataEl = wsDoc.getElementsByTagName('sheetData')[0];
+          if (!colsEl && sheetDataEl && sheetDataEl.parentNode) {
+            colsEl = wsDoc.createElementNS(S_NS, 'cols');
+            sheetDataEl.parentNode.insertBefore(colsEl, sheetDataEl);
+          }
+          if (colsEl) {
+            const existingCols = Array.from(colsEl.getElementsByTagName('col'));
+            colMaxWidths.forEach((desiredW, colIdx) => {
+              let matched = false;
+              for (const colEl of existingCols) {
+                const minC = parseInt(colEl.getAttribute('min') || '0', 10);
+                const maxC = parseInt(colEl.getAttribute('max') || '0', 10);
+                if (colIdx >= minC && colIdx <= maxC) {
+                  matched = true;
+                  const curW = parseFloat(colEl.getAttribute('width') || '10');
+                  if (desiredW > curW) {
+                    if (minC === maxC) {
+                      colEl.setAttribute('width', desiredW.toFixed(1));
+                      colEl.setAttribute('customWidth', '1');
+                      sheetModified = true;
+                    } else {
+                      // Split or only widen safely when single-column range; for wide range, add a targeted override only if narrow
+                      colEl.setAttribute('width', Math.min(45, desiredW).toFixed(1));
+                      colEl.setAttribute('customWidth', '1');
+                      sheetModified = true;
+                    }
+                  }
+                  break;
+                }
+              }
+              if (!matched) {
+                const newCol = wsDoc.createElementNS(S_NS, 'col');
+                newCol.setAttribute('min', String(colIdx));
+                newCol.setAttribute('max', String(colIdx));
+                newCol.setAttribute('width', desiredW.toFixed(1));
+                newCol.setAttribute('customWidth', '1');
+                colsEl.appendChild(newCol);
+                sheetModified = true;
+              }
+            });
+          }
+        }
+
+        if (sheetModified) {
+          zip.file(sPath, serializer.serializeToString(wsDoc));
+        }
+      }
+
+      if (stylesModified && stylesDoc) {
+        zip.file('xl/styles.xml', serializer.serializeToString(stylesDoc));
+      }
+    })();
   }
 
   async function runDirectOfficeTranslate(btn) {
     const af = state.attachedFile;
+    const outputMode = $('fileOutputMode')?.value || state.prefs.fileOutputMode || 'translated';
+    const isBilingual = outputMode === 'bilingual';
+    const translatePptNotes = $('chkPptNotes') ? $('chkPptNotes').checked : (state.prefs.pptTranslateNotes !== false);
+
     const arrayBuf = await af.file.arrayBuffer();
     const zip = await JSZip.loadAsync(arrayBuf);
     const parser = new DOMParser();
     const serializer = new XMLSerializer();
 
-    let targetXmlPaths = [];
-    let containerTag = '', textTag = '';
+    const parsedDocs = new Map(); // path -> xmlDoc
+    async function loadXml(path) {
+      if (parsedDocs.has(path)) return parsedDocs.get(path);
+      const xmlStr = await zip.files[path].async('string');
+      const doc = parser.parseFromString(xmlStr, 'application/xml');
+      parsedDocs.set(path, doc);
+      return doc;
+    }
+
+    const segmentRefs = [];
+    // Each ref: { kind, path, xmlDoc, containerEl, textNodes, origText, meta }
 
     if (af.type === 'docx') {
-      targetXmlPaths = Object.keys(zip.files).filter(p =>
-        p === 'word/document.xml' || /^word\/(header|footer)\d*\.xml$/.test(p)
+      const targetXmlPaths = Object.keys(zip.files).filter(p =>
+        p === 'word/document.xml' ||
+        /^word\/(header|footer)\d*\.xml$/.test(p) ||
+        p === 'word/footnotes.xml' ||
+        p === 'word/endnotes.xml'
       );
-      containerTag = 'w:p';
-      textTag = 'w:t';
+      for (const path of targetXmlPaths) {
+        const xmlDoc = await loadXml(path);
+        const containers = xmlDoc.getElementsByTagName('w:p');
+        for (let i = 0; i < containers.length; i++) {
+          const cEl = containers[i];
+          const tNodes = Array.from(cEl.getElementsByTagName('w:t'));
+          if (tNodes.length === 0) continue;
+          const combined = tNodes.map(n => n.textContent || '').join('');
+          if (!combined.trim()) continue;
+          segmentRefs.push({ kind: 'docx_p', path, xmlDoc, containerEl: cEl, textNodes: tNodes, origText: combined });
+        }
+      }
     } else if (af.type === 'pptx') {
-      targetXmlPaths = Object.keys(zip.files)
+      const slidePaths = Object.keys(zip.files)
         .filter(p => /^ppt\/slides\/slide\d+\.xml$/.test(p))
-        .sort((a, b) => {
-          const na = parseInt(a.match(/\d+/)?.[0] || 0, 10);
-          const nb = parseInt(b.match(/\d+/)?.[0] || 0, 10);
-          return na - nb;
-        });
-      containerTag = 'a:p';
-      textTag = 'a:t';
+        .sort((a, b) => parseInt(a.match(/\d+/)?.[0] || 0, 10) - parseInt(b.match(/\d+/)?.[0] || 0, 10));
+      const notePaths = translatePptNotes
+        ? Object.keys(zip.files)
+            .filter(p => /^ppt\/notesSlides\/notesSlide\d+\.xml$/.test(p))
+            .sort((a, b) => parseInt(a.match(/\d+/)?.[0] || 0, 10) - parseInt(b.match(/\d+/)?.[0] || 0, 10))
+        : [];
+      for (const path of [...slidePaths, ...notePaths]) {
+        const xmlDoc = await loadXml(path);
+        const containers = xmlDoc.getElementsByTagName('a:p');
+        for (let i = 0; i < containers.length; i++) {
+          const cEl = containers[i];
+          const tNodes = Array.from(cEl.getElementsByTagName('a:t'));
+          if (tNodes.length === 0) continue;
+          const combined = tNodes.map(n => n.textContent || '').join('');
+          if (!combined.trim()) continue;
+          segmentRefs.push({
+            kind: path.includes('notesSlides') ? 'pptx_note_p' : 'pptx_p',
+            path, xmlDoc, containerEl: cEl, textNodes: tNodes, origText: combined
+          });
+        }
+      }
     } else if (af.type === 'xlsx') {
-      if (zip.files['xl/sharedStrings.xml']) targetXmlPaths.push('xl/sharedStrings.xml');
-      containerTag = 'si';
-      textTag = 't';
-    }
-
-    if (targetXmlPaths.length === 0) {
-      throw new Error('ファイル内に翻訳対象のテキストデータが見つかりませんでした。');
-    }
-
-    const parsedDocs = [];
-    const segmentRefs = []; // { textNodes: Element[], origText: string }
-
-    for (const path of targetXmlPaths) {
-      const xmlStr = await zip.files[path].async('string');
-      const xmlDoc = parser.parseFromString(xmlStr, 'application/xml');
-      parsedDocs.push({ path, xmlDoc });
-
-      const containers = xmlDoc.getElementsByTagName(containerTag);
-      for (let i = 0; i < containers.length; i++) {
-        const cEl = containers[i];
-        const tNodes = Array.from(cEl.getElementsByTagName(textTag));
-        if (tNodes.length === 0) continue;
-        const combined = tNodes.map(n => n.textContent || '').join('');
-        if (!combined.trim()) continue;
-        segmentRefs.push({ textNodes: tNodes, origText: combined });
+      // 1. Shared Strings
+      if (zip.files['xl/sharedStrings.xml']) {
+        const xmlDoc = await loadXml('xl/sharedStrings.xml');
+        const sis = xmlDoc.getElementsByTagName('si');
+        for (let i = 0; i < sis.length; i++) {
+          const siEl = sis[i];
+          const tNodes = Array.from(siEl.getElementsByTagName('t'));
+          if (tNodes.length === 0) continue;
+          const combined = tNodes.map(n => n.textContent || '').join('');
+          if (!combined.trim()) continue;
+          segmentRefs.push({
+            kind: 'xlsx_si', path: 'xl/sharedStrings.xml', xmlDoc,
+            containerEl: siEl, textNodes: tNodes, origText: combined, meta: { siIdx: i }
+          });
+        }
+      }
+      // 2. Inline Strings in Worksheets (t="inlineStr")
+      const sheetPaths = Object.keys(zip.files)
+        .filter(p => /^xl\/worksheets\/sheet\d+\.xml$/.test(p))
+        .sort((a, b) => parseInt(a.match(/\d+/)?.[0] || 0, 10) - parseInt(b.match(/\d+/)?.[0] || 0, 10));
+      for (const sPath of sheetPaths) {
+        const xmlDoc = await loadXml(sPath);
+        const cells = xmlDoc.getElementsByTagName('c');
+        for (let i = 0; i < cells.length; i++) {
+          const cEl = cells[i];
+          if (cEl.getAttribute('t') !== 'inlineStr') continue;
+          const isEl = cEl.getElementsByTagName('is')[0];
+          if (!isEl) continue;
+          const tNodes = Array.from(isEl.getElementsByTagName('t'));
+          if (tNodes.length === 0) continue;
+          const combined = tNodes.map(n => n.textContent || '').join('');
+          if (!combined.trim()) continue;
+          segmentRefs.push({
+            kind: 'xlsx_inline', path: sPath, xmlDoc,
+            containerEl: isEl, textNodes: tNodes, origText: combined,
+            meta: { cellRef: cEl.getAttribute('r') || '' }
+          });
+        }
+      }
+      // 3. Sheet Names in xl/workbook.xml
+      if (zip.files['xl/workbook.xml']) {
+        const wbDoc = await loadXml('xl/workbook.xml');
+        const sheets = wbDoc.getElementsByTagName('sheet');
+        for (let i = 0; i < sheets.length; i++) {
+          const sEl = sheets[i];
+          const sName = sEl.getAttribute('name') || '';
+          if (!sName.trim()) continue;
+          segmentRefs.push({
+            kind: 'xlsx_sheetname', path: 'xl/workbook.xml', xmlDoc: wbDoc,
+            containerEl: sEl, textNodes: [], origText: sName, meta: {}
+          });
+        }
       }
     }
 
@@ -4380,33 +5252,136 @@ ${JSON.stringify(payload)}`;
     }
 
     const origTexts = segmentRefs.map(s => s.origText);
-    const { translatedMap, inTok, outTok } = await translateSegmentsBatch(
+    const { translatedMap, inTok, outTok, duplicateHits, retriedCount } = await translateSegmentsBatch(
       origTexts,
       state.tgtLang,
       state.tone,
-      (cur, total) => { btn.innerHTML = `<span class="spinner"></span> 直接翻訳中 (${cur}/${total})...`; }
+      (cur, total, isRetry) => {
+        btn.innerHTML = isRetry
+          ? `<span class="spinner"></span> 未翻訳補完リトライ (${cur}/${total})...`
+          : `<span class="spinner"></span> 直接翻訳中 (${cur}/${total})...`;
+      }
     );
 
     const previewLines = [];
+    const parallelPairs = [];
+    const W_NS = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+    const A_NS = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+    const expandedSharedIdxSet = new Set();
+    const sharedTextByIdx = new Map();
+    const expandedInlineInfo = new Map();
+    const usedSheetNames = new Set();
+
     segmentRefs.forEach((ref, idx) => {
-      const translated = translatedMap[idx];
-      if (typeof translated === 'string' && translated.length > 0) {
-        ref.textNodes[0].textContent = translated;
-        if (af.type === 'docx' || af.type === 'xlsx') {
-          ref.textNodes[0].setAttribute('xml:space', 'preserve');
+      const rawTrans = translatedMap[idx];
+      const translated = typeof rawTrans === 'string' && rawTrans.trim().length > 0 ? sanitizeXmlText(rawTrans) : null;
+
+      if (!translated) {
+        if (ref.kind === 'xlsx_sheetname') {
+          usedSheetNames.add(ref.origText.toLowerCase());
         }
-        for (let j = 1; j < ref.textNodes.length; j++) {
-          ref.textNodes[j].textContent = '';
-        }
-        previewLines.push(translated);
-      } else {
         previewLines.push(ref.origText);
+        parallelPairs.push({ orig: ref.origText, trans: ref.origText });
+        return;
+      }
+
+      parallelPairs.push({ orig: ref.origText, trans: translated });
+      previewLines.push(isBilingual ? `${ref.origText}\n${translated}` : translated);
+
+      if (ref.kind === 'docx_p') {
+        const domIdx = findDominantTextNodeIndex(ref.textNodes);
+        const domNode = ref.textNodes[domIdx];
+        const domRun = domNode.parentNode;
+        const domRPr = domRun ? domRun.getElementsByTagName('w:rPr')[0] : null;
+
+        if (isBilingual) {
+          // Preserve all original runs intact; append <w:r> with <w:br/> + translated text
+          const newRun = ref.xmlDoc.createElementNS(W_NS, 'w:r');
+          if (domRPr) newRun.appendChild(domRPr.cloneNode(true));
+          newRun.appendChild(ref.xmlDoc.createElementNS(W_NS, 'w:br'));
+          const newT = ref.xmlDoc.createElementNS(W_NS, 'w:t');
+          newT.setAttribute('xml:space', 'preserve');
+          newT.textContent = translated;
+          newRun.appendChild(newT);
+          ref.containerEl.appendChild(newRun);
+          applyWordLayoutSafety(ref.containerEl, ref.xmlDoc);
+        } else {
+          // Put translated text into dominant styled run; clear other w:t nodes while preserving drawings/footnotes
+          domNode.textContent = translated;
+          domNode.setAttribute('xml:space', 'preserve');
+          ref.textNodes.forEach((n, j) => {
+            if (j !== domIdx) n.textContent = '';
+          });
+          if (estimateTotalVisualLength(translated) > estimateTotalVisualLength(ref.origText) * 1.2) {
+            applyWordLayoutSafety(ref.containerEl, ref.xmlDoc);
+          }
+        }
+      } else if (ref.kind === 'pptx_p' || ref.kind === 'pptx_note_p') {
+        const domIdx = findDominantTextNodeIndex(ref.textNodes);
+        const domNode = ref.textNodes[domIdx];
+        const domRun = domNode.parentNode;
+        const domRPr = domRun ? domRun.getElementsByTagName('a:rPr')[0] : null;
+        const finalText = isBilingual ? `${ref.origText}\n${translated}` : translated;
+
+        if (isBilingual) {
+          const brEl = ref.xmlDoc.createElementNS(A_NS, 'a:br');
+          if (domRPr) brEl.appendChild(domRPr.cloneNode(true));
+          const newRun = ref.xmlDoc.createElementNS(A_NS, 'a:r');
+          if (domRPr) newRun.appendChild(domRPr.cloneNode(true));
+          const newT = ref.xmlDoc.createElementNS(A_NS, 'a:t');
+          newT.textContent = translated;
+          newRun.appendChild(newT);
+          const endPara = ref.containerEl.getElementsByTagName('a:endParaRPr')[0];
+          if (endPara) {
+            ref.containerEl.insertBefore(brEl, endPara);
+            ref.containerEl.insertBefore(newRun, endPara);
+          } else {
+            ref.containerEl.appendChild(brEl);
+            ref.containerEl.appendChild(newRun);
+          }
+        } else {
+          domNode.textContent = translated;
+          ref.textNodes.forEach((n, j) => {
+            if (j !== domIdx) n.textContent = '';
+          });
+        }
+        if (ref.kind === 'pptx_p') {
+          applyPptFontAutoScale(ref.containerEl, ref.xmlDoc, ref.origText, finalText);
+        }
+      } else if (ref.kind === 'xlsx_si' || ref.kind === 'xlsx_inline') {
+        const finalText = isBilingual ? `${sanitizeXmlText(ref.origText)}\n${translated}` : translated;
+        const domIdx = findDominantTextNodeIndex(ref.textNodes);
+        ref.textNodes[domIdx].textContent = finalText;
+        ref.textNodes[domIdx].setAttribute('xml:space', 'preserve');
+        ref.textNodes.forEach((n, j) => {
+          if (j !== domIdx) n.textContent = '';
+        });
+
+        const grew = isBilingual || finalText.includes('\n') ||
+          estimateTotalVisualLength(finalText) > estimateTotalVisualLength(ref.origText) * 1.2 ||
+          estimateVisualWidth(finalText) > 26;
+        if (grew) {
+          if (ref.kind === 'xlsx_si') {
+            expandedSharedIdxSet.add(ref.meta.siIdx);
+            sharedTextByIdx.set(ref.meta.siIdx, finalText);
+          } else {
+            expandedInlineInfo.set(`${ref.path}::${ref.meta.cellRef}`, finalText);
+          }
+        }
+      } else if (ref.kind === 'xlsx_sheetname') {
+        // Sheet names must strictly respect Excel's 31-char limit & forbidden characters
+        const safeName = sanitizeExcelSheetName(translated, usedSheetNames);
+        ref.containerEl.setAttribute('name', safeName);
       }
     });
 
-    for (const { path, xmlDoc } of parsedDocs) {
-      const newXml = serializer.serializeToString(xmlDoc);
-      zip.file(path, newXml);
+    for (const [path, xmlDoc] of parsedDocs.entries()) {
+      zip.file(path, serializer.serializeToString(xmlDoc));
+    }
+
+    // Excel post-pass: wrapText + column width expansion
+    if (af.type === 'xlsx' && (expandedSharedIdxSet.size > 0 || expandedInlineInfo.size > 0)) {
+      await applyExcelWrapAndWidths(zip, parser, serializer, expandedSharedIdxSet, expandedInlineInfo, sharedTextByIdx);
     }
 
     const mimeMap = {
@@ -4416,8 +5391,10 @@ ${JSON.stringify(payload)}`;
     };
     const outBlob = await zip.generateAsync({ type: 'blob', mimeType: mimeMap[af.type] });
     const baseName = af.name.replace(/\.[^.]+$/, '');
-    const outFileName = `${baseName}_${state.tgtLang}.${af.type}`;
+    const modeTag = isBilingual ? '_bilingual' : '';
+    const outFileName = `${baseName}_${state.tgtLang}${modeTag}.${af.type}`;
     state.translatedBlob = { blob: outBlob, fileName: outFileName };
+    state.parallelSegments = parallelPairs;
 
     const previewText = previewLines.join('\n');
     state.lastResult = {
@@ -4427,14 +5404,407 @@ ${JSON.stringify(payload)}`;
       detectedLang: state.srcLang === 'auto' ? 'en' : state.srcLang,
       tgtLang: state.tgtLang,
       tone: state.tone,
-      isDirectFile: true
+      isDirectFile: true,
+      outputMode
     };
 
     renderTranslationResult();
     addHistory({ ...state.lastResult, translation: previewText.slice(0, 1000) });
-    $('tokenInfo').textContent = `直接翻訳: 入力 ${fmtNum(inTok)} / 出力 ${fmtNum(outTok)}`;
+    const extraStats = [
+      duplicateHits > 0 ? `重複キャッシュ ${duplicateHits}件節約` : '',
+      retriedCount > 0 ? `漏れ補完 ${retriedCount}件` : ''
+    ].filter(Boolean).join('・');
+    $('tokenInfo').textContent = `直接翻訳: 入 ${fmtNum(inTok)} / 出 ${fmtNum(outTok)}${extraStats ? ` (${extraStats})` : ''}`;
     showToast(`✅ ${outFileName} の直接翻訳が完了しました！`);
   }
+
+  // ===== PDF Structured Translation & Client-Side OpenXML (.docx) Generator =====
+  function splitPdfPageRange(rangeStr, maxPagesPerChunk = 4) {
+    const clean = String(rangeStr || '').trim();
+    if (!clean) return [''];
+    const m = clean.match(/^(\d+)\s*[-–~〜]\s*(\d+)$/);
+    if (!m) return [clean];
+    const start = parseInt(m[1], 10);
+    const end = parseInt(m[2], 10);
+    if (isNaN(start) || isNaN(end) || end < start) return [clean];
+    if (end - start + 1 <= maxPagesPerChunk) return [`${start}-${end}`];
+    const chunks = [];
+    for (let p = start; p <= end; p += maxPagesPerChunk) {
+      const to = Math.min(end, p + maxPagesPerChunk - 1);
+      chunks.push(p === to ? `${p}` : `${p}-${to}`);
+    }
+    return chunks;
+  }
+
+  async function buildDocxFromStructuredJson(docData, options = {}) {
+    if (typeof JSZip === 'undefined') {
+      throw new Error('JSZipライブラリの読み込みが完了していません。ページを再読み込みしてください。');
+    }
+    const { tgtLang = 'ja', outputMode = 'translated', fileName = 'translated.docx' } = options;
+    const isBilingual = outputMode === 'bilingual';
+    const eastAsiaFont = tgtLang === 'zh' ? 'Microsoft YaHei' : 'Yu Gothic';
+    const latinFont = 'Calibri';
+
+    const zip = new JSZip();
+
+    // [Content_Types].xml
+    zip.file('[Content_Types].xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+  <Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/>
+</Types>`);
+
+    // _rels/.rels
+    zip.file('_rels/.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`);
+
+    // word/_rels/document.xml.rels
+    zip.file('word/_rels/document.xml.rels', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+</Relationships>`);
+
+    // word/styles.xml
+    zip.file('word/styles.xml', `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="${latinFont}" w:hAnsi="${latinFont}" w:eastAsia="${eastAsiaFont}" w:cs="${latinFont}"/>
+        <w:sz w:val="21"/>
+        <w:szCs w:val="21"/>
+        <w:color w:val="0F172A"/>
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr>
+        <w:spacing w:after="120" w:line="300" w:lineRule="auto"/>
+      </w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:default="1" w:styleId="Normal">
+    <w:name w:val="Normal"/>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading1">
+    <w:name w:val="heading 1"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr>
+      <w:keepNext/>
+      <w:spacing w:before="280" w:after="140" w:line="280" w:lineRule="auto"/>
+      <w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="CBD5E1"/></w:pBdr>
+    </w:pPr>
+    <w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading2">
+    <w:name w:val="heading 2"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr>
+      <w:keepNext/>
+      <w:spacing w:before="220" w:after="100" w:line="280" w:lineRule="auto"/>
+    </w:pPr>
+    <w:rPr><w:b/><w:color w:val="2563EB"/><w:sz w:val="26"/><w:szCs w:val="26"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Heading3">
+    <w:name w:val="heading 3"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr>
+      <w:keepNext/>
+      <w:spacing w:before="160" w:after="80" w:line="280" w:lineRule="auto"/>
+    </w:pPr>
+    <w:rPr><w:b/><w:color w:val="334155"/><w:sz w:val="23"/><w:szCs w:val="23"/></w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="ListBullet">
+    <w:name w:val="List Bullet"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr>
+      <w:ind w:left="420" w:hanging="210"/>
+      <w:spacing w:after="80" w:line="280" w:lineRule="auto"/>
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="BilingualOrig">
+    <w:name w:val="Bilingual Original"/>
+    <w:basedOn w:val="Normal"/>
+    <w:pPr>
+      <w:spacing w:before="60" w:after="40" w:line="260" w:lineRule="auto"/>
+    </w:pPr>
+    <w:rPr><w:color w:val="64748B"/><w:sz w:val="18"/><w:szCs w:val="18"/></w:rPr>
+  </w:style>
+</w:styles>`);
+
+    function makeRunsXml(text, rPrExtra = '') {
+      const lines = sanitizeXmlText(text).split(/\r?\n/);
+      return lines.map((line, i) => {
+        const br = i > 0 ? '<w:br/>' : '';
+        return `<w:r>${rPrExtra}${br}<w:t xml:space="preserve">${escapeXml(line)}</w:t></w:r>`;
+      }).join('');
+    }
+
+    function makeParaXml(text, styleId = 'Normal', extraPPr = '', rPrExtra = '') {
+      const pStyle = styleId ? `<w:pStyle w:val="${styleId}"/>` : '';
+      return `<w:p><w:pPr>${pStyle}${extraPPr}</w:pPr>${makeRunsXml(text, rPrExtra)}</w:p>`;
+    }
+
+    function makeTableXml(rows, origRows) {
+      const safeRows = Array.isArray(rows) ? rows.filter(r => Array.isArray(r)) : [];
+      if (safeRows.length === 0) return '';
+      const colCount = Math.max(1, ...safeRows.map(r => r.length));
+      const totalWidthTwips = 9070; // ~16cm usable on A4
+      const colW = Math.floor(totalWidthTwips / colCount);
+      const gridCols = Array.from({ length: colCount }, () => `<w:gridCol w:w="${colW}"/>`).join('');
+
+      const trsXml = safeRows.map((row, rIdx) => {
+        const isHeader = rIdx === 0;
+        const origRow = Array.isArray(origRows?.[rIdx]) ? origRows[rIdx] : null;
+        const tcsXml = Array.from({ length: colCount }, (_, cIdx) => {
+          const val = sanitizeXmlText(row[cIdx] ?? '');
+          const origVal = origRow ? sanitizeXmlText(origRow[cIdx] ?? '') : '';
+          const shd = isHeader ? '<w:shd w:val="clear" w:color="auto" w:fill="EFF6FF"/>' : '';
+          const rPr = isHeader ? '<w:rPr><w:b/><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr>' : '<w:rPr><w:sz w:val="19"/><w:szCs w:val="19"/></w:rPr>';
+          let cellParas = '';
+          if (isBilingual && origVal && origVal !== val) {
+            cellParas += `<w:p><w:pPr><w:spacing w:after="40" w:line="240" w:lineRule="auto"/></w:pPr>${makeRunsXml(origVal, '<w:rPr><w:color w:val="64748B"/><w:sz w:val="16"/><w:szCs w:val="16"/></w:rPr>')}</w:p>`;
+          }
+          cellParas += `<w:p><w:pPr><w:spacing w:after="40" w:line="240" w:lineRule="auto"/></w:pPr>${makeRunsXml(val, rPr)}</w:p>`;
+          return `<w:tc><w:tcPr><w:tcW w:w="${colW}" w:type="dxa"/>${shd}<w:tcMar><w:top w:w="80" w:type="dxa"/><w:bottom w:w="80" w:type="dxa"/><w:left w:w="110" w:type="dxa"/><w:right w:w="110" w:type="dxa"/></w:tcMar></w:tcPr>${cellParas}</w:tc>`;
+        }).join('');
+        return `<w:tr>${isHeader ? '<w:trPr><w:tblHeader/></w:trPr>' : ''}${tcsXml}</w:tr>`;
+      }).join('');
+
+      return `<w:tbl>
+        <w:tblPr>
+          <w:tblW w:w="${totalWidthTwips}" w:type="dxa"/>
+          <w:tblBorders>
+            <w:top w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+            <w:left w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+            <w:bottom w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+            <w:right w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+            <w:insideH w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+            <w:insideV w:val="single" w:sz="4" w:space="0" w:color="CBD5E1"/>
+          </w:tblBorders>
+        </w:tblPr>
+        <w:tblGrid>${gridCols}</w:tblGrid>
+        ${trsXml}
+      </w:tbl><w:p><w:pPr><w:spacing w:after="100"/></w:pPr></w:p>`;
+    }
+
+    const bodyParts = [];
+    if (docData.title) {
+      bodyParts.push(makeParaXml(docData.title, 'Heading1'));
+    }
+
+    const pages = Array.isArray(docData.pages) ? docData.pages : [];
+    pages.forEach((pg, pIdx) => {
+      if (pIdx > 0) {
+        bodyParts.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
+      }
+      const blocks = Array.isArray(pg.blocks) ? pg.blocks : [];
+      blocks.forEach(b => {
+        const type = String(b.type || 'p').toLowerCase();
+        if (type === 'table') {
+          bodyParts.push(makeTableXml(b.rows, b.origRows));
+          return;
+        }
+        const text = sanitizeXmlText(b.text || '');
+        const orig = sanitizeXmlText(b.orig || '');
+        if (!text && !orig) return;
+
+        if (isBilingual && orig && orig !== text) {
+          const origPrefix = type === 'bullet' ? '• ' : '';
+          bodyParts.push(makeParaXml(origPrefix + orig, 'BilingualOrig', type === 'bullet' ? '<w:ind w:left="420" w:hanging="210"/>' : ''));
+        }
+
+        if (type === 'h1') bodyParts.push(makeParaXml(text, 'Heading1'));
+        else if (type === 'h2') bodyParts.push(makeParaXml(text, 'Heading2'));
+        else if (type === 'h3') bodyParts.push(makeParaXml(text, 'Heading3'));
+        else if (type === 'bullet') bodyParts.push(makeParaXml('• ' + text, 'ListBullet'));
+        else bodyParts.push(makeParaXml(text, 'Normal'));
+      });
+    });
+
+    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    ${bodyParts.join('\n    ')}
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838"/>
+      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+    zip.file('word/document.xml', docXml);
+    const blob = await zip.generateAsync({
+      type: 'blob',
+      mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+    });
+    return { blob, fileName };
+  }
+
+  function structuredDocToTextAndPairs(docData, outputMode = 'translated') {
+    const isBilingual = outputMode === 'bilingual';
+    const lines = [];
+    const pairs = [];
+    if (docData.title) lines.push(`# ${docData.title}\n`);
+
+    (docData.pages || []).forEach((pg, idx) => {
+      if (idx > 0) lines.push(`\n--- Page ${pg.pageNumber || (idx + 1)} ---\n`);
+      (pg.blocks || []).forEach(b => {
+        const type = String(b.type || 'p').toLowerCase();
+        if (type === 'table') {
+          const rows = Array.isArray(b.rows) ? b.rows : [];
+          const origRows = Array.isArray(b.origRows) ? b.origRows : [];
+          rows.forEach((r, rIdx) => {
+            const transLine = Array.isArray(r) ? r.join(' | ') : String(r || '');
+            const origLine = Array.isArray(origRows[rIdx]) ? origRows[rIdx].join(' | ') : '';
+            if (isBilingual && origLine) lines.push(`${origLine}\n${transLine}`);
+            else lines.push(transLine);
+            if (origLine || transLine) pairs.push({ orig: origLine || transLine, trans: transLine });
+          });
+          lines.push('');
+          return;
+        }
+        const t = (b.text || '').trim();
+        const o = (b.orig || '').trim();
+        if (!t && !o) return;
+        const prefix = type === 'h1' ? '# ' : (type === 'h2' ? '## ' : (type === 'h3' ? '### ' : (type === 'bullet' ? '• ' : '')));
+        if (isBilingual && o && o !== t) lines.push(`${prefix}${o}\n${prefix}${t}`);
+        else lines.push(`${prefix}${t}`);
+        pairs.push({ orig: o || t, trans: t });
+      });
+    });
+
+    return { text: lines.join('\n').trim(), pairs };
+  }
+
+  async function runStructuredPdfTranslate(btn, srcText, srcInstruction, wantPinyin, zhRule, glossaryRule) {
+    const af = state.attachedFile;
+    const outputMode = $('fileOutputMode')?.value || state.prefs.fileOutputMode || 'translated';
+    const isBilingual = outputMode === 'bilingual';
+    const pageRangeRaw = $('pdfPageRange').value.trim();
+    const pageChunks = splitPdfPageRange(pageRangeRaw, 4);
+    const extraNote = srcText ? `\n追加指示: ${srcText}` : '';
+
+    const mergedDoc = { detectedLang: 'en', title: '', pages: [], pinyin: '' };
+    let totalIn = 0, totalOut = 0;
+
+    for (let i = 0; i < pageChunks.length; i++) {
+      const pRange = pageChunks[i];
+      if (pageChunks.length > 1) {
+        btn.innerHTML = `<span class="spinner"></span> PDF構造化翻訳中 (${i + 1}/${pageChunks.length}: P.${pRange})...`;
+      } else {
+        btn.innerHTML = '<span class="spinner"></span> PDF構造化翻訳中...';
+      }
+      const pageRule = pRange
+        ? `対象ページ: ${pRange} ページ目のみを構造化して翻訳してください。`
+        : '文書全体をページごとに構造化して翻訳してください（ページ数が多い場合は省略せず簡潔なJSONで出力してください）。';
+
+      const bilingualSchema = isBilingual
+        ? `"orig": "対応する原文テキスト", "text": "翻訳後テキスト"`
+        : `"text": "翻訳後テキスト"`;
+      const tableSchema = isBilingual
+        ? `"origRows": [["原文セル1", "原文セル2"]], "rows": [["訳文セル1", "訳文セル2"]]`
+        : `"rows": [["訳文セル1", "訳文セル2"]]`;
+
+      const prompt = `あなたはプロのドキュメント翻訳者です。添付のPDF文書を解析し、見出し・本文段落・箇条書き・表・ページ区切りの構造を保ったまま「${LANG_NAMES[state.tgtLang]} (${state.tgtLang})」へ翻訳してください。
+${srcInstruction}
+${pageRule}
+トーン: ${TONE_DESC[state.tone]}
+${zhRule}${glossaryRule}${extraNote}
+ルール:
+- type は "h1"（大見出し）, "h2"（中見出し）, "h3"（小見出し）, "p"（本文段落）, "bullet"（箇条書き）, "table"（表）のいずれかを使用すること。
+- 表がある場合は type: "table" とし、必ず2次元配列 rows${isBilingual ? ' と origRows' : ''} で行・列を再現すること。
+- ページごとに pages 配列の要素を分けること。
+- 必ず以下のJSON形式のみで返答すること:
+{
+  "detectedLang": "ja" | "en" | "zh",
+  "title": "文書のタイトル（任意・翻訳済み）",
+  "pages": [
+    {
+      "pageNumber": 1,
+      "blocks": [
+        { "type": "h1", ${bilingualSchema} },
+        { "type": "p", ${bilingualSchema} },
+        { "type": "bullet", ${bilingualSchema} },
+        { "type": "table", ${tableSchema} }
+      ]
+    }
+  ],
+  "pinyin": "${wantPinyin ? '全体の声調付きピンイン' : ''}"
+}`;
+
+      const parts = [
+        { inline_data: { mime_type: 'application/pdf', data: af.base64 } },
+        { text: prompt }
+      ];
+      const { json, usage } = await callGemini(parts, true, 'pdfDocx');
+      if (usage) {
+        totalIn += Number(usage.promptTokenCount || 0);
+        totalOut += Number(usage.candidatesTokenCount || 0);
+      }
+      if (i === 0) {
+        mergedDoc.detectedLang = json.detectedLang || (state.srcLang === 'auto' ? 'en' : state.srcLang);
+        mergedDoc.title = json.title || '';
+      }
+      if (Array.isArray(json.pages)) {
+        mergedDoc.pages.push(...json.pages);
+      } else if (typeof json.translation === 'string') {
+        mergedDoc.pages.push({ pageNumber: i + 1, blocks: [{ type: 'p', text: json.translation }] });
+      }
+      if (wantPinyin && json.pinyin) {
+        mergedDoc.pinyin += (mergedDoc.pinyin ? '\n' : '') + json.pinyin;
+      }
+    }
+
+    state.pdfStructuredDoc = mergedDoc;
+    const baseName = af.name.replace(/\.[^.]+$/, '');
+    const modeTag = isBilingual ? '_bilingual' : '';
+    const docxName = `${baseName}_${state.tgtLang}${modeTag}.docx`;
+
+    try {
+      state.pdfDocxBlob = await buildDocxFromStructuredJson(mergedDoc, {
+        tgtLang: state.tgtLang,
+        outputMode,
+        fileName: docxName
+      });
+    } catch (docxErr) {
+      console.warn('DOCX build error:', docxErr);
+      state.pdfDocxBlob = null;
+      showToast('⚠️ Word(.docx)生成中にエラーが発生しました: ' + docxErr.message);
+    }
+
+    const { text, pairs } = structuredDocToTextAndPairs(mergedDoc, outputMode);
+    state.parallelSegments = pairs;
+    state.lastResult = {
+      source: `[PDF] ${af.name}${pageRangeRaw ? ` (P.${pageRangeRaw})` : ''}`,
+      translation: text,
+      pinyin: wantPinyin ? mergedDoc.pinyin : '',
+      detectedLang: mergedDoc.detectedLang,
+      tgtLang: state.tgtLang,
+      tone: state.tone,
+      isPdfDoc: true,
+      outputMode
+    };
+
+    renderTranslationResult();
+    addHistory({ ...state.lastResult, translation: text.slice(0, 1000) });
+    $('tokenInfo').textContent = `PDF翻訳: 入 ${fmtNum(totalIn)} / 出 ${fmtNum(totalOut)}`;
+    showToast('✅ PDF翻訳とWord(.docx)生成が完了しました！');
+  }
+
+  function downloadPdfDocxFile() {
+    if (!state.pdfDocxBlob) { showToast('Wordファイルが生成されていません'); return; }
+    const url = URL.createObjectURL(state.pdfDocxBlob.blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = state.pdfDocxBlob.fileName;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+  $('btnDownloadPdfDocx').addEventListener('click', downloadPdfDocxFile);
 
   // Download TXT & Print PDF
   $('btnDownloadTxt').addEventListener('click', () => {
@@ -4518,14 +5888,22 @@ ${JSON.stringify(payload)}`;
     $('btnPinyinToggle').style.display = 'none';
     $('btnAnalyze').disabled = true;
     $('btnSlashRead').disabled = true;
+    $('btnExtractTerms').disabled = true;
+    $('btnToggleParallelView').disabled = true;
+    $('btnToggleParallelView').classList.remove('active');
     $('btnSaveSentence').disabled = true;
     $('btnTransSyntax').disabled = true;
     $('btnDownloadTxt').disabled = true;
+    $('btnDownloadPdfDocx').disabled = true;
+    $('btnDownloadPdfDocx').style.display = 'none';
     $('btnPrintPdf').disabled = true;
     $('analysisCard').classList.remove('show');
     $('slashReadCard').classList.remove('show');
+    $('parallelViewCard').classList.remove('show');
+    state.parallelViewOpen = false;
+    state.parallelSegments = [];
     state.lastSlashData = null;
-    state.shadowStopFlag = true;
+    stopShadowing(true);
     $('transQaCard').classList.remove('show');
     $('transQaMessages').innerHTML = '';
     $('transQaToken').textContent = '';
@@ -4581,16 +5959,24 @@ ${JSON.stringify(payload)}`;
       return;
     }
 
+    stopShadowing(true);
     const btn = $('btnTranslate');
     btn.disabled = true;
     btn.innerHTML = '<span class="spinner"></span> 翻訳中...';
     $('analysisCard').classList.remove('show');
+    $('parallelViewCard').classList.remove('show');
+    state.parallelViewOpen = false;
+    state.parallelSegments = [];
+    $('btnToggleParallelView').classList.remove('active');
     $('transQaCard').classList.remove('show');
     $('transQaMessages').innerHTML = '';
     $('transQaToken').textContent = '';
     state.transQa = [];
     $('btnAnalyze').disabled = true;
+    $('btnExtractTerms').disabled = true;
     state.translatedBlob = null;
+    state.pdfDocxBlob = null;
+    state.pdfStructuredDoc = null;
 
     try {
       // Direct Office File Translation (docx / xlsx / pptx)
@@ -4636,24 +6022,8 @@ ${zhRule}${glossaryRule}${extraNote}
           { text: prompt }
         ];
       } else if (state.attachedFile?.type === 'pdf') {
-        const pageRange = $('pdfPageRange').value.trim();
-        const pageRule = pageRange ? `対象ページ: ${pageRange} ページ目のみを翻訳してください。` : '文書全体を漏らさず翻訳してください。';
-        const extraNote = srcText ? `\n追加指示: ${srcText}` : '';
-        const prompt = `あなたはプロの翻訳者です。添付のPDF文書を「${LANG_NAMES[state.tgtLang]} (${state.tgtLang})」へ翻訳してください。
-${srcInstruction}
-${pageRule}
-トーン: ${TONE_DESC[state.tone]}
-${zhRule}${glossaryRule}${extraNote}
-必ず以下のJSON形式のみで返答してください:
-{
-  "detectedLang": "ja" | "en" | "zh",
-  "translation": "翻訳結果のテキスト（見出しや段落構造を維持）",
-  "pinyin": "${wantPinyin ? '声調付きピンイン' : ''}"
-}`;
-        parts = [
-          { inline_data: { mime_type: 'application/pdf', data: state.attachedFile.base64 } },
-          { text: prompt }
-        ];
+        await runStructuredPdfTranslate(btn, srcText, srcInstruction, wantPinyin, zhRule, glossaryRule);
+        return;
       } else {
         const prompt = `あなたはプロの翻訳者です。
 ${srcInstruction}
@@ -4748,14 +6118,38 @@ ${srcText}`;
       pBtn.classList.remove('active');
     }
 
+    if (state.pdfDocxBlob) {
+      const pdfBox = document.createElement('div');
+      pdfBox.className = 'direct-download-box';
+      pdfBox.innerHTML = `
+        <div style="font-weight:800; font-size:0.9rem; color:var(--success);">📘 PDF翻訳済みWordファイル（.docx）が準備できました</div>
+        <div style="font-size:0.78rem; color:var(--text-muted);">見出し・段落・箇条書き・罫線付き表・ページ区切りを構造化済み (${escapeHtml(state.pdfDocxBlob.fileName)})</div>
+        <button class="btn-primary" id="btnDownloadPdfDocxInline" style="background:var(--success); align-self:flex-start;">
+          ⬇ 翻訳済みWord (.docx) をダウンロード
+        </button>
+      `;
+      pdfBox.querySelector('#btnDownloadPdfDocxInline').addEventListener('click', downloadPdfDocxFile);
+      area.insertBefore(pdfBox, area.firstChild);
+    }
+
     $('btnAnalyze').disabled = false;
     const hasForeign = (r.tgtLang === 'en' || r.tgtLang === 'zh' || r.detectedLang === 'en' || r.detectedLang === 'zh');
     $('btnSlashRead').disabled = !hasForeign;
+    $('btnExtractTerms').disabled = !r.translation;
+    $('btnToggleParallelView').disabled = !r.translation;
     $('btnSaveSentence').disabled = false;
     $('btnTransSyntax').disabled = !(r.tgtLang === 'en' || r.tgtLang === 'zh');
     $('btnDownloadTxt').disabled = false;
     $('btnPrintPdf').disabled = false;
-    if (state.attachedFile?.type === 'pdf') $('btnPrintPdf').style.display = 'inline-flex';
+    if (state.pdfDocxBlob) {
+      $('btnDownloadPdfDocx').style.display = 'inline-flex';
+      $('btnDownloadPdfDocx').disabled = false;
+    } else {
+      $('btnDownloadPdfDocx').style.display = 'none';
+      $('btnDownloadPdfDocx').disabled = true;
+    }
+    if (state.attachedFile?.type === 'pdf' || r.isPdfDoc) $('btnPrintPdf').style.display = 'inline-flex';
+    if (state.parallelViewOpen) renderParallelView();
     $('transQaCard').classList.add('show');
     renderQaMessages('transQaMessages', state.transQa);
   }
@@ -4900,25 +6294,19 @@ ${pinRule}
 
   // ===== Slash Reading (Chunk-by-chunk direct reading & Shadowing) =====
   $('btnCloseSlash').addEventListener('click', () => {
-    state.shadowStopFlag = true;
-    stopSpeech();
-    $('btnShadowPlay').style.display = 'inline-flex';
-    $('btnShadowStop').style.display = 'none';
+    stopShadowing(true);
     $('slashReadCard').classList.remove('show');
   });
 
   $('btnShadowStop').addEventListener('click', () => {
-    state.shadowStopFlag = true;
-    stopSpeech();
-    $('btnShadowPlay').style.display = 'inline-flex';
-    $('btnShadowStop').style.display = 'none';
-    document.querySelectorAll('.slash-chunk-row.speaking').forEach(el => el.classList.remove('speaking'));
+    stopShadowing(true);
   });
 
   $('btnShadowPlay').addEventListener('click', () => {
     const d = state.lastSlashData;
     if (!d || !Array.isArray(d.chunks) || d.chunks.length === 0) return;
     if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
+    stopShadowing(true);
     state.shadowStopFlag = false;
     $('btnShadowPlay').style.display = 'none';
     $('btnShadowStop').style.display = 'inline-flex';
@@ -4927,9 +6315,7 @@ ${pinRule}
     let idx = 0;
     const playNext = () => {
       if (state.shadowStopFlag || idx >= d.chunks.length) {
-        rows.forEach(el => el.classList.remove('speaking'));
-        $('btnShadowPlay').style.display = 'inline-flex';
-        $('btnShadowStop').style.display = 'none';
+        stopShadowing(false);
         return;
       }
       rows.forEach((el, i) => el.classList.toggle('speaking', i === idx));
@@ -4937,8 +6323,13 @@ ${pinRule}
       const ch = d.chunks[idx];
       idx++;
       speakText(ch.text, d.lang || 'en', () => {
-        if (!state.shadowStopFlag) setTimeout(playNext, 450);
-      });
+        if (!state.shadowStopFlag) {
+          shadowTimer = setTimeout(() => {
+            shadowTimer = null;
+            playNext();
+          }, 450);
+        }
+      }, { fromShadowing: true });
     };
     playNext();
   });
@@ -7769,6 +9160,356 @@ ${wordsText}`;
     });
   }
 
+
+  // ===== Parallel Bilingual View (Segment-by-Segment + Retranslate + Quick Glossary) =====
+  function splitTextIntoSegments(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return [];
+    const paras = clean.split(/\n+/).map(s => s.trim()).filter(Boolean);
+    if (paras.length > 1) return paras;
+    // Single paragraph: split by sentence boundaries
+    const sents = clean.match(/[^.!?。！？\n]+[.!?。！？]*/g);
+    if (sents && sents.length > 1) {
+      return sents.map(s => s.trim()).filter(Boolean);
+    }
+    return [clean];
+  }
+
+  function ensureParallelSegments() {
+    if (Array.isArray(state.parallelSegments) && state.parallelSegments.length > 0) {
+      return state.parallelSegments;
+    }
+    const r = state.lastResult;
+    if (!r) return [];
+    const srcSegs = splitTextIntoSegments(r.source);
+    const tgtSegs = splitTextIntoSegments(r.translation);
+    const len = Math.max(srcSegs.length, tgtSegs.length);
+    const pairs = [];
+    for (let i = 0; i < len; i++) {
+      pairs.push({
+        orig: srcSegs[i] ?? '',
+        trans: tgtSegs[i] ?? ''
+      });
+    }
+    state.parallelSegments = pairs;
+    return pairs;
+  }
+
+  function renderParallelView() {
+    const pairs = ensureParallelSegments();
+    const listEl = $('parallelList');
+    listEl.innerHTML = '';
+    $('parallelSegCount').textContent = `${pairs.length} セグメント`;
+    const r = state.lastResult;
+    const tgtLang = r?.tgtLang || state.tgtLang;
+
+    if (pairs.length === 0) {
+      listEl.innerHTML = '<div class="empty-state">表示できる対訳セグメントがありません。</div>';
+      return;
+    }
+
+    pairs.forEach((seg, idx) => {
+      const row = document.createElement('div');
+      row.className = 'parallel-row';
+      row.innerHTML = `
+        <div class="parallel-cols">
+          <div class="parallel-col-src">${escapeHtml(seg.orig || '（原文なし）')}</div>
+          <div class="parallel-col-tgt">${escapeHtml(seg.trans || '')}</div>
+        </div>
+        <div class="parallel-row-actions">
+          <span class="parallel-seg-num">#${idx + 1}</span>
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button class="mini-btn btn-par-retrans" title="このセグメントを別表現で再翻訳">🔄 再翻訳</button>
+            <button class="mini-btn btn-par-gloss" title="このセグメントからマイ用語集へ登録">📖 用語登録</button>
+            <button class="mini-btn btn-par-speak" title="訳文を読み上げ">🔊</button>
+            <button class="mini-btn btn-par-copy" title="訳文をコピー">📋</button>
+          </div>
+        </div>
+        <div class="parallel-gloss-inline">
+          <input type="text" class="pg-src" value="${escapeHtml((seg.orig || '').slice(0, 80))}" placeholder="原文の用語">
+          <span style="color:var(--text-muted); font-size:0.76rem;">→</span>
+          <input type="text" class="pg-tgt" value="${escapeHtml((seg.trans || '').slice(0, 80))}" placeholder="固定したい訳語">
+          <button class="btn-primary pg-save" style="padding:4px 10px; font-size:0.74rem;">登録</button>
+          <button class="mini-btn pg-cancel">✕</button>
+        </div>
+      `;
+
+      const reBtn = row.querySelector('.btn-par-retrans');
+      reBtn.addEventListener('click', async () => {
+        if (!seg.orig) { showToast('再翻訳する原文がありません'); return; }
+        reBtn.disabled = true;
+        reBtn.textContent = '再翻訳中...';
+        try {
+          const glossaryRule = buildGlossaryInstruction(tgtLang);
+          const prompt = `あなたはプロの翻訳者です。以下の原文を「${LANG_NAMES[tgtLang]} (${tgtLang})」へ、現在の訳文とは別の自然で洗練された表現に言い換えて再翻訳してください。
+トーン: ${TONE_DESC[state.tone]}
+${glossaryRule}
+原文: ${seg.orig}
+現在の訳文: ${seg.trans}
+
+必ず以下のJSON形式のみで返答してください:
+{ "translation": "別の表現での再翻訳テキスト" }`;
+          const { json } = await callGemini(prompt, true, 'retranslate');
+          if (json.translation && json.translation.trim()) {
+            seg.trans = json.translation.trim();
+            row.querySelector('.parallel-col-tgt').textContent = seg.trans;
+            if (state.lastResult && !state.lastResult.isDirectFile && !state.lastResult.isPdfDoc) {
+              state.lastResult.translation = state.parallelSegments.map(p => p.trans).join('\n');
+              renderTranslationResult();
+            }
+            showToast(`#${idx + 1} を別表現へ再翻訳しました`);
+          }
+        } catch (err) {
+          showToast(err.message);
+        } finally {
+          reBtn.disabled = false;
+          reBtn.textContent = '🔄 再翻訳';
+        }
+      });
+
+      const glossBox = row.querySelector('.parallel-gloss-inline');
+      row.querySelector('.btn-par-gloss').addEventListener('click', () => {
+        glossBox.classList.toggle('show');
+        if (glossBox.classList.contains('show')) glossBox.querySelector('.pg-src').focus();
+      });
+      row.querySelector('.pg-cancel').addEventListener('click', () => glossBox.classList.remove('show'));
+      row.querySelector('.pg-save').addEventListener('click', () => {
+        const sVal = glossBox.querySelector('.pg-src').value.trim();
+        const tVal = glossBox.querySelector('.pg-tgt').value.trim();
+        if (!sVal || !tVal) { showToast('原文と訳語を入力してください'); return; }
+        const dup = state.glossary.some(g => g.src.toLowerCase() === sVal.toLowerCase() && g.tgt.toLowerCase() === tVal.toLowerCase());
+        if (dup) { showToast('すでにマイ用語集に登録されています'); return; }
+        state.glossary.unshift({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 5), src: sVal, tgt: tVal, lang: tgtLang || 'all' });
+        saveGlossary();
+        glossBox.classList.remove('show');
+        showToast(`📖「${sVal} → ${tVal}」を用語集に登録しました`);
+      });
+
+      row.querySelector('.btn-par-speak').addEventListener('click', () => speakText(seg.trans, tgtLang));
+      row.querySelector('.btn-par-copy').addEventListener('click', () => {
+        navigator.clipboard.writeText(seg.trans || '');
+        showToast(`#${idx + 1} の訳文をコピーしました`);
+      });
+
+      listEl.appendChild(row);
+    });
+  }
+
+  $('btnToggleParallelView').addEventListener('click', () => {
+    if (!state.lastResult) return;
+    state.parallelViewOpen = !state.parallelViewOpen;
+    $('btnToggleParallelView').classList.toggle('active', state.parallelViewOpen);
+    if (state.parallelViewOpen) {
+      renderParallelView();
+      $('parallelViewCard').classList.add('show');
+      $('parallelViewCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      $('parallelViewCard').classList.remove('show');
+    }
+  });
+
+  $('btnCloseParallel').addEventListener('click', () => {
+    state.parallelViewOpen = false;
+    $('btnToggleParallelView').classList.remove('active');
+    $('parallelViewCard').classList.remove('show');
+  });
+
+  $('btnCopyParallel').addEventListener('click', () => {
+    const pairs = ensureParallelSegments();
+    if (pairs.length === 0) return;
+    const text = pairs.map((p, i) => `[${i + 1}]\n${p.orig}\n→ ${p.trans}`).join('\n\n');
+    navigator.clipboard.writeText(text);
+    showToast('対訳テキストをコピーしました');
+  });
+
+  // ===== AI Term Extraction -> Bulk Register to Glossary =====
+  $('btnExtractTerms').addEventListener('click', async () => {
+    const r = state.lastResult;
+    if (!r || !r.translation) { showToast('先に翻訳を実行してください'); return; }
+    const btn = $('btnExtractTerms');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner" style="border-color:var(--border); border-top-color:var(--primary);"></span> 用語抽出中...';
+
+    const pairs = ensureParallelSegments();
+    const pairSample = pairs.length > 0 && pairs.some(p => p.orig && p.orig !== p.trans)
+      ? pairs.slice(0, 80).map(p => `原文: ${p.orig}\n訳文: ${p.trans}`).join('\n---\n').slice(0, 6000)
+      : `原文:\n${(r.source || '').slice(0, 3000)}\n\n訳文:\n${(r.translation || '').slice(0, 3000)}`;
+
+    const prompt = `あなたは技術翻訳・ビジネス翻訳の用語管理（Terminology）専門家です。
+以下の翻訳テキストから、繰り返し出現する専門用語・固有名詞・製品名・社内用語・重要な技術フレーズの対訳ペアを最大15件抽出してください。
+一般的な基本語（例: "the", "system"単独など）は除き、用語集に登録する価値の高い語句を優先してください。
+
+対象言語コード: ${r.tgtLang || state.tgtLang}
+テキスト:
+${pairSample}
+
+必ず以下のJSON形式のみで返答してください:
+{
+  "terms": [
+    {
+      "src": "原文側の専門用語・固有名詞",
+      "tgt": "訳文側の対応する訳語",
+      "lang": "${['en', 'zh', 'ja'].includes(r.tgtLang) ? r.tgtLang : 'all'}",
+      "note": "分野や簡潔な補足（15文字以内）"
+    }
+  ]
+}`;
+
+    try {
+      const { json, usage } = await callGemini(prompt, true, 'termExtract');
+      const terms = Array.isArray(json.terms) ? json.terms.filter(t => t && t.src && t.tgt) : [];
+      if (terms.length === 0) {
+        showToast('抽出できる専門用語が見つかりませんでした');
+        return;
+      }
+      state.extractedTerms = terms;
+      renderTermExtractModal(terms);
+      $('termExtractModal').classList.add('show');
+      if (usage) $('tokenInfo').textContent = `用語抽出: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+    } catch (err) {
+      showToast(err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔍 専門用語を抽出';
+    }
+  });
+
+  function renderTermExtractModal(terms) {
+    const listEl = $('termExtractList');
+    listEl.innerHTML = '';
+    let newCnt = 0;
+    terms.forEach((t, idx) => {
+      const exists = state.glossary.some(g => g.src.toLowerCase() === String(t.src).trim().toLowerCase());
+      if (!exists) newCnt++;
+      const row = document.createElement('div');
+      row.className = `term-extract-row ${exists ? 'exists' : ''}`;
+      row.innerHTML = `
+        <div class="term-extract-top">
+          <label style="display:inline-flex; align-items:center; gap:5px; font-weight:700; font-size:0.78rem; cursor:pointer;">
+            <input type="checkbox" class="te-chk" data-idx="${idx}" ${exists ? '' : 'checked'}>
+            ${exists ? '<span class="srs-tag">登録済</span>' : '<span class="lang-tag">新規</span>'}
+          </label>
+          <select class="te-lang" style="font-size:0.72rem; padding:2px 5px;">
+            <option value="all" ${t.lang === 'all' ? 'selected' : ''}>全言語共通</option>
+            <option value="en" ${t.lang === 'en' ? 'selected' : ''}>英語向け</option>
+            <option value="zh" ${t.lang === 'zh' ? 'selected' : ''}>中国語向け</option>
+            <option value="ja" ${t.lang === 'ja' ? 'selected' : ''}>日本語向け</option>
+          </select>
+          ${t.note ? `<span style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(t.note)}</span>` : ''}
+        </div>
+        <div class="term-extract-inputs">
+          <input type="text" class="te-src" value="${escapeHtml(t.src)}">
+          <span class="term-extract-arrow" style="color:var(--text-muted); font-weight:700;">→</span>
+          <input type="text" class="te-tgt" value="${escapeHtml(t.tgt)}">
+        </div>
+      `;
+      listEl.appendChild(row);
+    });
+    $('termExtractSummary').textContent = `${terms.length}件を抽出しました（新規候補 ${newCnt}件）。編集して一括登録できます。`;
+  }
+
+  $('btnCloseTermExtract').addEventListener('click', () => $('termExtractModal').classList.remove('show'));
+  $('btnCancelTermExtract').addEventListener('click', () => $('termExtractModal').classList.remove('show'));
+  $('btnTermSelectAll').addEventListener('click', () => {
+    $('termExtractList').querySelectorAll('.te-chk').forEach(c => { c.checked = true; });
+  });
+  $('btnTermSelectNone').addEventListener('click', () => {
+    $('termExtractList').querySelectorAll('.te-chk').forEach(c => { c.checked = false; });
+  });
+  $('btnRegisterExtractedTerms').addEventListener('click', () => {
+    const rows = $('termExtractList').querySelectorAll('.term-extract-row');
+    let added = 0, skipped = 0;
+    rows.forEach(row => {
+      const chk = row.querySelector('.te-chk');
+      if (!chk || !chk.checked) return;
+      const src = row.querySelector('.te-src').value.trim();
+      const tgt = row.querySelector('.te-tgt').value.trim();
+      const lang = row.querySelector('.te-lang').value || 'all';
+      if (!src || !tgt) return;
+      const dup = state.glossary.some(g => g.src.toLowerCase() === src.toLowerCase() && g.tgt.toLowerCase() === tgt.toLowerCase());
+      if (dup) { skipped++; return; }
+      state.glossary.unshift({
+        id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+        src, tgt, lang
+      });
+      added++;
+    });
+    if (added > 0) {
+      saveGlossary();
+      renderGlossary();
+    }
+    $('termExtractModal').classList.remove('show');
+    showToast(`✅ マイ用語集へ ${added}件を登録しました${skipped > 0 ? `（重複スキップ ${skipped}件）` : ''}`);
+  });
+
+  // ===== Glossary CSV Export & Import =====
+  $('btnExportGlossaryCsv').addEventListener('click', () => {
+    if (state.glossary.length === 0) { showToast('書き出す用語がありません'); return; }
+    const lines = ['src,tgt,lang'];
+    state.glossary.forEach(g => {
+      lines.push([g.src, g.tgt, g.lang || 'all'].map(csvEscape).join(','));
+    });
+    const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `lingoflow_glossary_${todayStr()}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast(`📤 マイ用語集 ${state.glossary.length}件をCSV書き出ししました`);
+  });
+
+  $('importGlossaryCsvFile').addEventListener('change', e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      const text = String(ev.target.result || '').replace(/^\uFEFF/, '');
+      const rawLines = text.split(/\r?\n/).filter(l => l.trim());
+      if (rawLines.length === 0) { showToast('空のファイルです'); return; }
+      const sep = rawLines[0].includes('\t') ? '\t' : ',';
+      const firstCols = parseCsvLine(rawLines[0], sep).map(c => c.toLowerCase());
+      const hasHeader = firstCols.some(c => ['src', 'source', '原文', '用語', 'tgt', 'target', '訳語'].includes(c));
+      const startIdx = hasHeader ? 1 : 0;
+
+      const findCol = (names, fallback) => {
+        if (!hasHeader) return fallback;
+        for (const n of names) {
+          const i = firstCols.indexOf(n);
+          if (i >= 0) return i;
+        }
+        return fallback;
+      };
+      const iSrc = findCol(['src', 'source', '原文', '用語'], 0);
+      const iTgt = findCol(['tgt', 'target', '訳語', '訳文'], 1);
+      const iLang = findCol(['lang', 'language', '言語'], 2);
+
+      let added = 0, skipped = 0;
+      for (let i = startIdx; i < rawLines.length; i++) {
+        const cols = parseCsvLine(rawLines[i], sep);
+        const src = (cols[iSrc] || '').trim();
+        const tgt = (cols[iTgt] || '').trim();
+        if (!src || !tgt) { skipped++; continue; }
+        const rawLang = (cols[iLang] || '').trim().toLowerCase();
+        const lang = ['all', 'en', 'zh', 'ja'].includes(rawLang) ? rawLang : 'all';
+        const dup = state.glossary.some(g => g.src.toLowerCase() === src.toLowerCase() && g.tgt.toLowerCase() === tgt.toLowerCase());
+        if (dup) { skipped++; continue; }
+        state.glossary.unshift({
+          id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          src, tgt, lang
+        });
+        added++;
+      }
+      if (added > 0) {
+        saveGlossary();
+        renderGlossary();
+      }
+      showToast(`📥 用語集CSV取込完了: ${added}件追加（スキップ ${skipped}件）`);
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
   // ===== 6. History =====
   function addHistory(res) {
     state.history.unshift({
@@ -7882,6 +9623,8 @@ ${wordsText}`;
     localStorage.setItem(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
 
     state.prefs = {
+      ...defaultPrefs(),
+      ...state.prefs,
       showPinyin: $('chkShowPinyin').checked,
       autoEdictThreshold: Number($('autoEdictThreshold').value),
       autoAnalyzeVocab: $('autoAnalyzeVocab').checked,
@@ -8027,7 +9770,15 @@ ${wordsText}`;
       localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
     }
     if (data.usage) {
-      state.usage = { ...defaultUsage(), ...data.usage };
+      const baseU = defaultUsage();
+      state.usage = {
+        ...baseU,
+        ...data.usage,
+        today: { ...baseU.today, ...(data.usage.today || {}) },
+        allTime: { ...baseU.allTime, ...(data.usage.allTime || {}) },
+        byFeature: { ...baseU.byFeature, ...(data.usage.byFeature || {}) },
+        recentMinute: Array.isArray(data.usage.recentMinute) ? data.usage.recentMinute : []
+      };
       localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
     }
 
@@ -8445,6 +10196,23 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       .replace(/&/g, '&amp;').replace(/</g, '&lt;')
       .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
+
+  // ===== Global Modal Backdrop Click & Escape Handler =====
+  ['usageModal', 'settingsModal', 'syncModal', 'manualDictModal', 'termExtractModal'].forEach(mid => {
+    const el = $(mid);
+    if (!el) return;
+    el.addEventListener('click', (e) => {
+      if (e.target === el) el.classList.remove('show');
+    });
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if ($('confirmModal')?.classList.contains('show')) return;
+    ['usageModal', 'settingsModal', 'syncModal', 'manualDictModal', 'termExtractModal'].forEach(mid => {
+      const el = $(mid);
+      if (el && el.classList.contains('show')) el.classList.remove('show');
+    });
+  });
 
   // ===== Init =====
   initTheme();
