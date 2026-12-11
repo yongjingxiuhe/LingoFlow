@@ -11249,15 +11249,35 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
   updateSyncStatusUI();
   renderCorrHistoryPanel();
 
-  // ===== External App URL Parameter Deep-Link Handler (DrillFlow -> LingoFlow) =====
+  // ===== External App URL Parameter Deep-Link Handler (SceneFlow / DrillFlow -> LingoFlow) =====
   (function handleExternalUrlParams() {
     try {
       const params = new URLSearchParams(window.location.search);
+      const incomingText = (params.get('text') || '').trim();
+      const fromApp = (params.get('from') || '').trim().toLowerCase();
       const dictWord = (params.get('dict') || '').trim();
       const syntaxText = (params.get('syntax') || '').trim();
       const syntaxLang = (params.get('lang') || 'en').trim();
       const syntaxJp = (params.get('jp') || '').trim();
-      if (dictWord) {
+
+      if (incomingText) {
+        switchView('translate');
+        clearAttachedFile();
+        state.srcLang = 'ja';
+        state.tgtLang = 'en';
+        syncLangUI();
+        $('sourceText').value = incomingText;
+        $('charCount').textContent = `${incomingText.length} 文字`;
+        if (fromApp === 'sceneflow') {
+          showToast('SceneFlow からテキストを受け取りました');
+        }
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+        if (getApiKey()) {
+          setTimeout(() => runTranslate(), 150);
+        }
+      } else if (dictWord) {
         if (window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
