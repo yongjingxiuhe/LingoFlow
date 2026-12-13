@@ -273,6 +273,56 @@
     border-color: var(--warning);
     color: #fff;
   }
+  .pill-btn.img-prompt-pill {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+  .pill-btn.img-prompt-pill.active {
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+    border-color: transparent;
+    color: #fff;
+  }
+  .image-prompt-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 9px 13px;
+    margin-bottom: 10px;
+    border-radius: var(--radius);
+    background: linear-gradient(135deg, rgba(124, 58, 237, 0.12), rgba(236, 72, 153, 0.1));
+    border: 1.5px solid var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .image-prompt-banner.show { display: flex; }
+  .image-prompt-badge-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .image-prompt-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 10px;
+    border-radius: 99px;
+    font-size: 0.8rem;
+    font-weight: 800;
+    color: #fff;
+    background: linear-gradient(135deg, #7c3aed, #ec4899);
+  }
+  .image-prompt-sub {
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+  .control-card.img-prompt-locked #langPresets,
+  .control-card.img-prompt-locked #tonePresets {
+    opacity: 0.55;
+  }
   .lang-selectors {
     display: flex;
     align-items: center;
@@ -2696,11 +2746,14 @@
       </div>
 
       <div class="control-row">
-        <div class="presets" id="tonePresets">
-          <button class="pill-btn tone active" data-tone="natural">自然</button>
-          <button class="pill-btn tone" data-tone="business">ビジネス</button>
-          <button class="pill-btn tone" data-tone="technical">技術</button>
-          <button class="pill-btn tone" data-tone="concise">簡潔</button>
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+          <div class="presets" id="tonePresets">
+            <button class="pill-btn tone active" data-tone="natural">自然</button>
+            <button class="pill-btn tone" data-tone="business">ビジネス</button>
+            <button class="pill-btn tone" data-tone="technical">技術</button>
+            <button class="pill-btn tone" data-tone="concise">簡潔</button>
+          </div>
+          <button class="pill-btn img-prompt-pill" id="btnToggleImagePromptMode" title="画像生成AI（FLUX/Imagen/Gemini等）向けの英語プロンプト専用翻訳に切替">🎨 画像プロンプト</button>
         </div>
         <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
           <label class="mini-btn mobile-only-inline" style="cursor:pointer; color:var(--accent); border-color:var(--accent);">
@@ -2721,6 +2774,15 @@
           <span style="font-size:0.72rem; color:var(--text-muted);" id="activeModelLabel"></span>
         </div>
       </div>
+    </div>
+
+    <!-- 画像生成プロンプト専用翻訳モード ステータスバー -->
+    <div class="image-prompt-banner" id="imagePromptBanner" role="status">
+      <div class="image-prompt-badge-wrap">
+        <span class="image-prompt-badge">🎨 画像生成プロンプト翻訳モード</span>
+        <span class="image-prompt-sub">出力は常に英語・FLUX / Imagen / Gemini 向けプロンプトに最適化</span>
+      </div>
+      <button type="button" class="mini-btn" id="btnExitImagePromptMode" style="border-color:var(--accent); color:var(--accent); font-weight:700;">通常モードに戻す</button>
     </div>
 
     <!-- 左右2ペイン -->
@@ -3995,6 +4057,8 @@
     srcLang: 'auto',
     tgtLang: 'ja',
     tone: 'natural',
+    imagePromptMode: false,
+    prevLangBeforeImgPrompt: null,
     lastResult: null,
     transQa: [],
     attachedFile: null,      // { type: 'pdf'|'docx'|'xlsx'|'pptx'|'image', name, size, file, base64? }
@@ -4053,6 +4117,17 @@
   });
 
   const LANG_NAMES = { auto: '自動判別', ja: '日本語', en: '英語', zh: '中国語' };
+  const IMAGE_PROMPT_SYSTEM_INSTRUCTION = `You are an expert prompt engineer for AI image generation (FLUX, Imagen, Gemini, etc.).
+Translate the user's Japanese input into a direct, descriptive English image generation prompt.
+
+Rules:
+1. NEVER include conversational fillers, polite requests, or meta-commands (e.g., NO "Please", "Create an image of", "Generate a picture showing", "I want").
+2. Focus strictly on visual elements: subject, appearance, pose, expression, clothing, background, lighting, camera angle, and art style.
+3. For image editing or inpainting instructions (e.g., "〜を変更して", "〜を消して"), use direct imperative forms without "Please" (e.g., "Change the background to...", "Remove the...").
+4. Convert abstract Japanese nuances into concrete visual descriptions.
+5. Keep the English concise, natural, and vivid.
+6. Output ONLY the final English prompt. Do not add explanations, quotes, markdown, or greetings.`;
+
   const TONE_DESC = {
     natural: '自然でこなれた日常表現',
     business: '丁寧でプロフェッショナルなビジネス・メール表現',
@@ -4725,7 +4800,7 @@
   }
 
   // ===== Gemini API Helper =====
-  async function callGemini(partsOrPrompt, expectJson = true, featureKey = null) {
+  async function callGemini(partsOrPrompt, expectJson = true, featureKey = null, systemInstructionText = null) {
     const apiKey = getApiKey();
     if (!apiKey) {
       openSettings();
@@ -4736,6 +4811,7 @@
 
     const parts = Array.isArray(partsOrPrompt) ? partsOrPrompt : [{ text: partsOrPrompt }];
     const body = {
+      ...(systemInstructionText ? { systemInstruction: { parts: [{ text: systemInstructionText }] } } : {}),
       contents: [{ role: 'user', parts }],
       generationConfig: {
         temperature: 0.2,
@@ -6136,26 +6212,86 @@ ${zhRule}${glossaryRule}${extraNote}
 
   // ===== 1. Translation View Controls =====
   function syncLangUI() {
+    if (state.imagePromptMode) {
+      state.tgtLang = 'en';
+    }
     $('srcLang').value = state.srcLang;
     $('tgtLang').value = state.tgtLang;
     $('srcLabel').textContent = `原文（${LANG_NAMES[state.srcLang]}）`;
-    $('tgtLabel').textContent = `訳文（${LANG_NAMES[state.tgtLang]}）`;
+    $('tgtLabel').textContent = state.imagePromptMode
+      ? '訳文（英語・画像プロンプト）'
+      : `訳文（${LANG_NAMES[state.tgtLang]}）`;
+    $('tgtLang').disabled = !!state.imagePromptMode;
+    $('btnSwap').disabled = !!state.imagePromptMode;
     document.querySelectorAll('#langPresets .pill-btn').forEach(b => {
       b.classList.toggle('active', b.dataset.src === state.srcLang && b.dataset.tgt === state.tgtLang);
     });
   }
 
+  function setImagePromptMode(enabled, opts = {}) {
+    const { silent = false } = opts;
+    const next = !!enabled;
+    if (next === state.imagePromptMode) {
+      if (next) syncLangUI();
+      return;
+    }
+    if (next) {
+      state.prevLangBeforeImgPrompt = { srcLang: state.srcLang, tgtLang: state.tgtLang };
+      state.imagePromptMode = true;
+      state.srcLang = 'ja';
+      state.tgtLang = 'en';
+    } else {
+      state.imagePromptMode = false;
+      if (state.prevLangBeforeImgPrompt) {
+        state.srcLang = state.prevLangBeforeImgPrompt.srcLang;
+        state.tgtLang = state.prevLangBeforeImgPrompt.tgtLang;
+        state.prevLangBeforeImgPrompt = null;
+      }
+    }
+    const banner = $('imagePromptBanner');
+    if (banner) banner.classList.toggle('show', state.imagePromptMode);
+    const toggleBtn = $('btnToggleImagePromptMode');
+    if (toggleBtn) toggleBtn.classList.toggle('active', state.imagePromptMode);
+    const ctrlCard = document.querySelector('#view-translate .control-card');
+    if (ctrlCard) ctrlCard.classList.toggle('img-prompt-locked', state.imagePromptMode);
+    const transBtn = $('btnTranslate');
+    if (transBtn && !transBtn.disabled) {
+      transBtn.textContent = state.imagePromptMode ? '🎨 プロンプト翻訳' : '翻訳する';
+    }
+    syncLangUI();
+    if (!silent) {
+      showToast(state.imagePromptMode
+        ? '🎨 画像生成プロンプト翻訳モードに切り替えました（英語出力固定）'
+        : '通常翻訳モードに戻しました');
+    }
+  }
+
+  $('btnToggleImagePromptMode').addEventListener('click', () => {
+    setImagePromptMode(!state.imagePromptMode);
+  });
+  $('btnExitImagePromptMode').addEventListener('click', () => {
+    setImagePromptMode(false);
+  });
+
   document.querySelectorAll('#langPresets .pill-btn').forEach(btn => {
     btn.addEventListener('click', () => {
+      if (state.imagePromptMode) {
+        setImagePromptMode(false, { silent: true });
+      }
       state.srcLang = btn.dataset.src;
       state.tgtLang = btn.dataset.tgt;
       syncLangUI();
     });
   });
   $('srcLang').addEventListener('change', e => { state.srcLang = e.target.value; syncLangUI(); });
-  $('tgtLang').addEventListener('change', e => { state.tgtLang = e.target.value; syncLangUI(); });
+  $('tgtLang').addEventListener('change', e => {
+    if (state.imagePromptMode) { $('tgtLang').value = 'en'; return; }
+    state.tgtLang = e.target.value;
+    syncLangUI();
+  });
 
   $('btnSwap').addEventListener('click', () => {
+    if (state.imagePromptMode) return;
     if (state.srcLang === 'auto') {
       const det = state.lastResult?.detectedLang;
       if (det && ['ja','en','zh'].includes(det) && det !== state.tgtLang) {
@@ -6288,6 +6424,32 @@ ${zhRule}${glossaryRule}${extraNote}
         return;
       }
 
+      // Dedicated Image Generation Prompt Translation Mode (English fixed)
+      if (state.imagePromptMode && !state.attachedFile) {
+        state.tgtLang = 'en';
+        syncLangUI();
+        const { text: promptOut, usage } = await callGemini(
+          [{ text: srcText }],
+          false,
+          'translate',
+          IMAGE_PROMPT_SYSTEM_INSTRUCTION
+        );
+        const cleanOut = String(promptOut || '').trim();
+        state.lastResult = {
+          source: srcText,
+          translation: cleanOut,
+          pinyin: '',
+          detectedLang: state.srcLang === 'auto' ? 'ja' : state.srcLang,
+          tgtLang: 'en',
+          tone: state.tone,
+          isImagePrompt: true
+        };
+        renderTranslationResult();
+        addHistory(state.lastResult);
+        if (usage) $('tokenInfo').textContent = `プロンプト翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+        return;
+      }
+
       const srcInstruction = state.srcLang === 'auto'
         ? '原文の言語を日本語(ja)・英語(en)・中国語(zh)から自動判別してください。'
         : `原文の言語は ${LANG_NAMES[state.srcLang]} (${state.srcLang}) です。`;
@@ -6369,7 +6531,7 @@ ${srcText}`;
       showToast(err.message);
     } finally {
       btn.disabled = false;
-      btn.textContent = '翻訳する';
+      btn.textContent = state.imagePromptMode ? '🎨 プロンプト翻訳' : '翻訳する';
     }
   }
 
@@ -11253,6 +11415,8 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
   (function handleExternalUrlParams() {
     try {
       const params = new URLSearchParams(window.location.search);
+      const modeParam = (params.get('mode') || '').trim().toLowerCase();
+      const isImagePrompt = modeParam === 'image_prompt';
       const incomingText = (params.get('text') || '').trim();
       const fromApp = (params.get('from') || '').trim().toLowerCase();
       const dictWord = (params.get('dict') || '').trim();
@@ -11260,21 +11424,31 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       const syntaxLang = (params.get('lang') || 'en').trim();
       const syntaxJp = (params.get('jp') || '').trim();
 
-      if (incomingText) {
+      if (isImagePrompt || incomingText) {
         switchView('translate');
         clearAttachedFile();
-        state.srcLang = 'ja';
-        state.tgtLang = 'en';
-        syncLangUI();
-        $('sourceText').value = incomingText;
-        $('charCount').textContent = `${incomingText.length} 文字`;
+        if (isImagePrompt) {
+          setImagePromptMode(true, { silent: true });
+        } else {
+          state.srcLang = 'ja';
+          state.tgtLang = 'en';
+          syncLangUI();
+        }
+        if (incomingText) {
+          $('sourceText').value = incomingText;
+          $('charCount').textContent = `${incomingText.length} 文字`;
+        }
         if (fromApp === 'sceneflow') {
-          showToast('SceneFlow からテキストを受け取りました');
+          showToast(isImagePrompt
+            ? '🎨 SceneFlow からテキストを受け取りました（画像プロンプトモード）'
+            : 'SceneFlow からテキストを受け取りました');
+        } else if (isImagePrompt) {
+          showToast('🎨 画像生成プロンプト翻訳モードを有効にしました');
         }
         if (window.history && window.history.replaceState) {
           window.history.replaceState({}, document.title, window.location.pathname);
         }
-        if (getApiKey()) {
+        if (incomingText && getApiKey()) {
           setTimeout(() => runTranslate(), 150);
         }
       } else if (dictWord) {
