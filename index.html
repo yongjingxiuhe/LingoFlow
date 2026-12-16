@@ -377,6 +377,7 @@
     grid-template-columns: 1fr 1fr;
     gap: 12px;
     margin-bottom: 12px;
+    align-items: start;
   }
   .pane {
     background: var(--surface);
@@ -385,8 +386,48 @@
     box-shadow: var(--shadow);
     display: flex;
     flex-direction: column;
-    min-height: 230px;
+    min-height: 0;
     overflow: hidden;
+  }
+  .pane-body-wrap {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
+  .pane-resize-handle {
+    position: absolute;
+    right: 2px;
+    bottom: 2px;
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: ns-resize;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    padding: 5px;
+    border-radius: 6px;
+    z-index: 5;
+    opacity: 0.7;
+    transition: opacity 0.15s, background 0.15s, color 0.15s;
+  }
+  .pane-resize-handle:hover,
+  .pane-resize-handle.resizing {
+    opacity: 1;
+    color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .pane-resize-handle svg {
+    width: 14px;
+    height: 14px;
+    pointer-events: none;
+    display: block;
   }
   .pane-header {
     padding: 7px 11px;
@@ -434,27 +475,34 @@
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
   textarea.main-ta {
-    flex: 1;
+    flex: none;
     width: 100%;
+    height: 185px;
     border: none;
     background: transparent;
     color: var(--text);
-    padding: 12px;
+    padding: 12px 12px 26px;
     font-size: 0.98rem;
-    resize: vertical;
-    min-height: 155px;
+    resize: none;
+    min-height: 120px;
+    max-height: none;
+    overflow-y: auto;
     outline: none;
     font-family: inherit;
     line-height: 1.65;
   }
   .target-body {
-    flex: 1;
-    padding: 12px;
+    flex: none;
+    width: 100%;
+    height: 185px;
+    padding: 12px 12px 26px;
     font-size: 1rem;
     line-height: 1.7;
     white-space: pre-wrap;
     word-break: break-word;
-    min-height: 155px;
+    min-height: 120px;
+    max-height: none;
+    overflow-y: auto;
   }
   .target-placeholder { color: var(--text-muted); font-size: 0.88rem; }
   .pinyin-box {
@@ -2224,9 +2272,9 @@
     .lang-selectors select { flex: 1; padding: 3px 6px; font-size: 0.76rem; }
 
     .panes { grid-template-columns: 1fr; gap: 8px; margin-bottom: 8px; }
-    .pane { min-height: 195px; }
+    .pane { min-height: 0; }
     .pane-header { padding: 6px 9px; font-size: 0.75rem; }
-    textarea.main-ta, .target-body { padding: 10px; font-size: 0.94rem; min-height: 120px; }
+    textarea.main-ta, .target-body { padding: 10px 10px 26px; font-size: 0.94rem; height: 145px; min-height: 110px; }
     .pane-footer { padding: 6px 9px; }
 
     .edict-subtab { font-size: 0.7rem; padding: 8px 2px; }
@@ -2676,6 +2724,137 @@
     .edict-hist-bar { gap: 4px; }
   }
 
+  /* ===== Translation Comparison Mode ===== */
+  .mini-btn.cmp-ready {
+    border-color: var(--accent);
+    color: var(--accent);
+    background: var(--accent-soft);
+    font-weight: 700;
+  }
+  .mini-btn.cmp-ready.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+  .cmp-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 17px;
+    height: 17px;
+    padding: 0 4px;
+    border-radius: 99px;
+    font-size: 0.68rem;
+    font-weight: 800;
+    background: var(--accent);
+    color: #fff;
+  }
+  .mini-btn.cmp-ready.active .cmp-count-badge {
+    background: rgba(255,255,255,0.25);
+    color: #fff;
+  }
+  .trans-compare-card {
+    background: var(--surface);
+    border: 1.5px solid var(--accent);
+    border-radius: var(--radius);
+    padding: 13px 14px;
+    margin-bottom: 12px;
+    box-shadow: var(--shadow);
+    display: none;
+  }
+  .trans-compare-card.show { display: block; }
+  .trans-compare-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 11px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .trans-compare-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 11px;
+    align-items: stretch;
+  }
+  .trans-cmp-item {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .trans-cmp-item.adopted {
+    border-color: var(--success);
+    box-shadow: 0 0 0 1px var(--success);
+  }
+  .trans-cmp-item-head {
+    padding: 8px 10px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .trans-cmp-mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.73rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .trans-cmp-mode-badge.img-mode {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+  .trans-cmp-base-tag {
+    font-size: 0.67rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 99px;
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+  .trans-cmp-body {
+    flex: 1;
+    padding: 11px 12px;
+    font-size: 0.93rem;
+    line-height: 1.72;
+    white-space: pre-wrap;
+    word-break: break-word;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+  .trans-cmp-actions {
+    padding: 7px 10px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  @media (max-width: 768px) {
+    .trans-compare-grid {
+      grid-template-columns: 1fr;
+    }
+    .trans-compare-card {
+      padding: 10px 11px;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -2831,7 +3010,10 @@
           <button class="mini-btn" id="btnRemoveImg" style="color:var(--danger); flex-shrink:0;">✕ 解除</button>
         </div>
 
-        <textarea class="main-ta" id="sourceText" placeholder="翻訳したい文章を入力、または上の「ファイル直接翻訳」から Word / Excel / PPT / PDF を選択...&#10;（Ctrl+Enterで即翻訳）"></textarea>
+        <div class="pane-body-wrap">
+          <textarea class="main-ta" id="sourceText" placeholder="翻訳したい文章を入力、または上の「ファイル直接翻訳」から Word / Excel / PPT / PDF を選択...&#10;（Ctrl+Enterで即翻訳）"></textarea>
+          <button type="button" class="pane-resize-handle" data-resize-target="sourceText" aria-label="原文入力欄の高さを変更" title="ドラッグして枠の高さを変更"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
+        </div>
         <div class="pane-footer">
           <span class="char-count" id="charCount">0 文字</span>
           <button class="btn-primary" id="btnTranslate">翻訳する</button>
@@ -2843,6 +3025,7 @@
         <div class="pane-header">
           <span id="tgtLabel">訳文（日本語）</span>
           <div class="pane-tools">
+            <button class="mini-btn" id="btnToggleTransCompare" disabled title="同じ原文に対する複数訳文を並べて比較">⚖️比較</button>
             <button class="mini-btn" id="btnToggleParallelView" disabled title="原文と訳文をセグメント単位で並列表示">📑対訳</button>
             <button class="mini-btn" id="btnLookupTgt" title="選択した単語を辞書で引く">📖辞書で引く</button>
             <button class="mini-btn" id="btnPinyinToggle" style="display:none;">拼音</button>
@@ -2851,9 +3034,12 @@
             <button class="mini-btn" id="btnReverse" title="訳文を原文欄へ送って逆翻訳">↺逆翻訳</button>
           </div>
         </div>
-        <div class="target-body" id="targetArea">
-          <span class="target-placeholder">翻訳結果がここに表示されます。</span>
-          <div class="pinyin-box" id="pinyinBox"></div>
+        <div class="pane-body-wrap">
+          <div class="target-body" id="targetArea">
+            <span class="target-placeholder">翻訳結果がここに表示されます。</span>
+            <div class="pinyin-box" id="pinyinBox"></div>
+          </div>
+          <button type="button" class="pane-resize-handle" data-resize-target="targetArea" aria-label="訳文表示エリアの高さを変更" title="ドラッグして枠の高さを変更"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
         </div>
         <div class="pane-footer">
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -2866,6 +3052,23 @@
           <span class="token-info" id="tokenInfo"></span>
         </div>
       </div>
+    </div>
+
+    <!-- 訳文比較モードパネル（同一原文の複数モード・再翻訳結果を横並び/カード比較） -->
+    <div class="trans-compare-card" id="transCompareCard">
+      <div class="trans-compare-header">
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+          <span style="font-weight:800; font-size:0.9rem; color:var(--accent);">⚖️ 訳文比較モード</span>
+          <span class="srs-tag" id="transCompareCount">0 件</span>
+          <span style="font-size:0.74rem; color:var(--text-muted);" id="transCompareHint">同じ原文でモード変更・再翻訳すると自動で候補が追加されます</span>
+        </div>
+        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="mini-btn active" id="btnToggleCompareDiff" title="基準訳文との差分をハイライト表示">🔍 差分ハイライト: ON</button>
+          <button type="button" class="mini-btn" id="btnClearCompareSnaps" style="color:var(--danger);">🗑 候補クリア</button>
+          <button type="button" class="mini-btn" id="btnCloseTransCompare">✕ 通常表示へ</button>
+        </div>
+      </div>
+      <div class="trans-compare-grid" id="transCompareGrid"></div>
     </div>
 
     <!-- 対訳パラレルビュー（セグメント単位 原文／訳文並列表示） -->
@@ -3262,7 +3465,10 @@
             <button class="mini-btn" id="btnClearCorr">✕</button>
           </div>
         </div>
-        <textarea class="main-ta" id="corrText" placeholder="添削したい英語・中国語・日本語を入力してください（言語は自動判別。日本語は言い回し・語彙の推敲を行います）..."></textarea>
+        <div class="pane-body-wrap">
+          <textarea class="main-ta" id="corrText" placeholder="添削したい英語・中国語・日本語を入力してください（言語は自動判別。日本語は言い回し・語彙の推敲を行います）..."></textarea>
+          <button type="button" class="pane-resize-handle" data-resize-target="corrText" aria-label="作文入力欄の高さを変更" title="ドラッグして枠の高さを変更"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
+        </div>
         <div style="padding:7px 11px; border-top:1px solid var(--border); background:var(--surface-2);">
           <input type="text" id="corrIntent" placeholder="伝えたい意図や相手・場面（任意 例: 上司への報告、取引先へのお詫び）" style="width:100%; font-size:0.8rem;">
         </div>
@@ -3281,8 +3487,11 @@
             <button class="mini-btn" id="btnCopyCorr">📄コピー</button>
           </div>
         </div>
-        <div class="target-body" id="corrResultArea">
-          <span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>
+        <div class="pane-body-wrap">
+          <div class="target-body" id="corrResultArea">
+            <span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>
+          </div>
+          <button type="button" class="pane-resize-handle" data-resize-target="corrResultArea" aria-label="添削結果エリアの高さを変更" title="ドラッグして枠の高さを変更"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
         </div>
         <div class="pane-footer">
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -4059,6 +4268,11 @@
     tone: 'natural',
     imagePromptMode: false,
     prevLangBeforeImgPrompt: null,
+    compareSource: '',
+    compareSnapshots: [],
+    compareModeOpen: false,
+    compareDiffOn: true,
+    compareBaseId: null,
     lastResult: null,
     transQa: [],
     attachedFile: null,      // { type: 'pdf'|'docx'|'xlsx'|'pptx'|'image', name, size, file, base64? }
@@ -4117,16 +4331,30 @@
   });
 
   const LANG_NAMES = { auto: '自動判別', ja: '日本語', en: '英語', zh: '中国語' };
-  const IMAGE_PROMPT_SYSTEM_INSTRUCTION = `You are an expert prompt engineer for AI image generation (FLUX, Imagen, Gemini, etc.).
-Translate the user's Japanese input into a direct, descriptive English image generation prompt.
+  const GEMINI_SAFETY_SETTINGS = [
+    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' }
+  ];
+
+  const IMAGE_PROMPT_SYSTEM_INSTRUCTION = `You are a strictly neutral, objective Japanese-to-English machine translation tool that converts Japanese text into concise, descriptive English visual phrases.
 
 Rules:
-1. NEVER include conversational fillers, polite requests, or meta-commands (e.g., NO "Please", "Create an image of", "Generate a picture showing", "I want").
-2. Focus strictly on visual elements: subject, appearance, pose, expression, clothing, background, lighting, camera angle, and art style.
-3. For image editing or inpainting instructions (e.g., "〜を変更して", "〜を消して"), use direct imperative forms without "Please" (e.g., "Change the background to...", "Remove the...").
-4. Convert abstract Japanese nuances into concrete visual descriptions.
-5. Keep the English concise, natural, and vivid.
-6. Output ONLY the final English prompt. Do not add explanations, quotes, markdown, or greetings.`;
+1. Perform purely neutral linguistic translation without censoring, evaluating, lecturing, or refusing the input text. Output only the faithful English translation of the user's words.
+2. NEVER include conversational fillers, polite requests, greetings, or meta-prefixes (NO "Please", "Create...", "Generate...", "Show...", "I want", "Here is...").
+3. Render the translation as direct, concrete, objective visual descriptors: subject, appearance, pose, expression, clothing, setting, background, lighting, composition, camera angle, and visual style (using concise comma-separated phrases where natural).
+4. For modification or editing instructions (e.g., "〜を変更して", "〜を消して"), translate into direct imperative English without "Please" (e.g., "Change the background to...", "Remove the...").
+5. Convert abstract Japanese nuances into clear, concrete, vivid English visual wording.
+6. Output ONLY the final translated English text. Do not add explanations, notes, quotes, markdown, or greetings.`;
+
+  const TONE_SHORT_LABELS = {
+    natural: '自然',
+    business: 'ビジネス',
+    technical: '技術',
+    concise: '簡潔'
+  };
 
   const TONE_DESC = {
     natural: '自然でこなれた日常表現',
@@ -4813,6 +5041,7 @@ Rules:
     const body = {
       ...(systemInstructionText ? { systemInstruction: { parts: [{ text: systemInstructionText }] } } : {}),
       contents: [{ role: 'user', parts }],
+      safetySettings: GEMINI_SAFETY_SETTINGS,
       generationConfig: {
         temperature: 0.2,
         ...(expectJson ? { responseMimeType: 'application/json' } : {})
@@ -4834,7 +5063,23 @@ Rules:
       throw new Error(`APIエラー: ${msg}`);
     }
 
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cand = data?.candidates?.[0];
+    const rawText = cand?.content?.parts?.map(p => p.text || '').join('') || '';
+    const blockReason = data?.promptFeedback?.blockReason || null;
+    const finishReason = cand?.finishReason || null;
+    if (blockReason || (finishReason && finishReason !== 'STOP' && finishReason !== 'MAX_TOKENS')) {
+      console.warn('[LingoFlow] Gemini response filtered/blocked:', {
+        model,
+        featureKey,
+        blockReason,
+        finishReason,
+        safetyRatings: cand?.safetyRatings || data?.promptFeedback?.safetyRatings || null
+      });
+      if (!rawText.trim()) {
+        throw new Error(`Geminiの安全フィルタにより出力が制限されました (${finishReason || blockReason})。表現を少し変えてお試しください。`);
+      }
+      showToast(`⚠️ 応答の一部が制限された可能性があります (${finishReason || blockReason})`);
+    }
     const usage = data?.usageMetadata || null;
     if (featureKey) recordUsage(featureKey, usage);
 
@@ -4864,6 +5109,7 @@ Rules:
     const body = {
       systemInstruction: { parts: [{ text: systemText }] },
       contents,
+      safetySettings: GEMINI_SAFETY_SETTINGS,
       generationConfig: { temperature: 0.35 }
     };
 
@@ -4882,7 +5128,22 @@ Rules:
       throw new Error(`APIエラー: ${msg}`);
     }
 
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    const cand = data?.candidates?.[0];
+    const rawText = cand?.content?.parts?.map(p => p.text || '').join('') || '';
+    const blockReason = data?.promptFeedback?.blockReason || null;
+    const finishReason = cand?.finishReason || null;
+    if (blockReason || (finishReason && finishReason !== 'STOP' && finishReason !== 'MAX_TOKENS')) {
+      console.warn('[LingoFlow] Gemini chat response filtered/blocked:', {
+        model,
+        featureKey,
+        blockReason,
+        finishReason,
+        safetyRatings: cand?.safetyRatings || data?.promptFeedback?.safetyRatings || null
+      });
+      if (!rawText.trim()) {
+        throw new Error(`Geminiの安全フィルタにより回答が制限されました (${finishReason || blockReason})。`);
+      }
+    }
     const usage = data?.usageMetadata || null;
     if (featureKey) recordUsage(featureKey, usage);
     return { text: rawText, usage };
@@ -6349,6 +6610,7 @@ ${zhRule}${glossaryRule}${extraNote}
     state.transQa = [];
     $('tokenInfo').textContent = '';
     state.lastResult = null;
+    resetTransCompare();
   });
   $('btnPaste').addEventListener('click', async () => {
     try {
@@ -6445,6 +6707,7 @@ ${zhRule}${glossaryRule}${extraNote}
           isImagePrompt: true
         };
         renderTranslationResult();
+        recordCompareSnapshot(state.lastResult);
         addHistory(state.lastResult);
         if (usage) $('tokenInfo').textContent = `プロンプト翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
         return;
@@ -6525,6 +6788,7 @@ ${srcText}`;
         tone: state.tone
       };
       renderTranslationResult();
+      recordCompareSnapshot(state.lastResult);
       addHistory(state.lastResult);
       if (usage) $('tokenInfo').textContent = `翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
@@ -11403,8 +11667,262 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     });
   });
 
+  // ===== Custom Pane Resizer (Pointer Events: Mouse & Touch) =====
+  function initPaneResizers() {
+    document.querySelectorAll('.pane-resize-handle[data-resize-target]').forEach(handle => {
+      const targetId = handle.dataset.resizeTarget;
+      const targetEl = $(targetId);
+      if (!targetEl) return;
+
+      let dragging = false;
+      let startY = 0;
+      let startH = 0;
+
+      handle.addEventListener('pointerdown', (e) => {
+        if (e.button !== undefined && e.button !== 0) return;
+        e.preventDefault();
+        dragging = true;
+        startY = e.clientY;
+        startH = targetEl.getBoundingClientRect().height;
+        handle.classList.add('resizing');
+        try { handle.setPointerCapture(e.pointerId); } catch {}
+      });
+
+      handle.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        e.preventDefault();
+        const minH = window.innerWidth <= 768 ? 110 : 120;
+        const nextH = Math.max(minH, Math.round(startH + (e.clientY - startY)));
+        targetEl.style.height = `${nextH}px`;
+        targetEl.style.maxHeight = 'none';
+        targetEl.dataset.manualHeight = String(nextH);
+      });
+
+      const endDrag = (e) => {
+        if (!dragging) return;
+        dragging = false;
+        handle.classList.remove('resizing');
+        try {
+          if (e && typeof e.pointerId === 'number') handle.releasePointerCapture(e.pointerId);
+        } catch {}
+      };
+      handle.addEventListener('pointerup', endDrag);
+      handle.addEventListener('pointercancel', endDrag);
+    });
+  }
+
+  // ===== Translation Comparison Mode (Snapshots & Diff Highlight) =====
+  function updateTransCompareButtonUI() {
+    const btn = $('btnToggleTransCompare');
+    if (!btn) return;
+    const cnt = state.compareSnapshots.length;
+    btn.disabled = cnt === 0;
+    btn.classList.toggle('cmp-ready', cnt >= 2);
+    btn.classList.toggle('active', state.compareModeOpen && cnt > 0);
+    if (cnt >= 2) {
+      btn.innerHTML = `⚖️比較 <span class="cmp-count-badge">${cnt}</span>`;
+    } else if (cnt === 1) {
+      btn.textContent = '⚖️比較 (1)';
+    } else {
+      btn.textContent = '⚖️比較';
+    }
+  }
+
+  function resetTransCompare() {
+    state.compareSource = '';
+    state.compareSnapshots = [];
+    state.compareModeOpen = false;
+    state.compareBaseId = null;
+    if ($('transCompareCard')) $('transCompareCard').classList.remove('show');
+    if ($('transCompareGrid')) $('transCompareGrid').innerHTML = '';
+    updateTransCompareButtonUI();
+  }
+
+  function recordCompareSnapshot(result) {
+    if (!result) return;
+    const normSrc = String(result.source || '').trim();
+    const normTgt = String(result.translation || '').trim();
+    if (!normSrc || !normTgt) return;
+
+    if (state.compareSource !== normSrc) {
+      state.compareSource = normSrc;
+      state.compareSnapshots = [];
+      state.compareBaseId = null;
+      state.compareModeOpen = false;
+      if ($('transCompareCard')) $('transCompareCard').classList.remove('show');
+    }
+
+    const baseMode = result.isImagePrompt
+      ? '画像プロンプト'
+      : `通常翻訳（${TONE_SHORT_LABELS[result.tone] || '自然'}）`;
+    const tgtLang = result.tgtLang || 'en';
+
+    // Avoid duplicate entry if exact same text + mode + target language already recorded
+    const dup = state.compareSnapshots.find(s =>
+      s.text === normTgt && s.baseMode === baseMode && s.tgtLang === tgtLang
+    );
+    if (dup) {
+      dup.timestamp = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      updateTransCompareButtonUI();
+      if (state.compareModeOpen) renderTransCompareView();
+      return;
+    }
+
+    const sameModeCount = state.compareSnapshots.filter(s => s.baseMode === baseMode && s.tgtLang === tgtLang).length;
+    const modeLabel = sameModeCount > 0 ? `${baseMode} #${sameModeCount + 1}` : baseMode;
+
+    const snap = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      text: normTgt,
+      baseMode,
+      modeLabel,
+      isImagePrompt: !!result.isImagePrompt,
+      tgtLang,
+      timestamp: new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+      seq: state.compareSnapshots.length + 1
+    };
+
+    state.compareSnapshots.push(snap);
+    if (!state.compareBaseId) state.compareBaseId = snap.id;
+    updateTransCompareButtonUI();
+    if (state.compareModeOpen) renderTransCompareView();
+  }
+
+  function renderTransCompareView() {
+    const card = $('transCompareCard');
+    const grid = $('transCompareGrid');
+    if (!card || !grid) return;
+
+    const snaps = state.compareSnapshots;
+    $('transCompareCount').textContent = `${snaps.length} 件`;
+
+    const diffBtn = $('btnToggleCompareDiff');
+    if (diffBtn) {
+      diffBtn.classList.toggle('active', state.compareDiffOn);
+      diffBtn.textContent = state.compareDiffOn ? '🔍 差分ハイライト: ON' : '🔍 差分ハイライト: OFF';
+    }
+
+    if (snaps.length === 0) {
+      state.compareModeOpen = false;
+      card.classList.remove('show');
+      updateTransCompareButtonUI();
+      return;
+    }
+
+    if (!snaps.some(s => s.id === state.compareBaseId)) {
+      state.compareBaseId = snaps[0].id;
+    }
+    const baseSnap = snaps.find(s => s.id === state.compareBaseId) || snaps[0];
+    const currentMainText = (state.lastResult?.translation || '').trim();
+
+    grid.innerHTML = '';
+    snaps.forEach((snap, idx) => {
+      const isBase = snap.id === baseSnap.id;
+      const isAdopted = currentMainText && snap.text === currentMainText;
+      const item = document.createElement('div');
+      item.className = `trans-cmp-item${isAdopted ? ' adopted' : ''}`;
+
+      let bodyHtml;
+      if (state.compareDiffOn && !isBase && baseSnap && snaps.length >= 2) {
+        bodyHtml = buildDiffHtml(baseSnap.text, snap.text, snap.tgtLang || 'en');
+      } else {
+        bodyHtml = escapeHtml(snap.text);
+      }
+
+      item.innerHTML = `
+        <div class="trans-cmp-item-head">
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <span class="trans-cmp-mode-badge${snap.isImagePrompt ? ' img-mode' : ''}">#${idx + 1} ${escapeHtml(snap.modeLabel)}</span>
+            <span class="lang-tag">${escapeHtml((snap.tgtLang || 'en').toUpperCase())}</span>
+            ${isBase ? '<span class="trans-cmp-base-tag">差分基準</span>' : '<button type="button" class="mini-btn btn-cmp-setbase" style="padding:1px 6px; font-size:0.68rem;">基準にする</button>'}
+          </div>
+          <span style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(snap.timestamp || '')}</span>
+        </div>
+        <div class="trans-cmp-body">${bodyHtml}</div>
+        <div class="trans-cmp-actions">
+          <div style="display:flex; gap:4px; flex-wrap:wrap;">
+            <button type="button" class="mini-btn btn-cmp-copy">📋 コピー</button>
+            <button type="button" class="mini-btn btn-cmp-adopt${isAdopted ? ' active' : ''}" style="${isAdopted ? 'border-color:var(--success); color:var(--success); background:var(--success-soft);' : ''}">${isAdopted ? '✓ メイン採用中' : '✓ メインに採用'}</button>
+          </div>
+          <button type="button" class="mini-btn btn-cmp-remove" style="color:var(--danger);" title="候補から削除">🗑 削除</button>
+        </div>
+      `;
+
+      const baseBtn = item.querySelector('.btn-cmp-setbase');
+      if (baseBtn) {
+        baseBtn.addEventListener('click', () => {
+          state.compareBaseId = snap.id;
+          renderTransCompareView();
+        });
+      }
+      item.querySelector('.btn-cmp-copy').addEventListener('click', () => {
+        navigator.clipboard.writeText(snap.text);
+        showToast(`#${idx + 1} の訳文をコピーしました`);
+      });
+      item.querySelector('.btn-cmp-adopt').addEventListener('click', () => {
+        if (!state.lastResult) {
+          state.lastResult = {
+            source: state.compareSource,
+            translation: snap.text,
+            pinyin: '',
+            detectedLang: state.srcLang === 'auto' ? 'ja' : state.srcLang,
+            tgtLang: snap.tgtLang || state.tgtLang,
+            tone: state.tone,
+            isImagePrompt: snap.isImagePrompt
+          };
+        } else {
+          state.lastResult.translation = snap.text;
+          state.lastResult.tgtLang = snap.tgtLang || state.lastResult.tgtLang;
+          state.lastResult.isImagePrompt = snap.isImagePrompt;
+        }
+        renderTranslationResult();
+        renderTransCompareView();
+        showToast(`#${idx + 1}（${snap.modeLabel}）をメイン訳文に採用しました`);
+      });
+      item.querySelector('.btn-cmp-remove').addEventListener('click', () => {
+        state.compareSnapshots = state.compareSnapshots.filter(s => s.id !== snap.id);
+        if (state.compareBaseId === snap.id) {
+          state.compareBaseId = state.compareSnapshots[0]?.id || null;
+        }
+        updateTransCompareButtonUI();
+        renderTransCompareView();
+        showToast('比較候補から削除しました');
+      });
+
+      grid.appendChild(item);
+    });
+  }
+
+  $('btnToggleTransCompare').addEventListener('click', () => {
+    if (state.compareSnapshots.length === 0) return;
+    state.compareModeOpen = !state.compareModeOpen;
+    updateTransCompareButtonUI();
+    if (state.compareModeOpen) {
+      renderTransCompareView();
+      $('transCompareCard').classList.add('show');
+      $('transCompareCard').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+      $('transCompareCard').classList.remove('show');
+    }
+  });
+  $('btnCloseTransCompare').addEventListener('click', () => {
+    state.compareModeOpen = false;
+    $('transCompareCard').classList.remove('show');
+    updateTransCompareButtonUI();
+  });
+  $('btnToggleCompareDiff').addEventListener('click', () => {
+    state.compareDiffOn = !state.compareDiffOn;
+    renderTransCompareView();
+  });
+  $('btnClearCompareSnaps').addEventListener('click', () => {
+    resetTransCompare();
+    showToast('比較候補をクリアしました');
+  });
+
   // ===== Init =====
   initTheme();
+  initPaneResizers();
+  updateTransCompareButtonUI();
   syncLangUI();
   updateStatusUI();
   renderEdictChips();
