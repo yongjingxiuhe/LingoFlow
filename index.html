@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>LingoFlow — AI翻訳・電子辞書＆語学学習アプリ</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
 <style>
@@ -26,6 +26,31 @@
     --warning-soft: #fffbeb;
     --shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
     --radius: 11px;
+    --z-header: 50;
+    --z-modal: 100;
+    --z-popup: 160;
+    --z-confirm: 220;
+    --z-abort: 260;
+    --z-toast: 300;
+  }
+  body.modal-open { overflow: hidden; }
+  .api-abort-bar {
+    position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+    display: none; align-items: center; gap: 10px;
+    background: var(--surface); color: var(--text);
+    border: 1.5px solid var(--primary); border-radius: 99px;
+    padding: 7px 14px; font-size: 0.82rem; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.22);
+    z-index: var(--z-abort);
+  }
+  .api-abort-bar.show { display: inline-flex; }
+  .api-abort-btn {
+    border: 1px solid var(--danger); background: var(--danger-soft); color: var(--danger);
+    border-radius: 99px; padding: 3px 10px; font-size: 0.76rem; font-weight: 700; cursor: pointer;
+  }
+  .api-abort-btn:hover { background: var(--danger); color: #fff; }
+  @media (max-width: 768px) {
+    input[type="text"], input[type="password"], input[type="number"], textarea, select { font-size: 16px; }
   }
 
   [data-theme="dark"] {
@@ -65,7 +90,7 @@
     border-bottom: 1px solid var(--border);
     position: sticky;
     top: 0;
-    z-index: 50;
+    z-index: var(--z-header);
     padding: 0 12px;
   }
   .header-inner {
@@ -969,7 +994,7 @@
   /* Modal */
   .modal-backdrop {
     position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-    display: none; align-items: center; justify-content: center; z-index: 100; padding: 14px;
+    display: none; align-items: center; justify-content: center; z-index: var(--z-modal); padding: 14px;
   }
   .modal-backdrop.show { display: flex; }
   .modal {
@@ -997,7 +1022,7 @@
     position: fixed; bottom: 18px; right: 18px; background: #1e293b; color: #fff;
     padding: 9px 14px; border-radius: 9px; font-size: 0.82rem; font-weight: 600;
     box-shadow: 0 6px 20px rgba(0,0,0,0.25); opacity: 0; transform: translateY(12px);
-    transition: all 0.25s; z-index: 200; pointer-events: none; max-width: 90vw;
+    transition: all 0.25s; z-index: var(--z-toast); pointer-events: none; max-width: 90vw;
   }
   .toast.show { opacity: 1; transform: translateY(0); }
   .spinner {
@@ -1472,7 +1497,7 @@
   /* Floating Selection Lookup Popup */
   .selection-popup {
     position: fixed;
-    z-index: 160;
+    z-index: var(--z-popup);
     display: none;
     align-items: center;
     gap: 4px;
@@ -2855,6 +2880,72 @@
     }
   }
 
+  /* ===== Phase 2 UI Enhancements ===== */
+  .df-due-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 99px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    text-decoration: none;
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+    white-space: nowrap;
+  }
+  .df-due-badge:hover {
+    background: var(--warning);
+    color: #fff;
+    transform: translateY(-1px);
+  }
+  .slash-chip {
+    display: inline-block;
+    padding: 1px 6px;
+    margin: 2px 1px;
+    border-radius: 6px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .slash-chip:hover {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+  }
+  .slash-chip.speaking {
+    background: var(--primary);
+    color: #fff;
+    border-color: var(--primary);
+    font-weight: 700;
+  }
+  .ed-quick-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .ed-quick-col-item {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+  }
+  .ed-quick-syn-item {
+    padding: 8px 10px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.84rem;
+    line-height: 1.55;
+  }
+
 </style>
 </head>
 <body>
@@ -2870,6 +2961,7 @@
         <button class="usage-pill-btn" id="btnTtsRate" title="音声読み上げ速度を切替 (0.75x / 1.0x / 1.25x)">
           🔊 <span id="headerTtsRateText">1.0x</span>
         </button>
+        <a class="df-due-badge" id="btnDfDueBadge" href="../DrillFlow/?tab=bank" target="_blank" rel="noopener" style="display:none;" title="DrillFlowの期限到来復習を開く">🎯 DF復習 0件</a>
         <button class="usage-pill-btn" id="btnUsageModal" title="学習ダッシュボード＆トークン使用量を表示">
           📊 <span id="headerUsageText">0/500・0</span>
         </button>
@@ -3102,6 +3194,7 @@
         <span>✂️ スラッシュリーディング（語順チャンク直読直解）</span>
         <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
           <button class="mini-btn" id="btnShadowPlay">🎧 連続シャドーイング再生</button>
+          <button class="mini-btn" id="btnShadowPausePlay" title="各チャンクの後にリピーティング用ポーズ(1.5〜3秒)を挟んで連続再生">🔁 チャンク連続再生（ポーズ付き）</button>
           <button class="mini-btn" id="btnShadowStop" style="display:none; color:var(--danger); border-color:var(--danger);">⏹ 停止</button>
           <button class="mini-btn" id="btnCloseSlash">✕</button>
         </div>
@@ -3268,6 +3361,14 @@
           <div class="analysis-section">
             <div class="analysis-title">💬 シーン別 実用例文</div>
             <div id="edExamples"></div>
+          </div>
+          <div class="analysis-section" id="edBasicColSec" style="display:none;">
+            <div class="analysis-title">🔗 頻出コロケーション（1タップでMy辞書登録）</div>
+            <div class="ed-quick-grid" id="edBasicCollocations"></div>
+          </div>
+          <div class="analysis-section" id="edBasicSynSec" style="display:none;">
+            <div class="analysis-title">⚖️ 類義語・ニュアンス対比</div>
+            <div class="ed-quick-grid" id="edBasicSynonyms"></div>
           </div>
         </div>
 
@@ -3625,6 +3726,7 @@
         <input type="text" id="dictSearch" placeholder="検索..." style="width:120px;">
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
+        <button class="btn-outline" id="btnLaunchDrillMyVocab" style="padding:6px 10px; font-size:0.78rem; border-color:var(--accent); color:var(--accent);" title="復習待ち・絞り込み中の英語語彙をDrillFlowへ送って演習">🎯 復習対象を DrillFlow で演習</button>
         <button class="btn-outline" id="btnAddManual" style="padding:6px 10px; font-size:0.78rem;">＋追加</button>
         <button class="btn-primary" id="btnFlashcardMode" style="padding:6px 11px; font-size:0.78rem;">🃏暗記</button>
         <button class="btn-accent" id="btnQuizMode" style="padding:6px 11px; font-size:0.78rem;">🧠クイズ</button>
@@ -3939,8 +4041,13 @@
         </div>
         <button class="btn-primary" id="btnOpenSyncFromSettings" style="padding:5px 10px; font-size:0.78rem;">☁️ 同期パネルを開く</button>
       </div>
+      <div style="margin-bottom:8px;">
+        <label for="drillFlowUrlInput" style="display:block; font-size:0.76rem; color:var(--text-muted); margin-bottom:3px;">DrillFlow のURL（連携リンク先）</label>
+        <input type="text" id="drillFlowUrlInput" placeholder="例: ../DrillFlow/" style="width:100%;">
+      </div>
       <div style="display:flex; gap:7px; flex-wrap:wrap; margin-bottom:8px;">
         <button class="btn-outline" id="btnExportJson">⬇ JSON書き出し</button>
+        <button class="btn-outline" id="btnExportBundleJson" style="border-color:var(--accent); color:var(--accent);" title="LingoFlowとDrillFlowの全データを1つのJSONにまとめて書き出し">📦 LingoFlow + DrillFlow 統合バックアップ書出</button>
         <label class="btn-outline" style="cursor:pointer;">
           ⬆ ファイルから復元
           <input type="file" id="importJsonFile" accept="*/*" style="display:none;">
@@ -3989,6 +4096,9 @@
         📥 Driveから読み込み
         <input type="file" id="syncImportFile" accept="*/*" style="display:none;">
       </label>
+    </div>
+    <div style="margin-bottom:10px;">
+      <button class="btn-outline" id="btnSyncExportBundle" style="width:100%; justify-content:center; padding:8px 10px; border-color:var(--accent); color:var(--accent); font-weight:700;">📦 LingoFlow + DrillFlow 統合バックアップ書出</button>
     </div>
 
     <div id="syncRollbackArea" style="display:none; margin-bottom:10px;">
@@ -4092,7 +4202,7 @@
 </div>
 
 <!-- ==================== 確認モーダル ==================== -->
-<div class="modal-backdrop" id="confirmModal" style="z-index:220;">
+<div class="modal-backdrop" id="confirmModal" style="z-index:var(--z-confirm);">
   <div class="modal" style="max-width:420px;">
     <div class="modal-header">
       <h3 style="font-size:0.98rem;">確認</h3>
@@ -4106,6 +4216,10 @@
   </div>
 </div>
 
+<div class="api-abort-bar" id="apiAbortBar" role="status" aria-live="polite">
+  <span>⏳ AI処理中...</span>
+  <button type="button" class="api-abort-btn" id="btnApiAbort">✕ 中止</button>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -4128,25 +4242,222 @@
     STUDY_LOG: 'lf_study_log'
   };
 
-  const SRS_DAYS = [0, 1, 3, 7, 14, 30];
-  const todayStr = () => new Date().toISOString().slice(0, 10);
-  const addDaysStr = (days) => {
-    const d = new Date();
-    d.setDate(d.getDate() + days);
-    return d.toISOString().slice(0, 10);
-  };
-  const fmtNum = (n) => Number(n || 0).toLocaleString('ja-JP');
+  // === SHARED CORE ===
+  const GEMINI_SAFETY_SETTINGS = [
+    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
+    { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' }
+  ];
 
-  function safeParseStorage(key, fallback) {
+  function formatLocalDate(date = new Date()) {
+    const d = date instanceof Date ? date : new Date(date);
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function todayStr() {
+    return formatLocalDate(new Date());
+  }
+
+  function addDaysStr(days, baseDate = new Date()) {
+    const d = new Date(baseDate.getTime());
+    d.setDate(d.getDate() + Number(days || 0));
+    return formatLocalDate(d);
+  }
+
+  function calcStreak(logOrCounts) {
+    const counts = (logOrCounts && typeof logOrCounts === 'object' && logOrCounts.dailyCounts)
+      ? logOrCounts.dailyCounts
+      : (logOrCounts || {});
+    const today = todayStr();
+    const yest = addDaysStr(-1);
+    const curDate = (counts[today] || 0) > 0 ? today : ((counts[yest] || 0) > 0 ? yest : null);
+    if (!curDate) return 0;
+    const parts = curDate.split('-').map(Number);
+    const d = new Date(parts[0], parts[1] - 1, parts[2]);
+    let streak = 0;
+    while (true) {
+      const k = formatLocalDate(d);
+      if ((counts[k] || 0) > 0) {
+        streak++;
+        d.setDate(d.getDate() - 1);
+      } else {
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function pruneStudyLog(dailyCounts, keepDays = 90) {
+    if (!dailyCounts || typeof dailyCounts !== 'object') return;
+    const keys = Object.keys(dailyCounts).sort();
+    if (keys.length > keepDays) {
+      keys.slice(0, keys.length - keepDays).forEach(k => delete dailyCounts[k]);
+    }
+  }
+
+  function safeStorageGet(key, fallback = null, parseJson = true) {
     try {
       const raw = localStorage.getItem(key);
-      if (!raw) return fallback;
+      if (raw === null || raw === undefined || raw === '') return fallback;
+      if (!parseJson) return raw;
       const parsed = JSON.parse(raw);
       return parsed !== null && parsed !== undefined ? parsed : fallback;
     } catch {
       return fallback;
     }
   }
+
+  function safeStorageSet(key, value, opts = {}) {
+    try {
+      const str = typeof value === 'string' ? value : JSON.stringify(value);
+      localStorage.setItem(key, str);
+      return true;
+    } catch (err) {
+      console.warn('[Storage] Write failed:', key, err);
+      if (!opts.silent && typeof showToast === 'function') {
+        const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
+        showToast(isQuota
+          ? '⚠️ 保存容量が不足しているため保存できませんでした。不要な履歴やキャッシュを削除してください。'
+          : '⚠️ データの保存に失敗しました（ストレージ設定を確認してください）。');
+      }
+      return false;
+    }
+  }
+
+  function safeStorageRemove(key) {
+    try { localStorage.removeItem(key); return true; } catch { return false; }
+  }
+
+  function escapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function safeCssToken(val, fallback = 'default') {
+    const s = String(val || '').trim();
+    return /^[a-z0-9_-]+$/i.test(s) ? s : fallback;
+  }
+
+  function sanitizeAppUrl(url, fallback = '../LingoFlow/') {
+    const raw = String(url || '').trim();
+    if (!raw) return fallback;
+    if (/^\s*(javascript|data|vbscript):/i.test(raw)) return fallback;
+    try {
+      const resolved = new URL(raw, window.location.href);
+      if (['http:', 'https:', 'file:'].includes(resolved.protocol)) return raw;
+      return fallback;
+    } catch {
+      return fallback;
+    }
+  }
+
+  function extractBalancedJson(text) {
+    const startObj = text.indexOf('{');
+    const startArr = text.indexOf('[');
+    let start = -1;
+    if (startObj >= 0 && startArr >= 0) start = Math.min(startObj, startArr);
+    else start = Math.max(startObj, startArr);
+    if (start < 0) return null;
+
+    const openCh = text[start];
+    const closeCh = openCh === '{' ? '}' : ']';
+    let depth = 0;
+    let inStr = false;
+    let esc = false;
+
+    for (let i = start; i < text.length; i++) {
+      const ch = text[i];
+      if (inStr) {
+        if (esc) { esc = false; }
+        else if (ch === '\\') { esc = true; }
+        else if (ch === '"') { inStr = false; }
+      } else {
+        if (ch === '"') { inStr = true; }
+        else if (ch === openCh) { depth++; }
+        else if (ch === closeCh) {
+          depth--;
+          if (depth === 0) return text.slice(start, i + 1);
+        }
+      }
+    }
+    return null;
+  }
+
+  function tryJsonParseWithCleanup(candidate) {
+    if (!candidate) return null;
+    try { return JSON.parse(candidate); } catch {}
+    const cleaned = candidate
+      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
+      .replace(/,\s*([}\]])/g, '$1');
+    try { return JSON.parse(cleaned); } catch {}
+    return null;
+  }
+
+  function parseGeminiJson(rawText) {
+    const raw = String(rawText || '').trim();
+    if (!raw) throw new Error('Empty AI response');
+
+    const direct = tryJsonParseWithCleanup(raw);
+    if (direct !== null) return direct;
+
+    const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
+    let m;
+    while ((m = fenceRegex.exec(raw)) !== null) {
+      const parsed = tryJsonParseWithCleanup((m[1] || '').trim());
+      if (parsed !== null) return parsed;
+    }
+
+    const balanced = extractBalancedJson(raw);
+    const parsedBalanced = tryJsonParseWithCleanup(balanced);
+    if (parsedBalanced !== null) return parsedBalanced;
+
+    throw new Error('JSON parse failed');
+  }
+
+  const activeAbortControllers = new Set();
+  function updateAbortBarUI() {
+    const bar = document.getElementById('apiAbortBar');
+    if (bar) bar.classList.toggle('show', activeAbortControllers.size > 0);
+  }
+  function createManagedAbort(timeoutMs = 60000) {
+    const controller = new AbortController();
+    controller._abortReason = null;
+    activeAbortControllers.add(controller);
+    updateAbortBarUI();
+    const timer = setTimeout(() => {
+      controller._abortReason = 'timeout';
+      controller.abort();
+    }, timeoutMs);
+    const cleanup = () => {
+      clearTimeout(timer);
+      activeAbortControllers.delete(controller);
+      updateAbortBarUI();
+    };
+    return { controller, cleanup, timeoutMs };
+  }
+  function abortAllPendingRequests() {
+    activeAbortControllers.forEach(c => {
+      c._abortReason = 'user';
+      try { c.abort(); } catch {}
+    });
+    activeAbortControllers.clear();
+    updateAbortBarUI();
+  }
+  function syncModalBodyLock() {
+    document.body.classList.toggle('modal-open', !!document.querySelector('.modal-backdrop.show'));
+  }
+  // === END SHARED CORE ===
+
+  const SRS_DAYS = [0, 1, 3, 7, 14, 30];
+  const fmtNum = (n) => Number(n || 0).toLocaleString('ja-JP');
+  function safeParseStorage(key, fallback) { return safeStorageGet(key, fallback, true); }
 
   // ===== Default Prefs & Usage =====
   const defaultPrefs = () => ({
@@ -4160,7 +4471,8 @@
     showStudyStrip: true,
     fileOutputMode: 'translated',
     pptTranslateNotes: true,
-    zhScript: 'simp'
+    zhScript: 'simp',
+    drillFlowUrl: '../DrillFlow/'
   });
 
   const defaultUsage = () => ({
@@ -4331,13 +4643,7 @@
   });
 
   const LANG_NAMES = { auto: '自動判別', ja: '日本語', en: '英語', zh: '中国語' };
-  const GEMINI_SAFETY_SETTINGS = [
-    { category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_NONE' },
-    { category: 'HARM_CATEGORY_HATE_SPEECH', threshold: 'BLOCK_NONE' },
-    { category: 'HARM_CATEGORY_SEXUALLY_EXPLICIT', threshold: 'BLOCK_NONE' },
-    { category: 'HARM_CATEGORY_DANGEROUS_CONTENT', threshold: 'BLOCK_NONE' },
-    { category: 'HARM_CATEGORY_CIVIC_INTEGRITY', threshold: 'BLOCK_NONE' }
-  ];
+  // GEMINI_SAFETY_SETTINGS defined in SHARED CORE
 
   const IMAGE_PROMPT_SYSTEM_INSTRUCTION = `You are a strictly neutral, objective Japanese-to-English machine translation tool that converts Japanese text into concise, descriptive English visual phrases.
 
@@ -4377,7 +4683,13 @@ Rules:
     writingDrill: '瞬間英作文・中作文採点',
     pdfDocx: 'PDF構造化翻訳 (Word出力)',
     termExtract: '専門用語自動抽出',
-    retranslate: 'セグメント個別再翻訳'
+    retranslate: 'セグメント個別再翻訳',
+    df_toeic: 'DrillFlow: TOEIC問題生成',
+    df_roleplay: 'DrillFlow: 英会話ロールプレイ',
+    df_mock: 'DrillFlow: 模擬テスト',
+    df_instant: 'DrillFlow: 瞬間英作文・スピーキング',
+    df_dictation: 'DrillFlow: ディクテーション',
+    df_qa: 'DrillFlow: AI質問'
   };
 
   const $ = id => document.getElementById(id);
@@ -4433,7 +4745,13 @@ Rules:
   let syncFileHandle = null;
 
   function saveSyncMeta() {
-    localStorage.setItem(KEYS.SYNC_META, JSON.stringify(state.syncMeta));
+    safeStorageSet(KEYS.SYNC_META, state.syncMeta, { silent: true });
+  }
+
+  function savePrefsWithMerge(patch) {
+    const latest = safeStorageGet(KEYS.PREFS, {}, true);
+    state.prefs = { ...defaultPrefs(), ...(latest && typeof latest === 'object' ? latest : {}), ...state.prefs, ...(patch || {}) };
+    return safeStorageSet(KEYS.PREFS, state.prefs);
   }
 
   function markDataUpdated() {
@@ -4467,38 +4785,24 @@ Rules:
     state.usage.recentMinute = (state.usage.recentMinute || []).filter(x => x.ts >= cutoff);
   }
 
-  function calcStreak(log) {
-    const counts = log.dailyCounts || {};
-    const today = todayStr();
-    const yest = addDaysStr(-1);
-    let curDate = counts[today] > 0 ? today : (counts[yest] > 0 ? yest : null);
-    if (!curDate) return 0;
-    let streak = 0;
-    let d = new Date(curDate + 'T00:00:00');
-    while (true) {
-      const k = d.toISOString().slice(0, 10);
-      if ((counts[k] || 0) > 0) {
-        streak++;
-        d.setDate(d.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-    return streak;
-  }
+  // calcStreak defined in SHARED CORE
 
   function recordStudyActivity(amount = 1) {
     const t = todayStr();
-    if (!state.studyLog.dailyCounts) state.studyLog.dailyCounts = {};
-    state.studyLog.dailyCounts[t] = (state.studyLog.dailyCounts[t] || 0) + amount;
-    state.studyLog.lastStudyDate = t;
-    state.studyLog.streak = calcStreak(state.studyLog);
-    // Keep last 90 days only
-    const keys = Object.keys(state.studyLog.dailyCounts).sort();
-    if (keys.length > 90) {
-      keys.slice(0, keys.length - 90).forEach(k => delete state.studyLog.dailyCounts[k]);
-    }
-    try { localStorage.setItem(KEYS.STUDY_LOG, JSON.stringify(state.studyLog)); } catch {}
+    const latest = safeStorageGet(KEYS.STUDY_LOG, null, true);
+    const mergedCounts = {
+      ...(state.studyLog?.dailyCounts || {}),
+      ...(latest?.dailyCounts || {})
+    };
+    const prevToday = Math.max(Number(state.studyLog?.dailyCounts?.[t] || 0), Number(latest?.dailyCounts?.[t] || 0));
+    mergedCounts[t] = prevToday + amount;
+    pruneStudyLog(mergedCounts, 90);
+    state.studyLog = {
+      dailyCounts: mergedCounts,
+      lastStudyDate: t,
+      streak: calcStreak(mergedCounts)
+    };
+    safeStorageSet(KEYS.STUDY_LOG, state.studyLog, { silent: true });
     renderStudyStrip();
   }
 
@@ -4522,6 +4826,18 @@ Rules:
   }
 
   function recordUsage(featureKey, usageMeta) {
+    const latestRaw = safeStorageGet(KEYS.USAGE, null, true);
+    if (latestRaw && typeof latestRaw === 'object') {
+      const baseU = defaultUsage();
+      state.usage = {
+        ...baseU,
+        ...latestRaw,
+        today: { ...baseU.today, ...(latestRaw.today || {}) },
+        allTime: { ...baseU.allTime, ...(latestRaw.allTime || {}) },
+        byFeature: { ...baseU.byFeature, ...(latestRaw.byFeature || {}) },
+        recentMinute: Array.isArray(latestRaw.recentMinute) ? latestRaw.recentMinute : []
+      };
+    }
     if (state.usage.todayDate !== todayStr()) {
       state.usage.todayDate = todayStr();
       state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
@@ -4545,7 +4861,7 @@ Rules:
     pruneRecentMinute();
     state.usage.recentMinute.push({ ts: Date.now(), inTok });
 
-    localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+    safeStorageSet(KEYS.USAGE, state.usage, { silent: true });
     recordStudyActivity(1);
     markDataUpdated();
     updateStatusUI();
@@ -4570,7 +4886,7 @@ Rules:
     if (state.usage.todayDate !== todayStr()) {
       state.usage.todayDate = todayStr();
       state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
-      localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+      safeStorageSet(KEYS.USAGE, state.usage);
     }
     const rpd = Math.max(1, Number(state.prefs.limitRpd || 500));
     const todayReqs = state.usage.today.reqs;
@@ -4687,11 +5003,14 @@ Rules:
 
     const tbody = $('stBreakdownBody');
     tbody.innerHTML = '';
-    Object.keys(FEATURE_LABELS).forEach(k => {
-      const f = u.byFeature[k] || { reqs: 0, inTok: 0, outTok: 0 };
+    const knownKeys = Object.keys(FEATURE_LABELS);
+    const extraKeys = Object.keys(u.byFeature || {}).filter(k => !FEATURE_LABELS[k]);
+    [...knownKeys, ...extraKeys].forEach(k => {
+      const f = (u.byFeature && u.byFeature[k]) || { reqs: 0, inTok: 0, outTok: 0 };
+      const label = FEATURE_LABELS[k] ? escapeHtml(FEATURE_LABELS[k]) : `その他（${escapeHtml(k)}）`;
       const tr = document.createElement('tr');
       tr.innerHTML = `
-        <td>${FEATURE_LABELS[k]}</td>
+        <td>${label}</td>
         <td class="num">${fmtNum(f.reqs)}</td>
         <td class="num">${fmtNum(f.inTok)}</td>
         <td class="num">${fmtNum(f.outTok)}</td>
@@ -4709,13 +5028,13 @@ Rules:
     if (!(await lfConfirm('本日のカウントをリセットしますか？'))) return;
     state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
     state.usage.recentMinute = [];
-    localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+    safeStorageSet(KEYS.USAGE, state.usage);
     updateStatusUI(); renderUsageModal(); showToast('本日のカウントをリセットしました');
   });
   $('btnResetAllUsage').addEventListener('click', async () => {
     if (!(await lfConfirm('全期間の累計をリセットしますか？'))) return;
     state.usage = defaultUsage();
-    localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+    safeStorageSet(KEYS.USAGE, state.usage);
     updateStatusUI(); renderUsageModal(); showToast('累計統計をリセットしました');
   });
 
@@ -4726,7 +5045,7 @@ Rules:
   $('btnTheme').addEventListener('click', () => {
     const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
     document.documentElement.setAttribute('data-theme', next);
-    localStorage.setItem(KEYS.THEME, next);
+    safeStorageSet(KEYS.THEME, next);
   });
 
   let shadowTimer = null;
@@ -4735,8 +5054,9 @@ Rules:
     if (shadowTimer) { clearTimeout(shadowTimer); shadowTimer = null; }
     if (alsoStopSpeech) stopSpeech();
     if ($('btnShadowPlay')) $('btnShadowPlay').style.display = 'inline-flex';
+    if ($('btnShadowPausePlay')) $('btnShadowPausePlay').style.display = 'inline-flex';
     if ($('btnShadowStop')) $('btnShadowStop').style.display = 'none';
-    document.querySelectorAll('.slash-chunk-row.speaking').forEach(el => el.classList.remove('speaking'));
+    document.querySelectorAll('.slash-chunk-row.speaking, .slash-chip.speaking').forEach(el => el.classList.remove('speaking'));
   }
 
   function switchView(viewName) {
@@ -4806,7 +5126,7 @@ Rules:
     const idx = rates.findIndex(x => Math.abs(x - cur) < 0.05);
     const next = rates[(idx + 1) % rates.length];
     state.prefs.ttsRate = next;
-    try { localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    savePrefsWithMerge();
     updateStatusUI();
     showToast(`🔊 読み上げ速度を ${next}x に変更しました`);
   });
@@ -4907,6 +5227,7 @@ Rules:
           return;
         }
         showToast(`⚠️ 音声エラー: ${errCode}`);
+        if (mySeq === ttsSpeakSeq && typeof opts.onError === 'function') opts.onError(errCode);
       };
 
       try {
@@ -4916,6 +5237,7 @@ Rules:
           ttsSpeakTimer = setTimeout(() => runSpeak(false), 120);
         } else {
           showToast('⚠️ 音声の再生に失敗しました');
+          if (mySeq === ttsSpeakSeq && typeof opts.onError === 'function') opts.onError('speak_failed');
         }
       }
     };
@@ -4960,75 +5282,10 @@ Rules:
       .replace(/'/g, '&apos;');
   }
 
-  function extractBalancedJson(text) {
-    const startObj = text.indexOf('{');
-    const startArr = text.indexOf('[');
-    let start = -1;
-    if (startObj >= 0 && startArr >= 0) start = Math.min(startObj, startArr);
-    else start = Math.max(startObj, startArr);
-    if (start < 0) return null;
-
-    const openCh = text[start];
-    const closeCh = openCh === '{' ? '}' : ']';
-    let depth = 0;
-    let inStr = false;
-    let esc = false;
-
-    for (let i = start; i < text.length; i++) {
-      const ch = text[i];
-      if (inStr) {
-        if (esc) { esc = false; }
-        else if (ch === '\\') { esc = true; }
-        else if (ch === '"') { inStr = false; }
-      } else {
-        if (ch === '"') { inStr = true; }
-        else if (ch === openCh) { depth++; }
-        else if (ch === closeCh) {
-          depth--;
-          if (depth === 0) return text.slice(start, i + 1);
-        }
-      }
-    }
-    return null;
-  }
-
-  function tryJsonParseWithCleanup(candidate) {
-    if (!candidate) return null;
-    try { return JSON.parse(candidate); } catch {}
-    // Strip illegal raw control chars except \t, \n, \r and trailing commas before } or ]
-    const cleaned = candidate
-      .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g, '')
-      .replace(/,\s*([}\]])/g, '$1');
-    try { return JSON.parse(cleaned); } catch {}
-    return null;
-  }
-
-  function parseGeminiJson(rawText) {
-    const raw = String(rawText || '').trim();
-    if (!raw) throw new Error('Empty AI response');
-
-    // 1. Direct parse
-    const direct = tryJsonParseWithCleanup(raw);
-    if (direct !== null) return direct;
-
-    // 2. Extract fenced code blocks (```json ... ``` or ``` ... ```)
-    const fenceRegex = /```(?:json)?\s*([\s\S]*?)```/gi;
-    let m;
-    while ((m = fenceRegex.exec(raw)) !== null) {
-      const parsed = tryJsonParseWithCleanup((m[1] || '').trim());
-      if (parsed !== null) return parsed;
-    }
-
-    // 3. Extract outermost balanced JSON object/array
-    const balanced = extractBalancedJson(raw);
-    const parsedBalanced = tryJsonParseWithCleanup(balanced);
-    if (parsedBalanced !== null) return parsedBalanced;
-
-    throw new Error('JSON parse failed');
-  }
+  // parseGeminiJson defined in SHARED CORE
 
   // ===== Gemini API Helper =====
-  async function callGemini(partsOrPrompt, expectJson = true, featureKey = null, systemInstructionText = null) {
+  async function callGemini(partsOrPrompt, expectJson = true, featureKey = null, systemInstructionText = null, opts = {}) {
     const apiKey = getApiKey();
     if (!apiKey) {
       openSettings();
@@ -5037,6 +5294,8 @@ Rules:
     const model = getActiveModel();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
 
+    const isLongTask = featureKey === 'pdfDocx' || Array.isArray(partsOrPrompt) || (typeof partsOrPrompt === 'string' && partsOrPrompt.length > 4000);
+    const timeoutMs = Number(opts.timeoutMs || (isLongTask ? 120000 : 60000));
     const parts = Array.isArray(partsOrPrompt) ? partsOrPrompt : [{ text: partsOrPrompt }];
     const body = {
       ...(systemInstructionText ? { systemInstruction: { parts: [{ text: systemInstructionText }] } } : {}),
@@ -5048,18 +5307,39 @@ Rules:
       }
     };
 
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(body)
-    });
+    const { controller, cleanup } = createManagedAbort(timeoutMs);
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+    } catch (err) {
+      cleanup();
+      if (err && err.name === 'AbortError') {
+        if (controller._abortReason === 'timeout') {
+          throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
+        }
+        throw new Error('処理を中止しました。');
+      }
+      throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
+    }
 
-    const data = await res.json().catch(() => ({}));
+    let data;
+    try {
+      data = await res.json().catch(() => ({}));
+    } finally {
+      cleanup();
+    }
+
     if (!res.ok) {
       const msg = data?.error?.message || `HTTP ${res.status}`;
       if (res.status === 400 || res.status === 403) throw new Error(`APIキーまたはリクエストエラー: ${msg}`);
       if (res.status === 404) throw new Error(`モデル「${model}」が見つかりません。設定でモデルを変更してください。`);
       if (res.status === 429) throw new Error(`利用上限（レート制限）に達しました。少し待ってから再試行してください。`);
+      if (res.status >= 500) throw new Error(`Geminiサーバーエラー (${res.status}): 時間をおいて再試行してください。`);
       throw new Error(`APIエラー: ${msg}`);
     }
 
@@ -5092,7 +5372,7 @@ Rules:
     }
   }
 
-  async function callGeminiChat(systemText, messages, featureKey = 'qa') {
+  async function callGeminiChat(systemText, messages, featureKey = 'qa', opts = {}) {
     const apiKey = getApiKey();
     if (!apiKey) {
       openSettings();
@@ -5100,6 +5380,7 @@ Rules:
     }
     const model = getActiveModel();
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const timeoutMs = Number(opts.timeoutMs || 60000);
 
     const contents = messages.map(m => ({
       role: m.role === 'user' ? 'user' : 'model',
@@ -5113,18 +5394,39 @@ Rules:
       generationConfig: { temperature: 0.35 }
     };
 
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-      body: JSON.stringify(body)
-    });
+    const { controller, cleanup } = createManagedAbort(timeoutMs);
+    let res;
+    try {
+      res = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+        body: JSON.stringify(body),
+        signal: controller.signal
+      });
+    } catch (err) {
+      cleanup();
+      if (err && err.name === 'AbortError') {
+        if (controller._abortReason === 'timeout') {
+          throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
+        }
+        throw new Error('処理を中止しました。');
+      }
+      throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
+    }
 
-    const data = await res.json().catch(() => ({}));
+    let data;
+    try {
+      data = await res.json().catch(() => ({}));
+    } finally {
+      cleanup();
+    }
+
     if (!res.ok) {
       const msg = data?.error?.message || `HTTP ${res.status}`;
       if (res.status === 400 || res.status === 403) throw new Error(`APIキーまたはリクエストエラー: ${msg}`);
       if (res.status === 404) throw new Error(`モデル「${model}」が見つかりません。設定でモデルを変更してください。`);
       if (res.status === 429) throw new Error(`利用上限（レート制限）に達しました。少し待ってから再試行してください。`);
+      if (res.status >= 500) throw new Error(`Geminiサーバーエラー (${res.status}): 時間をおいて再試行してください。`);
       throw new Error(`APIエラー: ${msg}`);
     }
 
@@ -5169,13 +5471,13 @@ Rules:
 
   $('fileOutputMode').addEventListener('change', (e) => {
     state.prefs.fileOutputMode = e.target.value === 'bilingual' ? 'bilingual' : 'translated';
-    try { localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    savePrefsWithMerge();
     markDataUpdated();
   });
 
   $('chkPptNotes').addEventListener('change', (e) => {
     state.prefs.pptTranslateNotes = !!e.target.checked;
-    try { localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    savePrefsWithMerge();
     markDataUpdated();
   });
 
@@ -5281,7 +5583,10 @@ Rules:
     if (f) handleImageFile(f);
     e.target.value = '';
   });
-  $('sourceText').addEventListener('paste', e => {
+  document.addEventListener('paste', e => {
+    const transView = $('view-translate');
+    if (!transView || !transView.classList.contains('active')) return;
+    if (document.querySelector('.modal-backdrop.show')) return;
     const items = e.clipboardData?.items;
     if (!items) return;
     for (const it of items) {
@@ -5290,6 +5595,7 @@ Rules:
         if (f) {
           e.preventDefault();
           handleImageFile(f);
+          showToast('🖼️ 画像を貼り付けました');
           break;
         }
       }
@@ -7031,16 +7337,18 @@ ${pinRule}
     stopShadowing(true);
   });
 
-  $('btnShadowPlay').addEventListener('click', () => {
+  function startSlashSequentialPlay(withRepeatPause = false) {
     const d = state.lastSlashData;
     if (!d || !Array.isArray(d.chunks) || d.chunks.length === 0) return;
     if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
     stopShadowing(true);
     state.shadowStopFlag = false;
     $('btnShadowPlay').style.display = 'none';
+    if ($('btnShadowPausePlay')) $('btnShadowPausePlay').style.display = 'none';
     $('btnShadowStop').style.display = 'inline-flex';
 
     const rows = Array.from($('slashChunkList').querySelectorAll('.slash-chunk-row'));
+    const chips = Array.from($('slashFullBox').querySelectorAll('.slash-chip'));
     let idx = 0;
     const playNext = () => {
       if (state.shadowStopFlag || idx >= d.chunks.length) {
@@ -7048,20 +7356,27 @@ ${pinRule}
         return;
       }
       rows.forEach((el, i) => el.classList.toggle('speaking', i === idx));
+      chips.forEach((el, i) => el.classList.toggle('speaking', i === idx));
       if (rows[idx]) rows[idx].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       const ch = d.chunks[idx];
+      const pauseMs = withRepeatPause
+        ? Math.min(3000, Math.max(1500, Math.round((ch.text || '').length * 45 + 1000)))
+        : 450;
       idx++;
       speakText(ch.text, d.lang || 'en', () => {
         if (!state.shadowStopFlag) {
           shadowTimer = setTimeout(() => {
             shadowTimer = null;
             playNext();
-          }, 450);
+          }, pauseMs);
         }
-      }, { fromShadowing: true });
+      }, { fromShadowing: true, onError: () => stopShadowing(false) });
     };
     playNext();
-  });
+  }
+
+  $('btnShadowPlay').addEventListener('click', () => startSlashSequentialPlay(false));
+  $('btnShadowPausePlay').addEventListener('click', () => startSlashSequentialPlay(true));
 
   $('btnSlashRead').addEventListener('click', async () => {
     const r = state.lastResult;
@@ -7113,8 +7428,24 @@ ${targetText.slice(0, 2500)}
   function renderSlashReading(data) {
     const fullBox = $('slashFullBox');
     fullBox.innerHTML = (data.chunks || []).map((c, idx) =>
-      `<span>${escapeHtml(c.text)}</span>${idx < data.chunks.length - 1 ? '<span class="slash-sep">/</span>' : ''}`
+      `<span class="slash-chip" data-chunk-idx="${idx}" title="クリックでこのチャンクを発音">${escapeHtml(c.text)}</span>${idx < data.chunks.length - 1 ? '<span class="slash-sep">/</span>' : ''}`
     ).join('');
+    fullBox.querySelectorAll('.slash-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        const cIdx = Number(chip.dataset.chunkIdx);
+        const ch = (data.chunks || [])[cIdx];
+        if (!ch) return;
+        stopShadowing(true);
+        const rows = Array.from($('slashChunkList').querySelectorAll('.slash-chunk-row'));
+        fullBox.querySelectorAll('.slash-chip').forEach((el, i) => el.classList.toggle('speaking', i === cIdx));
+        rows.forEach((el, i) => el.classList.toggle('speaking', i === cIdx));
+        const clearSpeaking = () => {
+          chip.classList.remove('speaking');
+          if (rows[cIdx]) rows[cIdx].classList.remove('speaking');
+        };
+        speakText(ch.text, data.lang || 'en', clearSpeaking, { onError: clearSpeaking });
+      });
+    });
 
     const listEl = $('slashChunkList');
     listEl.innerHTML = '';
@@ -7352,7 +7683,7 @@ ${targetText.slice(0, 2500)}
 
   function toggleZhScript() {
     state.prefs.zhScript = isTradZhMode() ? 'simp' : 'trad';
-    try { localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs)); } catch {}
+    savePrefsWithMerge();
     markDataUpdated();
     updateZhScriptToggleUI();
     if (state.currentEdict) {
@@ -7452,7 +7783,7 @@ ${targetText.slice(0, 2500)}
     const pinned = state.edictCache.filter(x => x.pinned).sort((a, b) => (b.ts || 0) - (a.ts || 0));
     const recent = state.edictCache.filter(x => !x.pinned).sort((a, b) => (b.ts || 0) - (a.ts || 0)).slice(0, 35);
     state.edictCache = [...pinned, ...recent];
-    localStorage.setItem(KEYS.EDICT_CACHE, JSON.stringify(state.edictCache));
+    safeStorageSet(KEYS.EDICT_CACHE, state.edictCache);
     markDataUpdated();
     renderEdictChips();
   }
@@ -8791,6 +9122,81 @@ Return ONLY valid JSON in this exact structure:
       exEl.appendChild(row);
     });
 
+    // Phase 2 (B-2): Always-visible Collocations & Synonym Nuance Contrast in Basic tab
+    const basicColSec = $('edBasicColSec');
+    const basicColEl = $('edBasicCollocations');
+    if (basicColSec && basicColEl) {
+      basicColEl.innerHTML = '';
+      const cols = Array.isArray(d.collocations) ? d.collocations.slice(0, 5) : [];
+      if (cols.length > 0) {
+        basicColSec.style.display = 'block';
+        cols.forEach(c => {
+          if (!c || !c.phrase) return;
+          const item = document.createElement('div');
+          item.className = 'ed-quick-col-item';
+          const already = state.dictionary.some(x => x.word.toLowerCase() === String(c.phrase).toLowerCase());
+          item.innerHTML = `
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:0.88rem;">${escapeHtml(fmt(c.phrase))}</div>
+              ${c.reading && showPinyinEnabled() ? `<div style="font-size:0.74rem; color:var(--primary);">${escapeHtml(c.reading)}</div>` : ''}
+              <div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(c.meaning || '')}</div>
+              ${c.example ? `<div style="font-size:0.75rem; color:var(--text-muted); margin-top:2px;">${escapeHtml(fmt(c.example))}</div>` : ''}
+            </div>
+            <div style="display:flex; gap:4px; flex-shrink:0;">
+              <button class="mini-btn btn-bc-spk" title="発音">🔊</button>
+              <button class="mini-btn btn-bc-save" title="My辞書へ1タップ登録">${already ? '✓済' : '＋My辞書'}</button>
+            </div>`;
+          item.querySelector('.btn-bc-spk').addEventListener('click', () => speakText(c.phrase, isZh ? getZhSpeakLocale() : 'en-US'));
+          const saveBtn = item.querySelector('.btn-bc-save');
+          saveBtn.addEventListener('click', () => {
+            const added = addToDictionary({
+              word: c.phrase,
+              reading: c.reading || '',
+              lang: isZh ? 'zh' : 'en',
+              meaning: c.meaning || '',
+              example: c.example || '',
+              tags: ['コロケーション']
+            });
+            if (added) saveBtn.textContent = '✓済';
+          });
+          basicColEl.appendChild(item);
+        });
+      } else {
+        basicColSec.style.display = 'none';
+      }
+    }
+
+    const basicSynSec = $('edBasicSynSec');
+    const basicSynEl = $('edBasicSynonyms');
+    if (basicSynSec && basicSynEl) {
+      basicSynEl.innerHTML = '';
+      const syns = Array.isArray(d.synonyms) ? d.synonyms.slice(0, 4) : [];
+      if (syns.length > 0) {
+        basicSynSec.style.display = 'block';
+        syns.forEach(s => {
+          if (!s || !s.word) return;
+          const jumpWord = extractJumpTerm(s.word);
+          const item = document.createElement('div');
+          item.className = 'ed-quick-syn-item';
+          item.innerHTML = `
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:3px; flex-wrap:wrap;">
+              <button class="jump-word-btn" title="「${escapeHtml(jumpWord)}」を辞書で引く">📖 ${escapeHtml(fmt(s.word))}</button>
+              <div style="display:flex; gap:4px;">
+                <button class="mini-btn btn-bs-cmp" title="2語徹底比較">⚖️比較</button>
+                <button class="mini-btn btn-bs-spk" title="発音">🔊</button>
+              </div>
+            </div>
+            <div>${escapeHtml(s.nuance || s.diff || '')}</div>`;
+          item.querySelector('.jump-word-btn').addEventListener('click', () => jumpToEdict(jumpWord));
+          item.querySelector('.btn-bs-cmp').addEventListener('click', () => jumpToCompare(d.headword, jumpWord));
+          item.querySelector('.btn-bs-spk').addEventListener('click', () => speakText(jumpWord, isZh ? getZhSpeakLocale() : 'en-US'));
+          basicSynEl.appendChild(item);
+        });
+      } else {
+        basicSynSec.style.display = 'none';
+      }
+    }
+
     // Synonyms (with 1-tap Jump & Speak)
     const synEl = $('edSynonyms');
     synEl.innerHTML = '';
@@ -8806,7 +9212,7 @@ Return ONLY valid JSON in this exact structure:
             <button class="mini-btn btn-syn-spk" title="発音">🔊</button>
           </div>
         </div>
-        <div>${escapeHtml(s.diff)}</div>`;
+        <div>${escapeHtml(s.nuance || s.diff || '')}</div>`;
       li.querySelector('.jump-word-btn').addEventListener('click', () => jumpToEdict(jumpWord));
       li.querySelector('.btn-syn-cmp').addEventListener('click', () => jumpToCompare(d.headword, jumpWord));
       li.querySelector('.btn-syn-spk').addEventListener('click', () => speakText(jumpWord, isZh ? getZhSpeakLocale() : 'en-US'));
@@ -9140,9 +9546,10 @@ Return ONLY valid JSON in this exact structure:
       return;
     }
     filtered.forEach(f => {
-      const catInfo = CORR_CATEGORIES[f.category] || CORR_CATEGORIES.correctness;
+      const catKey = safeCssToken(f.category, 'correctness');
+      const catInfo = CORR_CATEGORIES[catKey] || CORR_CATEGORIES.correctness;
       const li = document.createElement('li');
-      li.className = `fix-item cat-${f.category}`;
+      li.className = `fix-item cat-${catKey}`;
       const diffLine = (f.before || f.after)
         ? `<div class="fix-diff-inline">
             ${f.before ? `<span class="diff-del">${escapeHtml(f.before)}</span>` : ''}
@@ -9151,7 +9558,7 @@ Return ONLY valid JSON in this exact structure:
            </div>`
         : (f.point ? `<strong style="display:block; margin-bottom:3px;">${escapeHtml(f.point)}</strong>` : '');
       li.innerHTML = `
-        <span class="fix-cat-badge cat-${f.category}">${catInfo.label}</span>
+        <span class="fix-cat-badge cat-${catKey}">${escapeHtml(catInfo.label)}</span>
         ${diffLine}
         <div style="font-size:0.86rem; line-height:1.6;">${escapeHtml(f.reason || '')}</div>
       `;
@@ -9771,7 +10178,7 @@ ${text}
       fixesCount: (json.fixes || []).length
     });
     if (state.corrHistory.length > 30) state.corrHistory = state.corrHistory.slice(0, 30);
-    try { localStorage.setItem(KEYS.CORR_HISTORY, JSON.stringify(state.corrHistory)); } catch {}
+    safeStorageSet(KEYS.CORR_HISTORY, state.corrHistory);
     markDataUpdated();
     renderCorrHistoryPanel();
   }
@@ -9818,8 +10225,8 @@ ${text}
       row.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; margin-bottom:3px; flex-wrap:wrap;">
           <div style="display:flex; gap:5px; align-items:center;">
-            <span class="lang-tag">${(h.lang || 'en').toUpperCase()}</span>
-            <span class="srs-tag">スコア: ${h.score ?? '-'}</span>
+            <span class="lang-tag">${escapeHtml((h.lang || 'en').toUpperCase())}</span>
+            <span class="srs-tag">スコア: ${escapeHtml(h.score ?? '-')}</span>
             <span style="font-size:0.72rem; color:var(--text-muted);">${escapeHtml(h.ts || '')}</span>
           </div>
           <span style="font-size:0.72rem; color:var(--primary); font-weight:700;">タップで復元</span>
@@ -9849,16 +10256,31 @@ ${text}
   $('btnClearCorrHist').addEventListener('click', async () => {
     if (!(await lfConfirm('作文添削の履歴と弱点データをすべてクリアしますか？'))) return;
     state.corrHistory = [];
-    try { localStorage.setItem(KEYS.CORR_HISTORY, '[]'); } catch {}
+    safeStorageSet(KEYS.CORR_HISTORY, []);
     renderCorrHistoryPanel();
     showToast('添削履歴をクリアしました');
   });
 
   // ===== 4. My Dictionary & SRS Logic =====
-  function saveDictionary() {
-    localStorage.setItem(KEYS.DICT, JSON.stringify(state.dictionary));
-    markDataUpdated();
+  function saveDictionary(opts = {}) {
+    const deletedSet = new Set(Array.isArray(opts.deletedIds) ? opts.deletedIds : []);
+    const latest = safeStorageGet(KEYS.DICT, null, true);
+    if (Array.isArray(latest) && !opts.skipMerge) {
+      const existingIds = new Set(state.dictionary.map(d => d.id).filter(Boolean));
+      const existingWords = new Set(state.dictionary.map(d => String(d.word || '').toLowerCase()));
+      const externalAdds = latest.filter(d =>
+        d && d.word &&
+        (!d.id || (!existingIds.has(d.id) && !deletedSet.has(d.id))) &&
+        !existingWords.has(String(d.word).toLowerCase())
+      );
+      if (externalAdds.length > 0) {
+        state.dictionary = [...externalAdds, ...state.dictionary];
+      }
+    }
+    const ok = safeStorageSet(KEYS.DICT, state.dictionary);
+    if (ok) markDataUpdated();
     updateStatusUI();
+    return ok;
   }
 
   function addToDictionary(entry, silent = false) {
@@ -9955,8 +10377,8 @@ ${text}
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:5px;">
           <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
-            <span class="lang-tag">${item.lang.toUpperCase()}</span>
-            <span class="srs-tag ${due ? 'due' : ''}">Lv.${item.srsLevel} ${due ? '🔥復習' : item.nextReview.slice(5)}</span>
+            <span class="lang-tag">${escapeHtml((item.lang || 'en').toUpperCase())}</span>
+            <span class="srs-tag ${due ? 'due' : ''}">Lv.${Number(item.srsLevel || 0)} ${due ? '🔥復習' : escapeHtml(String(item.nextReview || '').slice(5))}</span>
             ${item.autoAdded ? '<span class="auto-tag">自動</span>' : ''}
           </div>
           <div style="display:flex; gap:4px;">
@@ -9986,7 +10408,7 @@ ${text}
       card.querySelector('.btn-d-del').addEventListener('click', async () => {
         if (!(await lfConfirm(`「${item.word}」を削除しますか？`))) return;
         state.dictionary = state.dictionary.filter(d => d.id !== item.id);
-        saveDictionary();
+        saveDictionary({ deletedIds: [item.id] });
         renderDictionary();
       });
       container.appendChild(card);
@@ -10354,7 +10776,7 @@ ${wordsText}`;
     $('quizProgress').textContent = `⚡ 瞬間作文 ${state.writingIndex + 1} / ${items.length}`;
     $('quizBody').innerHTML = `
       <div style="display:flex; gap:6px; align-items:center; margin-bottom:8px; flex-wrap:wrap;">
-        <span class="lang-tag">${(it.lang || 'en').toUpperCase()}</span>
+        <span class="lang-tag">${escapeHtml((it.lang || 'en').toUpperCase())}</span>
         <span class="badge-level">必須語: ${escapeHtml(it.targetWord)}</span>
       </div>
       <div class="quiz-q">${escapeHtml(it.jpPrompt)}</div>
@@ -10558,7 +10980,7 @@ ${wordsText}`;
 
   // ===== 5. Glossary Logic =====
   function saveGlossary() {
-    localStorage.setItem(KEYS.GLOSSARY, JSON.stringify(state.glossary));
+    safeStorageSet(KEYS.GLOSSARY, state.glossary);
     markDataUpdated();
     updateStatusUI();
   }
@@ -10957,7 +11379,7 @@ ${pairSample}
       timestamp: new Date().toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
     });
     if (state.history.length > 200) state.history = state.history.slice(0, 200);
-    try { localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history)); } catch {}
+    safeStorageSet(KEYS.HISTORY, state.history);
     markDataUpdated();
   }
 
@@ -10974,7 +11396,7 @@ ${pairSample}
       div.className = 'history-item';
       div.innerHTML = `
         <div class="history-meta">
-          <span>${(h.detectedLang || 'auto').toUpperCase()} → ${(h.tgtLang || '').toUpperCase()} ・ ${escapeHtml(h.timestamp || '')}</span>
+          <span>${escapeHtml((h.detectedLang || 'auto').toUpperCase())} → ${escapeHtml((h.tgtLang || '').toUpperCase())} ・ ${escapeHtml(h.timestamp || '')}</span>
           <div style="display:flex; align-items:center; gap:6px;">
             <span style="color:var(--primary); font-weight:700;">復元</span>
             <button type="button" class="mini-btn btn-hist-del" style="color:var(--danger); padding:1px 6px;" title="この履歴を削除">🗑</button>
@@ -10988,7 +11410,7 @@ ${pairSample}
       div.querySelector('.btn-hist-del').addEventListener('click', (e) => {
         e.stopPropagation();
         state.history.splice(idx, 1);
-        try { localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history)); } catch {}
+        safeStorageSet(KEYS.HISTORY, state.history);
         markDataUpdated();
         renderHistory();
         showToast('履歴を1件削除しました');
@@ -11013,7 +11435,7 @@ ${pairSample}
   $('btnClearHistory').addEventListener('click', async () => {
     if (!(await lfConfirm('翻訳履歴をすべて削除しますか？'))) return;
     state.history = [];
-    localStorage.setItem(KEYS.HISTORY, '[]');
+    safeStorageSet(KEYS.HISTORY, []);
     renderHistory();
   });
 
@@ -11033,6 +11455,7 @@ ${pairSample}
     $('limitTpmInput').value = state.prefs.limitTpm || 250000;
     if ($('ttsRateSelect')) $('ttsRateSelect').value = String(state.prefs.ttsRate || 1);
     if ($('dailyGoalInput')) $('dailyGoalInput').value = state.prefs.dailyGoal || 10;
+    if ($('drillFlowUrlInput')) $('drillFlowUrlInput').value = state.prefs.drillFlowUrl || '../DrillFlow/';
     $('pasteJsonBox').style.display = 'none';
 
     updateSyncStatusUI();
@@ -11057,9 +11480,9 @@ ${pairSample}
   });
 
   $('btnSaveSettings').addEventListener('click', () => {
-    localStorage.setItem(KEYS.API_KEY, $('apiKeyInput').value.trim());
-    localStorage.setItem(KEYS.MODEL, $('modelSelect').value);
-    localStorage.setItem(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
+    safeStorageSet(KEYS.API_KEY, $('apiKeyInput').value.trim());
+    safeStorageSet(KEYS.MODEL, $('modelSelect').value);
+    safeStorageSet(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
 
     state.prefs = {
       ...defaultPrefs(),
@@ -11071,12 +11494,14 @@ ${pairSample}
       limitTpm: Math.max(1000, Number($('limitTpmInput').value) || 250000),
       ttsRate: Number($('ttsRateSelect')?.value || 1.0),
       dailyGoal: Math.max(1, Number($('dailyGoalInput')?.value || 10)),
-      showStudyStrip: $('chkShowStudyStrip') ? $('chkShowStudyStrip').checked : true
+      showStudyStrip: $('chkShowStudyStrip') ? $('chkShowStudyStrip').checked : true,
+      drillFlowUrl: sanitizeAppUrl($('drillFlowUrlInput')?.value || state.prefs.drillFlowUrl || '../DrillFlow/', '../DrillFlow/')
     };
-    localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+    savePrefsWithMerge();
     markDataUpdated();
 
     updateStatusUI();
+    updateDfDueBadge();
     if (state.lastResult) renderTranslationResult();
     if (state.currentEdict) {
       if (state.currentEdict.isCompare) renderCompareResult(state.currentEdict.data, state.currentEdict.lookupCount || 1);
@@ -11088,9 +11513,9 @@ ${pairSample}
   });
 
   $('btnTestApi').addEventListener('click', async () => {
-    localStorage.setItem(KEYS.API_KEY, $('apiKeyInput').value.trim());
-    localStorage.setItem(KEYS.MODEL, $('modelSelect').value);
-    localStorage.setItem(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
+    safeStorageSet(KEYS.API_KEY, $('apiKeyInput').value.trim());
+    safeStorageSet(KEYS.MODEL, $('modelSelect').value);
+    safeStorageSet(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
     updateStatusUI();
 
     const btn = $('btnTestApi');
@@ -11104,6 +11529,191 @@ ${pairSample}
       btn.disabled = false; btn.textContent = '接続テスト';
     }
   });
+
+  // ===== Phase 2: Cross-App Helpers (A-1 MyVocab Launch, A-2 DF Due Badge, A-3 Unified Bundle) =====
+  const DF_SHARED_KEYS = {
+    BANK: 'df_bank',
+    ATTEMPTS: 'df_attempts',
+    SCORE_HIST: 'df_score_history',
+    CONV_HIST: 'df_conv_history',
+    PREFS: 'df_prefs',
+    WEAK_PATTERNS: 'df_weak_patterns',
+    SYNC_META: 'df_sync_meta',
+    ROLLBACK: 'df_rollback_backup'
+  };
+
+  function getDrillFlowBaseUrl() {
+    return sanitizeAppUrl(state.prefs.drillFlowUrl || '../DrillFlow/', '../DrillFlow/');
+  }
+
+  function updateDfDueBadge() {
+    const badge = $('btnDfDueBadge');
+    if (!badge) return;
+    const bank = safeStorageGet(DF_SHARED_KEYS.BANK, [], true);
+    if (!Array.isArray(bank) || bank.length === 0) {
+      badge.style.display = 'none';
+      return;
+    }
+    const today = todayStr();
+    let dueCnt = 0;
+    bank.forEach(set => {
+      (set && Array.isArray(set.questions) ? set.questions : []).forEach(q => {
+        if (!q) return;
+        const isWrong = q.lastResult === 'wrong';
+        const isDueQ = q.lastResult && Number(q.srsLevel || 0) < 5 && (!q.nextReview || q.nextReview <= today);
+        if (isWrong || isDueQ) dueCnt++;
+      });
+    });
+    if (dueCnt <= 0) {
+      badge.style.display = 'none';
+      return;
+    }
+    const base = getDrillFlowBaseUrl();
+    const sep = base.includes('?') ? '&' : '?';
+    badge.href = `${base}${sep}tab=bank`;
+    badge.textContent = `🎯 DF復習 ${dueCnt}件`;
+    badge.style.display = 'inline-flex';
+  }
+
+  function launchDrillFlowMyVocab() {
+    const pool = getFilteredDict().filter(d => d && d.word && (d.lang === 'en' || /^[A-Za-z]/.test(d.word)));
+    if (pool.length === 0) {
+      showToast('DrillFlowで演習できる英語語彙がMy辞書にありません');
+      return;
+    }
+    const today = todayStr();
+    const due = pool.filter(d => Number(d.srsLevel || 0) < 5 && (!d.nextReview || d.nextReview <= today));
+    const unmastered = pool.filter(d => Number(d.srsLevel || 0) < 5 && !due.includes(d));
+    const rest = pool.filter(d => !due.includes(d) && !unmastered.includes(d));
+    const ordered = [...due, ...unmastered, ...rest];
+    const picked = ordered.slice(0, 10).map(d => d.word.trim()).filter(Boolean);
+    const base = getDrillFlowBaseUrl();
+    const sep = base.includes('?') ? '&' : '?';
+    const url = `${base}${sep}mode=myvocab&type=toeic&words=${encodeURIComponent(picked.join(','))}`;
+    window.open(url, '_blank', 'noopener');
+    showToast(`🎯 ${picked.length}語を DrillFlow へ送信しました`);
+  }
+
+  function buildLingoDrillBundlePayload() {
+    const nowIso = new Date().toISOString();
+    return {
+      app: 'LingoDrillBundle',
+      version: 1,
+      exportedAt: nowIso,
+      deviceHint: detectDeviceHint(),
+      lingoflow: buildBackupPayload(),
+      drillflow: {
+        app: 'DrillFlow',
+        syncVersion: 1,
+        exportedAt: nowIso,
+        deviceHint: detectDeviceHint(),
+        bank: safeStorageGet(DF_SHARED_KEYS.BANK, [], true),
+        attempts: safeStorageGet(DF_SHARED_KEYS.ATTEMPTS, [], true),
+        scoreHistory: safeStorageGet(DF_SHARED_KEYS.SCORE_HIST, [], true),
+        convHistory: safeStorageGet(DF_SHARED_KEYS.CONV_HIST, [], true),
+        prefs: safeStorageGet(DF_SHARED_KEYS.PREFS, {}, true),
+        weakPatterns: safeStorageGet(DF_SHARED_KEYS.WEAK_PATTERNS, { article: 0, preposition: 0, inflection: 0, other: 0 }, true),
+        syncMeta: safeStorageGet(DF_SHARED_KEYS.SYNC_META, {}, true)
+      }
+    };
+  }
+
+  function exportLingoDrillBundle() {
+    const payload = buildLingoDrillBundlePayload();
+    const fname = `lingoflow_drillflow_bundle_${todayStr()}.json`;
+    downloadJsonBlob(JSON.stringify(payload, null, 2), fname);
+    showToast('📦 LingoFlow + DrillFlow 統合バックアップを書き出しました');
+  }
+
+  async function applyLingoDrillBundle(bundle, options = {}) {
+    if (!bundle || typeof bundle !== 'object' || (!bundle.lingoflow && !bundle.drillflow)) {
+      throw new Error('統合バックアップの形式が不正です');
+    }
+    const ok = await lfConfirm(
+      `📦 LingoFlow + DrillFlow 統合バックアップ（${fmtDateTime(bundle.exportedAt)}）を読み込みます。
+` +
+      `両アプリのデータを一括復元します（APIキーは保持されます）。よろしいですか？`
+    );
+    if (!ok) { showToast('統合復元をキャンセルしました'); return false; }
+
+    // Save rollback snapshots for both apps before modifying anything
+    const lfRollback = buildBackupPayload();
+    const dfRollback = {
+      app: 'DrillFlow',
+      exportedAt: new Date().toISOString(),
+      bank: safeStorageGet(DF_SHARED_KEYS.BANK, [], true),
+      attempts: safeStorageGet(DF_SHARED_KEYS.ATTEMPTS, [], true),
+      scoreHistory: safeStorageGet(DF_SHARED_KEYS.SCORE_HIST, [], true),
+      convHistory: safeStorageGet(DF_SHARED_KEYS.CONV_HIST, [], true),
+      prefs: safeStorageGet(DF_SHARED_KEYS.PREFS, {}, true),
+      weakPatterns: safeStorageGet(DF_SHARED_KEYS.WEAK_PATTERNS, { article: 0, preposition: 0, inflection: 0, other: 0 }, true)
+    };
+    if (!safeStorageSet(KEYS.ROLLBACK_BACKUP, lfRollback, { silent: true }) ||
+        !safeStorageSet(DF_SHARED_KEYS.ROLLBACK, dfRollback, { silent: true })) {
+      throw new Error('復元前の退避バックアップ保存に失敗しました（容量不足）。復元を中断しました。');
+    }
+
+    // Restore LingoFlow part first using existing atomic importer (skipping duplicate rollback/timestamp prompts)
+    if (bundle.lingoflow && typeof bundle.lingoflow === 'object') {
+      const lfObj = { ...bundle.lingoflow, app: 'LingoFlow' };
+      await applyImportedJson(JSON.stringify(lfObj), { ...options, skipTimestampCheck: true, skipRollbackSave: true });
+    }
+
+    // Restore DrillFlow part atomically with rollback on failure
+    if (bundle.drillflow && typeof bundle.drillflow === 'object') {
+      const df = bundle.drillflow;
+      const dfSteps = [];
+      if (Array.isArray(df.bank)) dfSteps.push([DF_SHARED_KEYS.BANK, df.bank]);
+      if (Array.isArray(df.attempts)) dfSteps.push([DF_SHARED_KEYS.ATTEMPTS, df.attempts]);
+      if (Array.isArray(df.scoreHistory)) dfSteps.push([DF_SHARED_KEYS.SCORE_HIST, df.scoreHistory]);
+      if (Array.isArray(df.convHistory)) dfSteps.push([DF_SHARED_KEYS.CONV_HIST, df.convHistory]);
+      if (df.prefs && typeof df.prefs === 'object') dfSteps.push([DF_SHARED_KEYS.PREFS, df.prefs]);
+      if (df.weakPatterns && typeof df.weakPatterns === 'object') dfSteps.push([DF_SHARED_KEYS.WEAK_PATTERNS, df.weakPatterns]);
+      if (df.syncMeta && typeof df.syncMeta === 'object') dfSteps.push([DF_SHARED_KEYS.SYNC_META, df.syncMeta]);
+
+      let dfFailed = false;
+      for (const [k, v] of dfSteps) {
+        if (!safeStorageSet(k, v, { silent: true })) { dfFailed = true; break; }
+      }
+      if (dfFailed) {
+        safeStorageSet(DF_SHARED_KEYS.BANK, dfRollback.bank, { silent: true });
+        safeStorageSet(DF_SHARED_KEYS.ATTEMPTS, dfRollback.attempts, { silent: true });
+        safeStorageSet(DF_SHARED_KEYS.SCORE_HIST, dfRollback.scoreHistory, { silent: true });
+        safeStorageSet(DF_SHARED_KEYS.CONV_HIST, dfRollback.convHistory, { silent: true });
+        safeStorageSet(DF_SHARED_KEYS.PREFS, dfRollback.prefs, { silent: true });
+        safeStorageSet(DF_SHARED_KEYS.WEAK_PATTERNS, dfRollback.weakPatterns, { silent: true });
+        state.dictionary = lfRollback.dictionary;
+        state.edictCache = lfRollback.edictCache;
+        state.glossary = lfRollback.glossary;
+        state.history = lfRollback.history;
+        state.corrHistory = lfRollback.corrHistory;
+        state.studyLog = lfRollback.studyLog;
+        state.prefs = lfRollback.prefs;
+        state.usage = lfRollback.usage;
+        safeStorageSet(KEYS.DICT, state.dictionary, { silent: true });
+        safeStorageSet(KEYS.EDICT_CACHE, state.edictCache, { silent: true });
+        safeStorageSet(KEYS.GLOSSARY, state.glossary, { silent: true });
+        safeStorageSet(KEYS.HISTORY, state.history, { silent: true });
+        safeStorageSet(KEYS.CORR_HISTORY, state.corrHistory, { silent: true });
+        safeStorageSet(KEYS.STUDY_LOG, state.studyLog, { silent: true });
+        safeStorageSet(KEYS.PREFS, state.prefs, { silent: true });
+        safeStorageSet(KEYS.USAGE, state.usage, { silent: true });
+        syncPrefsUI();
+        updateSyncStatusUI();
+        updateDfDueBadge();
+        renderDictionary();
+        renderEdictChips();
+        renderGlossary();
+        renderHistory();
+        renderCorrHistoryPanel();
+        throw new Error('DrillFlowデータの復元途中で容量不足が発生したため、両アプリのデータをロールバックしました。');
+      }
+    }
+
+    updateDfDueBadge();
+    showToast('📦 LingoFlow + DrillFlow の統合バックアップを復元しました！');
+    return true;
+  }
 
   function buildBackupPayload() {
     const nowIso = new Date().toISOString();
@@ -11134,15 +11744,39 @@ ${pairSample}
     URL.revokeObjectURL(url);
   }
 
+  function syncPrefsUI() {
+    initTheme();
+    updateStatusUI();
+    renderStudyStrip();
+    syncLangUI();
+    syncFileBannerOptionsUI();
+    if (state.lastResult) renderTranslationResult();
+    if (state.currentEdict) {
+      if (state.currentEdict.isCompare) renderCompareResult(state.currentEdict.data, state.currentEdict.lookupCount || 1);
+      else if (state.edictJaMode === 'ja-zh' && state.currentEdict.jaZhData) renderEdictJaZhView(state.currentEdict);
+      else if (state.currentEdict.data) renderEdictResult(state.currentEdict.data, state.currentEdict.lookupCount || 1);
+    }
+    if ($('usageModal')?.classList.contains('show')) renderUsageModal();
+  }
+
   async function applyImportedJson(rawStr, options = {}) {
     const { skipTimestampCheck = false, skipRollbackSave = false, isSync = false } = options;
     const data = JSON.parse(rawStr);
-    if (!data || typeof data !== 'object') {
+    if (!data || typeof data !== 'object' || Array.isArray(data)) {
       throw new Error('無効なJSONデータです');
     }
-    const hasKnownKey = ['dictionary', 'edictCache', 'glossary', 'history', 'prefs', 'usage'].some(k => k in data);
-    if (!hasKnownKey) {
-      throw new Error('LingoFlowのバックアップデータではないようです');
+    if (data.app === 'LingoDrillBundle') {
+      return await applyLingoDrillBundle(data, options);
+    }
+    if (data.app !== undefined && data.app !== null && data.app !== '') {
+      if (data.app !== 'LingoFlow') {
+        throw new Error(`このファイルは「${data.app}」のデータです。LingoFlowには読み込めません。`);
+      }
+    } else {
+      const hasLfSpecificKey = ['dictionary', 'edictCache', 'glossary', 'history', 'corrHistory'].some(k => k in data);
+      if (!hasLfSpecificKey) {
+        throw new Error('LingoFlowのバックアップデータではないようです（固有キーが見つかりません）');
+      }
     }
 
     const incomingIso = data.exportedAt || data.lastUpdatedAt || null;
@@ -11164,54 +11798,52 @@ ${pairSample}
       }
     }
 
+    const rollbackSnapshot = buildBackupPayload();
     if (!skipRollbackSave) {
-      try {
-        localStorage.setItem(KEYS.ROLLBACK_BACKUP, JSON.stringify(buildBackupPayload()));
-      } catch (e) {
-        console.warn('Rollback backup skipped:', e);
+      const rbOk = safeStorageSet(KEYS.ROLLBACK_BACKUP, rollbackSnapshot, { silent: true });
+      if (!rbOk) {
+        throw new Error('復元前の退避バックアップ保存に失敗しました（保存容量不足の可能性があります）。復元を中断しました。');
       }
     }
 
+    const writeSteps = [];
     if (Array.isArray(data.dictionary)) {
-      state.dictionary = data.dictionary;
-      state.dictionary.forEach(d => {
-        if (typeof d.srsLevel !== 'number') d.srsLevel = d.mastered ? 5 : 0;
-        if (!d.nextReview) d.nextReview = todayStr();
-        if (!Array.isArray(d.tags)) d.tags = [];
-      });
-      localStorage.setItem(KEYS.DICT, JSON.stringify(state.dictionary));
+      const nextDict = data.dictionary.map(d => ({
+        ...d,
+        srsLevel: typeof d.srsLevel === 'number' ? d.srsLevel : (d.mastered ? 5 : 0),
+        nextReview: d.nextReview || todayStr(),
+        tags: Array.isArray(d.tags) ? d.tags : []
+      }));
+      writeSteps.push({ key: KEYS.DICT, val: nextDict, apply: () => { state.dictionary = nextDict; } });
     }
     if (Array.isArray(data.edictCache)) {
-      state.edictCache = data.edictCache;
-      state.edictCache.forEach(e => {
-        if (typeof e.lookupCount !== 'number') e.lookupCount = 1;
-        if (!Array.isArray(e.qaHistory)) e.qaHistory = [];
-      });
-      localStorage.setItem(KEYS.EDICT_CACHE, JSON.stringify(state.edictCache));
+      const nextCache = data.edictCache.map(e => ({
+        ...e,
+        lookupCount: typeof e.lookupCount === 'number' ? e.lookupCount : 1,
+        qaHistory: Array.isArray(e.qaHistory) ? e.qaHistory : []
+      }));
+      writeSteps.push({ key: KEYS.EDICT_CACHE, val: nextCache, apply: () => { state.edictCache = nextCache; } });
     }
     if (Array.isArray(data.glossary)) {
-      state.glossary = data.glossary;
-      localStorage.setItem(KEYS.GLOSSARY, JSON.stringify(state.glossary));
+      writeSteps.push({ key: KEYS.GLOSSARY, val: data.glossary, apply: () => { state.glossary = data.glossary; } });
     }
     if (Array.isArray(data.history)) {
-      state.history = data.history;
-      localStorage.setItem(KEYS.HISTORY, JSON.stringify(state.history));
+      writeSteps.push({ key: KEYS.HISTORY, val: data.history, apply: () => { state.history = data.history; } });
     }
     if (Array.isArray(data.corrHistory)) {
-      state.corrHistory = data.corrHistory;
-      localStorage.setItem(KEYS.CORR_HISTORY, JSON.stringify(state.corrHistory));
+      writeSteps.push({ key: KEYS.CORR_HISTORY, val: data.corrHistory, apply: () => { state.corrHistory = data.corrHistory; } });
     }
     if (data.studyLog && typeof data.studyLog === 'object') {
-      state.studyLog = { dailyCounts: {}, streak: 0, lastStudyDate: '', ...data.studyLog };
-      localStorage.setItem(KEYS.STUDY_LOG, JSON.stringify(state.studyLog));
+      const nextLog = { dailyCounts: {}, streak: 0, lastStudyDate: '', ...data.studyLog };
+      writeSteps.push({ key: KEYS.STUDY_LOG, val: nextLog, apply: () => { state.studyLog = nextLog; } });
     }
-    if (data.prefs) {
-      state.prefs = { ...defaultPrefs(), ...data.prefs };
-      localStorage.setItem(KEYS.PREFS, JSON.stringify(state.prefs));
+    if (data.prefs && typeof data.prefs === 'object') {
+      const nextPrefs = { ...defaultPrefs(), ...data.prefs };
+      writeSteps.push({ key: KEYS.PREFS, val: nextPrefs, apply: () => { state.prefs = nextPrefs; } });
     }
-    if (data.usage) {
+    if (data.usage && typeof data.usage === 'object') {
       const baseU = defaultUsage();
-      state.usage = {
+      const nextUsage = {
         ...baseU,
         ...data.usage,
         today: { ...baseU.today, ...(data.usage.today || {}) },
@@ -11219,7 +11851,43 @@ ${pairSample}
         byFeature: { ...baseU.byFeature, ...(data.usage.byFeature || {}) },
         recentMinute: Array.isArray(data.usage.recentMinute) ? data.usage.recentMinute : []
       };
-      localStorage.setItem(KEYS.USAGE, JSON.stringify(state.usage));
+      writeSteps.push({ key: KEYS.USAGE, val: nextUsage, apply: () => { state.usage = nextUsage; } });
+    }
+
+    let failed = false;
+    for (const step of writeSteps) {
+      if (!safeStorageSet(step.key, step.val, { silent: true })) {
+        failed = true;
+        break;
+      }
+      step.apply();
+    }
+
+    if (failed) {
+      // Attempt rollback to pre-restore snapshot
+      state.dictionary = rollbackSnapshot.dictionary;
+      state.edictCache = rollbackSnapshot.edictCache;
+      state.glossary = rollbackSnapshot.glossary;
+      state.history = rollbackSnapshot.history;
+      state.corrHistory = rollbackSnapshot.corrHistory;
+      state.studyLog = rollbackSnapshot.studyLog;
+      state.prefs = rollbackSnapshot.prefs;
+      state.usage = rollbackSnapshot.usage;
+      safeStorageSet(KEYS.DICT, state.dictionary, { silent: true });
+      safeStorageSet(KEYS.EDICT_CACHE, state.edictCache, { silent: true });
+      safeStorageSet(KEYS.GLOSSARY, state.glossary, { silent: true });
+      safeStorageSet(KEYS.HISTORY, state.history, { silent: true });
+      safeStorageSet(KEYS.CORR_HISTORY, state.corrHistory, { silent: true });
+      safeStorageSet(KEYS.STUDY_LOG, state.studyLog, { silent: true });
+      safeStorageSet(KEYS.PREFS, state.prefs, { silent: true });
+      safeStorageSet(KEYS.USAGE, state.usage, { silent: true });
+      syncPrefsUI();
+      renderDictionary();
+      renderEdictChips();
+      renderGlossary();
+      renderHistory();
+      renderCorrHistoryPanel();
+      throw new Error('復元途中で保存容量が不足したため、元の状態へロールバックしました。不要な履歴・キャッシュを削除してから再試行してください。');
     }
 
     const nowIso = new Date().toISOString();
@@ -11227,7 +11895,7 @@ ${pairSample}
     state.syncMeta.lastUpdatedAt = incomingIso || nowIso;
     saveSyncMeta();
 
-    updateStatusUI();
+    syncPrefsUI();
     updateSyncStatusUI();
     renderDictionary();
     renderEdictChips();
@@ -11389,7 +12057,7 @@ ${pairSample}
     if (!(await lfConfirm('直前の読み込みを取り消し、読み込み前のデータに戻しますか？'))) return;
     try {
       await applyImportedJson(raw, { skipTimestampCheck: true, skipRollbackSave: true, isSync: false });
-      localStorage.removeItem(KEYS.ROLLBACK_BACKUP);
+      safeStorageRemove(KEYS.ROLLBACK_BACKUP);
       updateSyncStatusUI();
       showToast('↩️ 読み込み直前の状態に戻しました');
     } catch {
@@ -11643,12 +12311,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     });
   });
 
-  // ===== Utils =====
-  function escapeHtml(str) {
-    return String(str || '')
-      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  }
+  // escapeHtml defined in SHARED CORE
 
   // ===== Global Modal Backdrop Click & Escape Handler =====
   ['usageModal', 'settingsModal', 'syncModal', 'manualDictModal', 'termExtractModal'].forEach(mid => {
@@ -11919,12 +12582,114 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     showToast('比較候補をクリアしました');
   });
 
+  // ===== Global Modal Observer, Abort Button, Page Exit Cleanup & Cross-Tab Sync =====
+  if ($('btnApiAbort')) {
+    $('btnApiAbort').addEventListener('click', () => {
+      abortAllPendingRequests();
+      showToast('AI処理を中止しました');
+    });
+  }
+
+  const modalObserver = new MutationObserver((mutations) => {
+    for (const m of mutations) {
+      if (m.type === 'attributes' && m.attributeName === 'class') {
+        const isNowOpen = m.target.classList.contains('show');
+        if (isNowOpen) {
+          hideSelectionPopup();
+          stopShadowing(true);
+        }
+        syncModalBodyLock();
+      }
+    }
+  });
+  document.querySelectorAll('.modal-backdrop').forEach(el => {
+    modalObserver.observe(el, { attributes: true, attributeFilter: ['class'] });
+  });
+
+  function cleanupOnPageExit() {
+    abortAllPendingRequests();
+    stopShadowing(true);
+    if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; }
+  }
+  window.addEventListener('pagehide', cleanupOnPageExit);
+  window.addEventListener('beforeunload', cleanupOnPageExit);
+
+  window.addEventListener('storage', (e) => {
+    if (!e.key) return;
+    if (e.key === KEYS.THEME) {
+      initTheme();
+    } else if (e.key === KEYS.API_KEY || e.key === KEYS.MODEL || e.key === KEYS.CUSTOM_MODEL) {
+      updateStatusUI();
+    } else if (e.key === KEYS.DICT) {
+      state.dictionary = safeStorageGet(KEYS.DICT, [], true);
+      updateStatusUI();
+      renderStudyStrip();
+      renderDictionary();
+    } else if (e.key === KEYS.STUDY_LOG) {
+      const latestLog = safeStorageGet(KEYS.STUDY_LOG, null, true);
+      if (latestLog && typeof latestLog === 'object') {
+        state.studyLog = { dailyCounts: {}, streak: 0, lastStudyDate: '', ...latestLog };
+      }
+      renderStudyStrip();
+      if ($('usageModal')?.classList.contains('show')) renderUsageModal();
+    } else if (e.key === KEYS.USAGE) {
+      const latestU = safeStorageGet(KEYS.USAGE, null, true);
+      if (latestU && typeof latestU === 'object') {
+        const baseU = defaultUsage();
+        state.usage = {
+          ...baseU,
+          ...latestU,
+          today: { ...baseU.today, ...(latestU.today || {}) },
+          allTime: { ...baseU.allTime, ...(latestU.allTime || {}) },
+          byFeature: { ...baseU.byFeature, ...(latestU.byFeature || {}) },
+          recentMinute: Array.isArray(latestU.recentMinute) ? latestU.recentMinute : []
+        };
+      }
+      updateStatusUI();
+      if ($('usageModal')?.classList.contains('show')) renderUsageModal();
+    } else if (e.key === KEYS.PREFS) {
+      const latestP = safeStorageGet(KEYS.PREFS, null, true);
+      if (latestP && typeof latestP === 'object') {
+        state.prefs = { ...defaultPrefs(), ...latestP };
+      }
+      syncPrefsUI();
+    } else if (e.key === KEYS.SYNC_META) {
+      const latestM = safeStorageGet(KEYS.SYNC_META, null, true);
+      if (latestM && typeof latestM === 'object') state.syncMeta = { ...state.syncMeta, ...latestM };
+      updateSyncStatusUI();
+    } else if (e.key === DF_SHARED_KEYS.BANK) {
+      updateDfDueBadge();
+    }
+  });
+
+  // Phase 2 button bindings (A-1, A-3, drillFlowUrl)
+  if ($('btnLaunchDrillMyVocab')) {
+    $('btnLaunchDrillMyVocab').addEventListener('click', launchDrillFlowMyVocab);
+  }
+  if ($('btnExportBundleJson')) {
+    $('btnExportBundleJson').addEventListener('click', exportLingoDrillBundle);
+  }
+  if ($('btnSyncExportBundle')) {
+    $('btnSyncExportBundle').addEventListener('click', exportLingoDrillBundle);
+  }
+  if ($('drillFlowUrlInput')) {
+    $('drillFlowUrlInput').value = state.prefs.drillFlowUrl || '../DrillFlow/';
+    $('drillFlowUrlInput').addEventListener('change', (e) => {
+      state.prefs.drillFlowUrl = sanitizeAppUrl(e.target.value, '../DrillFlow/');
+      e.target.value = state.prefs.drillFlowUrl;
+      savePrefsWithMerge();
+      updateDfDueBadge();
+      showToast('DrillFlow のURLを更新しました');
+    });
+  }
+
   // ===== Init =====
   initTheme();
   initPaneResizers();
   updateTransCompareButtonUI();
   syncLangUI();
   updateStatusUI();
+  updateDfDueBadge();
   renderEdictChips();
   updateSyncStatusUI();
   renderCorrHistoryPanel();
@@ -11941,6 +12706,8 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       const syntaxText = (params.get('syntax') || '').trim();
       const syntaxLang = (params.get('lang') || 'en').trim();
       const syntaxJp = (params.get('jp') || '').trim();
+      const tabParam = (params.get('tab') || '').trim().toLowerCase();
+      const allowedTabs = ['translate', 'edict', 'correct', 'dictionary', 'glossary', 'history'];
 
       if (isImagePrompt || incomingText) {
         switchView('translate');
@@ -11979,6 +12746,11 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
           window.history.replaceState({}, document.title, window.location.pathname);
         }
         setTimeout(() => analyzeSentenceInCorrectTab(syntaxText, syntaxLang, syntaxJp), 150);
+      } else if (tabParam && allowedTabs.includes(tabParam)) {
+        switchView(tabParam);
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
       }
     } catch (e) {
       console.warn('URL param handler skipped:', e);
