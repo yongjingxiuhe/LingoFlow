@@ -5794,7 +5794,7 @@ Rules:
   }
 
   // Enhanced Batch Translation with Translation Memory (Deduplication) + Missing-ID Retry
-  async function translateSegmentsBatch(texts, tgtLang, tone, onProgress) {
+  async function translateSegmentsBatch(texts, tgtLang, tone, onProgress, opts = {}) {
     // 1. Deduplicate identical core strings (preserving leading/trailing whitespace)
     const uniqueEntries = []; // { uid, core }
     const coreToUid = new Map();
@@ -5842,7 +5842,8 @@ Rules:
     if (cur.length > 0) chunks.push(cur);
 
     const glossaryRule = buildGlossaryInstruction(tgtLang);
-    const zhRule = tgtLang === 'zh' ? '訳文は必ず中国語（簡体字）で出力してください。' : '';
+    const targetForceRule = buildTargetLangForceRule(tgtLang, !!opts.strictTargetLang);
+    const extraForceRule = opts.extraRule ? `\n${opts.extraRule}` : '';
     const uidTranslated = {};
     let totalIn = 0, totalOut = 0, retriedCount = 0;
 
@@ -5854,10 +5855,10 @@ Rules:
       const prompt = `あなたはプロのドキュメント翻訳者です。
 以下のJSON配列内の各要素の "text" を「${LANG_NAMES[tgtLang]} (${tgtLang})」へ翻訳してください。
 トーン: ${TONE_DESC[tone]}
-${zhRule}${glossaryRule}${retryNote}
+${targetForceRule}${glossaryRule}${extraForceRule}${retryNote}
 ルール:
 - 入力にあるすべての "id"（全${payload.length}件）を1件も欠かさずそのまま維持して返すこと。
-- すでにターゲット言語になっている固有名詞・型番・単位・記号は無理に変えず自然に残すこと。
+- 型番・URL・単位・記号・数値は無理に変えず自然に残すこと。
 - 必ず以下のJSON形式のみで返答すること:
 { "items": [ { "id": 数値, "text": "翻訳後テキスト" } ] }
 
@@ -6454,6 +6455,119 @@ ${JSON.stringify(payload)}`;
     showToast(`✅ ${outFileName} の直接翻訳が完了しました！`);
   }
 
+  // ===== Target Language Enforcement & Untranslated Chinese Block Guard =====
+  const ZH_DISTINCT_CHARS_RE = /[這們為說與對時經過會來個產發關實進體長書點數萬億國學現電頭處應當總條款規價錢辦變財參層車徹陳稱遲衝蟲籌觸傳創詞從錯達帶單擔導燈敵遞調訂東動獨讀斷隊頓奪惡兒罰範飯訪飛豐風鳳膚負婦復該蓋趕鋼綱剛給購顧觀貫廣歸貴還漢號護劃話懷壞歡環換黃揮匯繪貨獲擊積極級幾濟繼紀記際夾駕堅監減檢簡見劍艦漸將獎講醬膠階節潔僅盡驚競淨靜鏡糾舊舉劇據決絕覺軍凱殼課庫塊寬礦虧擴闊蘭籃覽懶勞樂類離禮歷厲勵麗聯憐煉練糧兩諒遼療鄰臨靈領劉龍樓陸錄慮綠論羅邏媽馬碼買賣邁滿貓貿麼沒門夢彌滅鳴擬鳥寧農濃歐盤賠噴貧憑撲鋪齊啟氣棄簽遷牽謙潛淺槍強牆搶橋喬親輕傾請慶窮區趨驅權勸卻讓饒擾繞熱榮軟銳灑賽掃殺曬刪閃傷賞燒紹審滲聲勝繩聖師詩獅濕識駛勢視試飾適釋壽獸輸屬樹豎帥雙誰稅碩絲飼聳頌蘇訴肅雖隨歲損縮鎖臺態貪攤灘壇談嘆湯燙濤討騰貼鐵廳聽銅統塗團脫駝襪彎灣頑網違圍維偉偽衛餵溫聞紋穩窩臥烏無吳務誤霧錫習襲戲係峽狹嚇纖鮮閑閒賢鹹銜顯險縣線憲餡羨獻鄉響項銷曉協脅諧攜寫洩瀉謝興兇繡虛許敘續緒懸選尋詢訊壓鴉鴨啞亞煙嚴鹽顏厭艷驗揚陽養癢樣搖遙藥爺葉頁醫儀遺蟻義憶藝異譯誼陰銀飲隱嬰鷹營蠅贏擁詠湧憂郵猶遊誘於餘魚娛漁語獄預御禦譽園員圓緣遠願閱躍雲勻隕運暈韻蘊雜災載暫贊讚臟髒棗責擇則澤賊贈紮債斬盞嶄戰張漲帳賬診陣鎮爭徵掙睜證鄭織執職紙擲滯鐘腫種眾軸晝皺驟諸豬燭囑駐築鑄專磚轉賺裝莊妝壯狀墜綴綜縱組鑽裡这们为说与对时经过来个产发开关设计问题实业进体长书点万亿国学现电头处应当总结条价钱费议办报备变标财层车彻陈称迟冲虫筹触传创词从错达带单担导灯敌递调订东动独读断队顿夺额恶儿罚范饭访飞丰风凤肤负妇复该盖赶钢纲刚给购构顾观贯广规归贵还汉号护划话怀坏欢环换黄挥汇绘货获击机积极级几济继纪记际夹驾坚间监减检简见剑舰渐将奖讲酱胶阶节洁仅尽惊竞净静镜纠旧举剧据决绝觉军凯壳课库块宽矿亏扩阔兰篮览懒劳乐类离礼历厉励丽连联怜炼练粮两谅辽疗邻临灵领刘龙楼陆录虑绿论罗逻妈马码买卖迈满猫贸么没门梦弥灭鸣拟鸟宁农浓欧盘赔喷贫评凭扑铺齐启气弃签迁牵谦潜浅枪强墙抢桥乔亲轻倾请庆穷区趋驱权劝却确让饶扰绕热认荣软锐洒赛扫杀晒删闪伤赏烧绍审渗声胜绳圣师诗狮湿识驶势视试饰适释寿兽输属术树竖帅双谁税顺硕丝饲耸颂苏诉肃虽随岁损缩锁台态贪摊滩坛谈叹汤烫涛讨腾贴铁厅听铜统图涂团脱驼袜弯湾顽网违围维伟伪卫喂温闻纹稳窝卧乌无吴务误雾锡习袭戏系细峡狭吓纤鲜闲贤咸衔显险县线宪馅羡献乡详响项销晓协胁谐携写泄泻谢兴凶绣虚须许叙续绪悬选寻询讯压鸦鸭哑亚烟严盐颜厌艳验扬阳养痒样摇遥药爷叶页医仪遗蚁义忆艺异译谊阴银饮隐婴鹰营蝇赢拥咏涌优忧邮犹游诱于余鱼娱渔语狱预誉园员圆缘远愿约阅跃云匀陨运晕韵蕴杂灾载暂赞脏枣责择则泽贼赠扎债斩盏崭战张涨帐账诊阵镇争征挣睁证郑织执职纸制质掷滞终钟肿种众轴昼皱骤诸猪烛嘱驻筑铸专砖转赚装庄妆壮状坠缀准资综纵组钻]/;
+
+  function buildTargetLangForceRule(tgtLang, strict = false) {
+    if (tgtLang === 'ja') {
+      return `【ターゲット言語強制ルール】
+- 出力テキストは必ず自然な日本語（ひらがな・カタカナ・日本の常用漢字）に翻訳してください。
+- 原文が中国語（繁体字・簡体字）や英語であっても、原文をそのままコピーしたり、繁体字・簡体字のまま残したりすることは厳禁です${strict ? '（未翻訳として検出された箇所の再翻訳です。必ず日本語にしてください）' : ''}。
+- 型番・URL・単位・数値・明示された固有名詞以外はすべて日本語化してください。`;
+    }
+    if (tgtLang === 'zh') {
+      return '【ターゲット言語強制ルール】訳文は必ず中国語（簡体字）で出力してください。';
+    }
+    if (tgtLang === 'en') {
+      return '【ターゲット言語強制ルール】訳文は必ず自然な英語で出力してください。';
+    }
+    return '';
+  }
+
+  function looksLikeUntranslatedChinese(text, origText = '') {
+    const s = String(text || '').trim();
+    if (!s || s.length < 2) return false;
+    // Skip strings already containing Japanese kana
+    if (/[぀-ヿ]/.test(s)) return false;
+    // Skip pure numbers, symbols, URLs, emails
+    if (/^[\d\s.,:%+\-/$¥€£()\[\]{}#@!?*=~_<>|\\/]+$/.test(s)) return false;
+    if (/^https?:\/\//i.test(s) || /^[\w.+-]+@[\w.-]+\.\w+$/.test(s)) return false;
+
+    const cjkMatches = s.match(/[一-鿿]/g) || [];
+    if (cjkMatches.length === 0) return false;
+
+    // 1. Bilingual mode identical copy check (2+ CJK chars copied verbatim)
+    const o = String(origText || '').trim();
+    if (o && o === s && cjkMatches.length >= 2) return true;
+
+    // 2. Contains characters typical of Traditional/Simplified Chinese
+    if (ZH_DISTINCT_CHARS_RE.test(s)) return true;
+
+    // 3. Long CJK-only phrase/sentence without any kana (6+ CJK chars, or Chinese punctuation with 4+ CJK chars)
+    if (cjkMatches.length >= 6) return true;
+    if (cjkMatches.length >= 4 && /[，；：。！？（）「」『』]/.test(s)) return true;
+
+    return false;
+  }
+
+  async function retranslateUntranslatedPdfBlocks(mergedDoc, tgtLang, tone, btn) {
+    if (tgtLang !== 'ja' || !mergedDoc) return { retriedCount: 0, inTok: 0, outTok: 0 };
+
+    const targets = []; // { text, apply(newText) }
+    const addTarget = (val, origVal, applyFn) => {
+      if (looksLikeUntranslatedChinese(val, origVal)) {
+        targets.push({ text: String(val).trim(), apply: applyFn });
+      }
+    };
+
+    if (mergedDoc.title) {
+      addTarget(mergedDoc.title, '', (t) => { mergedDoc.title = t; });
+    }
+
+    (mergedDoc.pages || []).forEach(pg => {
+      (pg.blocks || []).forEach(b => {
+        if (!b || typeof b !== 'object') return;
+        const type = String(b.type || 'p').toLowerCase();
+        if (type === 'table' && Array.isArray(b.rows)) {
+          const origRows = Array.isArray(b.origRows) ? b.origRows : [];
+          b.rows.forEach((row, rIdx) => {
+            if (!Array.isArray(row)) return;
+            const oRow = Array.isArray(origRows[rIdx]) ? origRows[rIdx] : [];
+            row.forEach((cell, cIdx) => {
+              const origCell = typeof oRow[cIdx] === 'string' ? oRow[cIdx] : '';
+              addTarget(cell, origCell, (t) => {
+                if (origCell && !oRow[cIdx]) b.origRows[rIdx][cIdx] = cell;
+                row[cIdx] = t;
+              });
+            });
+          });
+        } else if (typeof b.text === 'string' && b.text.trim()) {
+          const origVal = typeof b.orig === 'string' ? b.orig : '';
+          addTarget(b.text, origVal, (t) => {
+            if (!b.orig && b.text !== t) b.orig = b.text;
+            b.text = t;
+          });
+        }
+      });
+    });
+
+    if (targets.length === 0) return { retriedCount: 0, inTok: 0, outTok: 0 };
+
+    const { translatedMap, inTok, outTok } = await translateSegmentsBatch(
+      targets.map(t => t.text),
+      'ja',
+      tone,
+      (cur, total) => {
+        if (btn) btn.innerHTML = `<span class="spinner"></span> 未翻訳の中国語を再翻訳中 (${cur}/${total})...`;
+      },
+      {
+        strictTargetLang: true,
+        extraRule: '入力はすべてPDF構造化翻訳で中国語（繁体字・簡体字）のまま残っていたブロックです。1件も中国語のまま返さず、自然な日本語へ完全に翻訳してください。'
+      }
+    );
+
+    let applied = 0;
+    targets.forEach((tgt, idx) => {
+      const next = translatedMap[idx];
+      if (typeof next === 'string' && next.trim() && next.trim() !== tgt.text) {
+        tgt.apply(next.trim());
+        applied++;
+      }
+    });
+
+    return { retriedCount: applied, inTok, outTok };
+  }
+
   // ===== PDF Structured Translation & Client-Side OpenXML (.docx) Generator =====
   function splitPdfPageRange(rangeStr, maxPagesPerChunk = 4) {
     const clean = String(rangeStr || '').trim();
@@ -6745,10 +6859,12 @@ ${JSON.stringify(payload)}`;
         ? `"origRows": [["原文セル1", "原文セル2"]], "rows": [["訳文セル1", "訳文セル2"]]`
         : `"rows": [["訳文セル1", "訳文セル2"]]`;
 
+      const targetForceRule = buildTargetLangForceRule(state.tgtLang, false);
       const prompt = `あなたはプロのドキュメント翻訳者です。添付のPDF文書を解析し、見出し・本文段落・箇条書き・表・ページ区切りの構造を保ったまま「${LANG_NAMES[state.tgtLang]} (${state.tgtLang})」へ翻訳してください。
 ${srcInstruction}
 ${pageRule}
 トーン: ${TONE_DESC[state.tone]}
+${targetForceRule}
 ${zhRule}${glossaryRule}${extraNote}
 ルール:
 - type は "h1"（大見出し）, "h2"（中見出し）, "h3"（小見出し）, "p"（本文段落）, "bullet"（箇条書き）, "table"（表）のいずれかを使用すること。
@@ -6795,6 +6911,19 @@ ${zhRule}${glossaryRule}${extraNote}
       }
     }
 
+    // Guard: detect untranslated Chinese (Traditional/Simplified) blocks when target is Japanese and re-translate
+    let guardRetried = 0;
+    if (state.tgtLang === 'ja') {
+      try {
+        const guardRes = await retranslateUntranslatedPdfBlocks(mergedDoc, state.tgtLang, state.tone, btn);
+        guardRetried = guardRes.retriedCount || 0;
+        totalIn += Number(guardRes.inTok || 0);
+        totalOut += Number(guardRes.outTok || 0);
+      } catch (guardErr) {
+        console.warn('Untranslated Chinese guard error:', guardErr);
+      }
+    }
+
     state.pdfStructuredDoc = mergedDoc;
     const baseName = af.name.replace(/\.[^.]+$/, '');
     const modeTag = isBilingual ? '_bilingual' : '';
@@ -6827,8 +6956,11 @@ ${zhRule}${glossaryRule}${extraNote}
 
     renderTranslationResult();
     addHistory({ ...state.lastResult, translation: text.slice(0, 1000) });
-    $('tokenInfo').textContent = `PDF翻訳: 入 ${fmtNum(totalIn)} / 出 ${fmtNum(totalOut)}`;
-    showToast('✅ PDF翻訳とWord(.docx)生成が完了しました！');
+    const guardTag = guardRetried > 0 ? `（中国語残り${guardRetried}件を自動再翻訳）` : '';
+    $('tokenInfo').textContent = `PDF翻訳: 入 ${fmtNum(totalIn)} / 出 ${fmtNum(totalOut)}${guardTag}`;
+    showToast(guardRetried > 0
+      ? `✅ PDF翻訳完了（未翻訳の中国語 ${guardRetried}件を自動再翻訳しました）`
+      : '✅ PDF翻訳とWord(.docx)生成が完了しました！');
   }
 
   function downloadPdfDocxFile() {
