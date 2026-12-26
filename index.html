@@ -189,6 +189,37 @@
     border: 2px solid var(--surface);
   }
 
+  .nav-tabs-wrap {
+    position: relative;
+    max-width: 100%;
+    min-width: 0;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  .nav-tabs-wrap::before,
+  .nav-tabs-wrap::after {
+    content: '';
+    position: absolute;
+    top: 1px;
+    bottom: 1px;
+    width: 24px;
+    pointer-events: none;
+    z-index: 2;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .nav-tabs-wrap::before {
+    left: 1px;
+    border-radius: 8px 0 0 8px;
+    background: linear-gradient(to right, var(--surface-2) 35%, transparent);
+  }
+  .nav-tabs-wrap::after {
+    right: 1px;
+    border-radius: 0 8px 8px 0;
+    background: linear-gradient(to left, var(--surface-2) 35%, transparent);
+  }
+  .nav-tabs-wrap.can-scroll-left::before { opacity: 1; }
+  .nav-tabs-wrap.can-scroll-right::after { opacity: 1; }
   .nav-tabs {
     display: flex;
     gap: 3px;
@@ -199,6 +230,7 @@
     overflow-x: auto;
     max-width: 100%;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
   .nav-tabs::-webkit-scrollbar { display: none; }
   .nav-tab {
@@ -532,7 +564,7 @@
     max-height: none;
     overflow-y: auto;
   }
-  .target-placeholder { color: var(--text-muted); font-size: 0.88rem; }
+  .target-placeholder { display: block; white-space: normal; color: var(--text-muted); font-size: 0.88rem; }
   .pinyin-box {
     margin-top: 8px;
     padding: 8px 10px;
@@ -3036,6 +3068,254 @@
     }
   }
 
+  /* ===== Task 1-4 Responsive, E-Dict Compact, Corr Row & History 500 Polish ===== */
+  .corr-control-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .corr-topic-group {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .corr-auto-badge {
+    font-size: 0.74rem;
+    color: var(--primary);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .edict-hist-actions {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+  .history-toolbar-controls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+    width: 100%;
+    margin-top: 6px;
+  }
+  .history-toolbar-controls input[type="text"] {
+    flex: 1 1 150px;
+    min-width: 0;
+  }
+  .history-load-more-wrap {
+    text-align: center;
+    padding: 10px 0 4px;
+  }
+  .breakdown-table-wrap {
+    overflow-x: auto;
+    max-width: 100%;
+  }
+
+  @media (max-width: 768px) {
+    header { padding: 0 8px; }
+    .header-top-row {
+      width: 100%;
+      flex-wrap: nowrap;
+      gap: 4px;
+    }
+    .brand {
+      font-size: 0.9rem;
+      gap: 4px;
+      flex-shrink: 1;
+      min-width: 0;
+    }
+    .brand span.logo-badge {
+      width: 21px;
+      height: 21px;
+      font-size: 0.68rem;
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+    .header-actions {
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .usage-pill-btn {
+      height: 26px;
+      padding: 0 5px;
+      font-size: 0.67rem;
+      gap: 2px;
+    }
+    .df-due-badge {
+      height: 26px;
+      padding: 0 6px;
+      font-size: 0.67rem;
+      gap: 2px;
+    }
+    .icon-btn {
+      height: 26px;
+      min-width: 26px;
+      padding: 0 5px;
+      font-size: 0.74rem;
+    }
+    .nav-tabs-wrap { width: 100%; }
+    .nav-tab {
+      padding: 4px 7px;
+      font-size: 0.73rem;
+      gap: 3px;
+      flex-shrink: 0;
+    }
+    .badge-count, .badge-due {
+      font-size: 0.62rem;
+      padding: 0 4px;
+    }
+
+    /* Task 3: Compact E-Dictionary top tool area on mobile */
+    #view-edict .control-card {
+      gap: 5px;
+      padding: 7px 8px;
+    }
+    #view-edict .edict-search-bar {
+      margin-bottom: 0;
+      gap: 5px;
+    }
+    #view-edict .edict-search-bar input {
+      padding: 6px 10px;
+      font-size: 16px;
+    }
+    #view-edict .edict-meta-row {
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 0;
+      font-size: 0.69rem;
+      line-height: 1.3;
+    }
+    #view-edict .edict-meta-row > span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    #view-edict .edict-meta-row .token-info {
+      flex-shrink: 0;
+      font-size: 0.68rem;
+    }
+    #view-edict .edict-hist-bar {
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 0;
+    }
+    #view-edict .edict-hist-filters {
+      flex: 1 1 auto;
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 3px;
+      padding-bottom: 1px;
+    }
+    #view-edict .edict-hist-filters::-webkit-scrollbar { display: none; }
+    #view-edict .edict-hist-filters .pill-btn {
+      padding: 2px 7px;
+      font-size: 0.69rem;
+      flex-shrink: 0;
+    }
+    #view-edict .edict-hist-actions {
+      gap: 3px;
+    }
+    #view-edict .edict-hist-actions .mini-btn {
+      padding: 2px 6px;
+      font-size: 0.69rem;
+    }
+    #view-edict .edict-chips {
+      gap: 4px;
+      max-height: 62px;
+      overflow-y: auto;
+    }
+    #view-edict .edict-chip {
+      padding: 2px 7px;
+      font-size: 0.7rem;
+    }
+
+    /* Task 4: Writing Correction Row 1 = Tone + Auto-detect badge; Row 2 = Topic + Gen */
+    .corr-control-row {
+      gap: 5px 6px;
+    }
+    #corrTonePresets {
+      order: 1;
+      flex-wrap: nowrap;
+      gap: 3px;
+      min-width: 0;
+    }
+    #corrTonePresets .pill-btn {
+      padding: 3px 7px;
+      font-size: 0.71rem;
+    }
+    .corr-auto-badge {
+      order: 2;
+      margin-left: auto;
+      font-size: 0.69rem;
+    }
+    .corr-topic-group {
+      order: 3;
+      flex-basis: 100%;
+      flex-wrap: nowrap;
+      gap: 5px;
+    }
+    #corrTopicCat {
+      flex: 1 1 auto;
+      min-width: 0;
+      font-size: 0.76rem;
+      padding: 4px 6px;
+    }
+    #btnCorrPromptGen {
+      flex-shrink: 0;
+    }
+
+    /* My Dict & Modal mobile fit */
+    #dictSearch {
+      flex: 1 1 110px;
+      min-width: 0;
+      max-width: 100%;
+    }
+    .row-2col {
+      grid-template-columns: 1fr;
+    }
+    .breakdown-table th, .breakdown-table td {
+      padding: 5px 4px;
+      font-size: 0.72rem;
+    }
+  }
+
+  @media (max-width: 430px) {
+    .label-full-sm { display: none; }
+    .label-short-sm { display: inline; }
+    .nav-tab {
+      padding: 4px 6px;
+      font-size: 0.71rem;
+      gap: 2px;
+    }
+    .badge-due-prefix { display: none; }
+  }
+  @media (min-width: 431px) {
+    .label-short-sm { display: none; }
+  }
+
+  @media (max-width: 390px) {
+    header { padding: 0 6px; }
+    .brand { font-size: 0.84rem; gap: 3px; }
+    .brand span.logo-badge { width: 20px; height: 20px; font-size: 0.65rem; }
+    .header-actions { gap: 2px; }
+    .usage-pill-btn { padding: 0 4px; font-size: 0.64rem; }
+    .df-due-badge { padding: 0 5px; font-size: 0.64rem; }
+    .icon-btn { min-width: 24px; padding: 0 4px; font-size: 0.72rem; }
+    #corrTonePresets .corr-tone-label { display: none; }
+    #corrTonePresets .pill-btn { padding: 3px 6px; font-size: 0.69rem; }
+    .corr-auto-badge { font-size: 0.66rem; }
+  }
+
 </style>
 </head>
 <body>
@@ -3064,13 +3344,15 @@
       </div>
     </div>
 
-    <div class="nav-tabs">
-      <button class="nav-tab active" data-view="translate">翻訳</button>
-      <button class="nav-tab" data-view="edict">📖辞書</button>
-      <button class="nav-tab" data-view="correct">作文添削</button>
-      <button class="nav-tab" data-view="dictionary">My辞書 <span class="badge-count" id="dictCountBadge">0</span><span class="badge-due" id="dueCountBadge" style="display:none;">0</span></button>
-      <button class="nav-tab" data-view="glossary">用語集 <span class="badge-count" id="glossCountBadge">0</span></button>
-      <button class="nav-tab" data-view="history">履歴</button>
+    <div class="nav-tabs-wrap" id="navTabsWrap">
+      <div class="nav-tabs" id="navTabs">
+        <button class="nav-tab active" data-view="translate">翻訳</button>
+        <button class="nav-tab" data-view="edict">📖辞書</button>
+        <button class="nav-tab" data-view="correct">作文添削</button>
+        <button class="nav-tab" data-view="dictionary">My辞書 <span class="badge-count" id="dictCountBadge">0</span><span class="badge-due" id="dueCountBadge" style="display:none;">0</span></button>
+        <button class="nav-tab" data-view="glossary">用語集 <span class="badge-count" id="glossCountBadge">0</span></button>
+        <button class="nav-tab" data-view="history">履歴</button>
+      </div>
     </div>
   </div>
 </header>
@@ -3126,7 +3408,7 @@
             <input type="file" id="galleryImgInput" accept="image/*" style="display:none;">
           </label>
           <label class="mini-btn" style="cursor:pointer; color:var(--primary); border-color:var(--primary);">
-            📎 ファイル直接翻訳 (Word/Excel/PPT/PDF)
+            📎 <span class="label-full">ファイル直接翻訳 (Word/Excel/PPT/PDF)</span><span class="label-short">ファイル翻訳</span>
             <input type="file" id="docFileInput" accept=".docx,.xlsx,.pptx,.pdf,.txt,.csv" style="display:none;">
           </label>
           <label class="toggle-inline">
@@ -3217,10 +3499,7 @@
           </div>
         </div>
         <div class="pane-body-wrap">
-          <div class="target-body" id="targetArea">
-            <span class="target-placeholder">翻訳結果がここに表示されます。</span>
-            <div class="pinyin-box" id="pinyinBox"></div>
-          </div>
+          <div class="target-body" id="targetArea"><span class="target-placeholder">翻訳結果がここに表示されます。</span><div class="pinyin-box" id="pinyinBox"></div></div>
           <button type="button" class="pane-resize-handle" data-resize-target="targetArea" aria-label="訳文表示エリアの高さを変更" title="ドラッグして枠の高さを変更"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
         </div>
         <div class="pane-footer">
@@ -3354,9 +3633,9 @@
           <button class="pill-btn" data-edfilter="jazh">🇨🇳日中</button>
           <button class="pill-btn" data-edfilter="compare">⚖️比較</button>
         </div>
-        <div style="display:flex; gap:4px; align-items:center;">
+        <div class="edict-hist-actions">
           <button class="mini-btn" id="btnToggleChipManage" title="検索チップを個別削除">✏️整理</button>
-          <button class="mini-btn" id="btnPruneUnpinned" style="display:none; color:var(--danger);" title="ピン留め以外の履歴を一括削除">🗑ピン以外削除</button>
+          <button class="mini-btn" id="btnPruneUnpinned" style="display:none; color:var(--danger);" title="ピン留め以外の履歴を一括削除">🗑<span class="label-full-sm">ピン以外削除</span><span class="label-short-sm">未ピン削除</span></button>
         </div>
       </div>
       <div class="edict-chips" id="edictChipsArea"></div>
@@ -3612,14 +3891,14 @@
   <!-- ==================== 3. 作文添削ビュー（英・中 自動判別） ==================== -->
   <section id="view-correct" class="view-section">
     <div class="control-card">
-      <div class="control-row">
+      <div class="corr-control-row">
         <div class="presets" id="corrTonePresets">
-          <span style="font-size:0.76rem; color:var(--text-muted); margin-right:2px;">トーン:</span>
+          <span class="corr-tone-label" style="font-size:0.76rem; color:var(--text-muted); margin-right:2px;">トーン:</span>
           <button class="pill-btn tone active" data-ctone="natural">自然</button>
           <button class="pill-btn tone" data-ctone="business">ビジネス</button>
           <button class="pill-btn tone" data-ctone="technical">技術</button>
         </div>
-        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+        <div class="corr-topic-group">
           <select id="corrTopicCat" style="font-size:0.74rem; padding:3px 6px;" title="お題カテゴリ">
             <option value="toeic_biz">TOEIC/ビジネス英</option>
             <option value="daily_en">日常・意見(英)</option>
@@ -3628,8 +3907,8 @@
             <option value="ai_custom">✨AI新規お題</option>
           </select>
           <button class="mini-btn" id="btnCorrPromptGen" style="color:var(--accent); border-color:var(--accent);">🎲 お題を出す</button>
-          <span style="font-size:0.74rem; color:var(--primary); font-weight:700;" id="corrAutoLangBadge">✨ 英 / 中 / 日 自動判別</span>
         </div>
+        <span class="corr-auto-badge" id="corrAutoLangBadge"><span class="label-full-sm">✨ 英 / 中 / 日 自動判別</span><span class="label-short-sm">✨英中日自動</span></span>
       </div>
     </div>
 
@@ -3661,7 +3940,7 @@
           <button type="button" class="pane-resize-handle" data-resize-target="corrText" aria-label="作文入力欄の高さを変更" title="ドラッグして枠の高さを変更"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
         </div>
         <div style="padding:7px 11px; border-top:1px solid var(--border); background:var(--surface-2);">
-          <input type="text" id="corrIntent" placeholder="伝えたい意図や相手・場面（任意 例: 上司への報告、取引先へのお詫び）" style="width:100%; font-size:0.8rem;">
+          <input type="text" id="corrIntent" placeholder="意図・相手（任意 例: 上司への報告）" style="width:100%; font-size:0.8rem;">
         </div>
         <div class="pane-footer">
           <span class="char-count" id="corrCharCount">0 文字</span>
@@ -3679,9 +3958,7 @@
           </div>
         </div>
         <div class="pane-body-wrap">
-          <div class="target-body" id="corrResultArea">
-            <span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>
-          </div>
+          <div class="target-body" id="corrResultArea"><span class="target-placeholder">添削後の自然な表現がここに表示されます。</span></div>
           <button type="button" class="pane-resize-handle" data-resize-target="corrResultArea" aria-label="添削結果エリアの高さを変更" title="ドラッグして枠の高さを変更"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
         </div>
         <div class="pane-footer">
@@ -3816,7 +4093,7 @@
         <input type="text" id="dictSearch" placeholder="検索..." style="width:120px;">
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
-        <button class="btn-outline" id="btnLaunchDrillMyVocab" style="padding:6px 10px; font-size:0.78rem; border-color:var(--accent); color:var(--accent);" title="復習待ち・絞り込み中の英語語彙をDrillFlowへ送って演習">🎯 復習対象を DrillFlow で演習</button>
+        <button class="btn-outline" id="btnLaunchDrillMyVocab" style="padding:6px 10px; font-size:0.78rem; border-color:var(--accent); color:var(--accent);" title="復習待ち・絞り込み中の英語語彙をDrillFlowへ送って演習">🎯 <span class="label-full">復習対象を DrillFlow で演習</span><span class="label-short">DF演習</span></button>
         <button class="btn-outline" id="btnAddManual" style="padding:6px 10px; font-size:0.78rem;">＋追加</button>
         <button class="btn-primary" id="btnFlashcardMode" style="padding:6px 11px; font-size:0.78rem;">🃏暗記</button>
         <button class="btn-accent" id="btnQuizMode" style="padding:6px 11px; font-size:0.78rem;">🧠クイズ</button>
@@ -3916,10 +4193,24 @@
   <!-- ==================== 6. 履歴ビュー ==================== -->
   <section id="view-history" class="view-section">
     <div class="dict-toolbar">
-      <span style="font-weight:700; font-size:0.88rem;">翻訳履歴（<span id="historyCountLabel">0</span> / 直近200件を自動保存）</span>
-      <button class="mini-btn" id="btnClearHistory" style="color:var(--danger);">🗑 履歴を削除</button>
+      <div style="display:flex; align-items:center; justify-content:space-between; width:100%; gap:8px; flex-wrap:wrap;">
+        <span style="font-weight:700; font-size:0.86rem;">翻訳履歴（<span id="historyCountLabel">0</span> / 最大500件 <span id="historySizeLabel" style="font-weight:600; font-size:0.74rem; color:var(--text-muted);"></span>）</span>
+        <button class="mini-btn" id="btnClearHistory" style="color:var(--danger);">🗑 全削除</button>
+      </div>
+      <div class="history-toolbar-controls">
+        <input type="text" id="historySearch" placeholder="履歴を検索（原文・訳文）...">
+        <select id="historyLangFilter" style="font-size:0.78rem; padding:4px 8px;">
+          <option value="all">全言語</option>
+          <option value="ja">→日本語</option>
+          <option value="en">→英語</option>
+          <option value="zh">→中国語</option>
+        </select>
+      </div>
     </div>
     <div id="historyList" class="history-list"></div>
+    <div class="history-load-more-wrap" id="historyLoadMoreWrap" style="display:none;">
+      <button class="btn-outline" id="btnHistoryLoadMore">もっと見る</button>
+    </div>
   </section>
 </main>
 
@@ -3996,7 +4287,7 @@
     </div>
 
     <div style="font-size:0.82rem; font-weight:700; margin-bottom:5px;">機能別の累計内訳</div>
-    <table class="breakdown-table">
+    <div class="breakdown-table-wrap"><table class="breakdown-table">
       <thead>
         <tr>
           <th>機能</th>
@@ -4007,7 +4298,7 @@
         </tr>
       </thead>
       <tbody id="stBreakdownBody"></tbody>
-    </table>
+    </table></div>
 
     <div class="help-text" style="margin-bottom:12px;">
       ※このブラウザからの送信分を自動集計し、設定画面の上限目安から引き算表示しています。無料枠の1日カウントは太平洋時間 0:00（日本時間 17:00頃）にリセットされます。
@@ -4967,7 +5258,8 @@ Rules:
     $('dueFilterCount').textContent = dueCount;
     const dueBadge = $('dueCountBadge');
     if (dueCount > 0) {
-      dueBadge.textContent = `復習${dueCount}`;
+      dueBadge.innerHTML = `<span class="badge-due-prefix">復習</span>${dueCount}`;
+      dueBadge.title = `復習待ち ${dueCount}件`;
       dueBadge.style.display = 'inline-block';
     } else {
       dueBadge.style.display = 'none';
@@ -4991,9 +5283,9 @@ Rules:
     else if (ratio >= 0.7) pill.classList.add('warn');
 
     const th = Number(state.prefs.autoEdictThreshold || 0);
-    $('edictAutoRuleLabel').textContent = th > 0
-      ? `✨ 自動登録ON: ${th}回検索でMy辞書へ追加`
-      : '自動登録: OFF（設定から変更可）';
+    $('edictAutoRuleLabel').innerHTML = th > 0
+      ? `<span class="label-full-sm">✨ 自動登録ON: ${th}回検索でMy辞書へ追加</span><span class="label-short-sm">✨自動登録ON(${th}回)</span>`
+      : `<span class="label-full-sm">自動登録: OFF（設定から変更可）</span><span class="label-short-sm">自動登録: OFF</span>`;
     if ($('headerTtsRateText')) {
       const r = Number(state.prefs.ttsRate || 1.0);
       $('headerTtsRateText').textContent = `${r}x`;
@@ -9660,11 +9952,11 @@ Return ONLY valid JSON in this exact structure:
     $('corrCharCount').textContent = `${val.length} 文字`;
     if (val.trim()) {
       const g = guessCorrLang(val);
-      $('corrAutoLangBadge').textContent = g === 'ja'
-        ? '✨ 自動判別: 日本語（言い回し・語彙推敲）'
-        : (g === 'zh' ? '✨ 自動判別: 中国語' : '✨ 自動判別: 英語');
+      const fullTxt = g === 'ja' ? '✨ 自動判別: 日本語（推敲）' : (g === 'zh' ? '✨ 自動判別: 中国語' : '✨ 自動判別: 英語');
+      const shortTxt = g === 'ja' ? '✨自動:日' : (g === 'zh' ? '✨自動:中' : '✨自動:英');
+      $('corrAutoLangBadge').innerHTML = `<span class="label-full-sm">${fullTxt}</span><span class="label-short-sm">${shortTxt}</span>`;
     } else {
-      $('corrAutoLangBadge').textContent = '✨ 英 / 中 / 日 自動判別';
+      $('corrAutoLangBadge').innerHTML = '<span class="label-full-sm">✨ 英 / 中 / 日 自動判別</span><span class="label-short-sm">✨英中日自動</span>';
     }
   });
 
@@ -10123,7 +10415,7 @@ ${corrText}
     $('corrText').value = '';
     $('corrIntent').value = '';
     $('corrCharCount').textContent = '0 文字';
-    $('corrAutoLangBadge').textContent = '✨ 英 / 中 / 日 自動判別';
+    $('corrAutoLangBadge').innerHTML = '<span class="label-full-sm">✨ 英 / 中 / 日 自動判別</span><span class="label-short-sm">✨英中日自動</span>';
     $('corrResultArea').innerHTML = '<span class="target-placeholder">添削後の自然な表現がここに表示されます。</span>';
     $('corrDetailCard').classList.remove('show');
     $('corrAnalyzeBar').style.display = 'none';
@@ -10215,14 +10507,14 @@ ${text}
       state.lastCorrAnalysis = null;
       state.corrFixFilter = 'all';
       state.corrDetectedLang = ['en', 'zh', 'ja'].includes(json.detectedLang) ? json.detectedLang : guessCorrLang(text);
-      $('corrAutoLangBadge').textContent = state.corrDetectedLang === 'ja'
-        ? '✨ 判定: 日本語（推敲）'
-        : (state.corrDetectedLang === 'zh' ? '✨ 判定: 中国語' : '✨ 判定: 英語');
+      const detFull = state.corrDetectedLang === 'ja' ? '✨ 判定: 日本語（推敲）' : (state.corrDetectedLang === 'zh' ? '✨ 判定: 中国語' : '✨ 判定: 英語');
+      const detShort = state.corrDetectedLang === 'ja' ? '✨判定:日' : (state.corrDetectedLang === 'zh' ? '✨判定:中' : '✨判定:英');
+      $('corrAutoLangBadge').innerHTML = `<span class="label-full-sm">${detFull}</span><span class="label-short-sm">${detShort}</span>`;
 
       const area = $('corrResultArea');
       area.innerHTML = '';
       const d1 = document.createElement('div');
-      d1.textContent = json.corrected || '';
+      d1.textContent = String(json.corrected || '').trim();
       area.appendChild(d1);
       if (wantPinyin && state.corrDetectedLang === 'zh' && json.pinyin) {
         const pb = document.createElement('div');
@@ -11593,27 +11885,100 @@ ${pairSample}
     e.target.value = '';
   });
 
-  // ===== 6. History =====
+  // ===== 6. History (Up to 500 entries, Quota-safe & Paginated) =====
+  const HISTORY_LIMIT = 500;
+  const HISTORY_MAX_FIELD_CHARS = 2000;
+  const HISTORY_PAGE_SIZE = 30;
+  let historyShownCount = HISTORY_PAGE_SIZE;
+  let historySearchQuery = '';
+  let historyLangFilterVal = 'all';
+
+  function sanitizeHistoryEntry(res) {
+    const srcStr = String(res.source || '');
+    const tgtStr = String(res.translation || '');
+    const pinStr = String(res.pinyin || '');
+    const item = {
+      id: res.id || (Date.now().toString(36) + Math.random().toString(36).slice(2, 5)),
+      source: srcStr.length > HISTORY_MAX_FIELD_CHARS ? srcStr.slice(0, HISTORY_MAX_FIELD_CHARS) : srcStr,
+      translation: tgtStr.length > HISTORY_MAX_FIELD_CHARS ? tgtStr.slice(0, HISTORY_MAX_FIELD_CHARS) : tgtStr,
+      detectedLang: res.detectedLang || 'auto',
+      tgtLang: res.tgtLang || 'ja',
+      tone: res.tone || 'natural',
+      timestamp: res.timestamp || new Date().toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+    };
+    if (pinStr) item.pinyin = pinStr.length > HISTORY_MAX_FIELD_CHARS ? pinStr.slice(0, HISTORY_MAX_FIELD_CHARS) : pinStr;
+    if (res.isImagePrompt) item.isImagePrompt = true;
+    if (res.isDirectFile) item.isDirectFile = true;
+    if (res.isPdfDoc) item.isPdfDoc = true;
+    if (res.outputMode && res.outputMode !== 'translated') item.outputMode = res.outputMode;
+    return item;
+  }
+
+  function saveHistorySafely() {
+    if (state.history.length > HISTORY_LIMIT) {
+      state.history = state.history.slice(0, HISTORY_LIMIT);
+    }
+    if (safeStorageSet(KEYS.HISTORY, state.history, { silent: true })) {
+      return true;
+    }
+    // QuotaExceededError fallback: prune oldest entries in steps until write succeeds
+    let pruned = 0;
+    while (state.history.length > 50) {
+      const drop = Math.min(50, state.history.length - 50);
+      state.history = state.history.slice(0, state.history.length - drop);
+      pruned += drop;
+      if (safeStorageSet(KEYS.HISTORY, state.history, { silent: true })) {
+        showToast(`⚠️ ストレージ容量節約のため古い履歴 ${pruned} 件を自動整理しました（現在 ${state.history.length} 件）`);
+        return true;
+      }
+    }
+    showToast('⚠️ ストレージ容量が不足しています。不要な履歴や辞書キャッシュを削除してください。');
+    return false;
+  }
+
   function addHistory(res) {
-    state.history.unshift({
-      id: Date.now().toString(36),
-      ...res,
-      timestamp: new Date().toLocaleString('ja-JP', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
-    });
-    if (state.history.length > 200) state.history = state.history.slice(0, 200);
-    safeStorageSet(KEYS.HISTORY, state.history);
+    state.history.unshift(sanitizeHistoryEntry(res));
+    if (state.history.length > HISTORY_LIMIT) state.history = state.history.slice(0, HISTORY_LIMIT);
+    saveHistorySafely();
     markDataUpdated();
   }
 
-  function renderHistory() {
+  function getFilteredHistory() {
+    const q = historySearchQuery.toLowerCase();
+    return state.history.filter(h => {
+      if (historyLangFilterVal !== 'all' && h.tgtLang !== historyLangFilterVal) return false;
+      if (!q) return true;
+      return String(h.source || '').toLowerCase().includes(q) ||
+             String(h.translation || '').toLowerCase().includes(q);
+    });
+  }
+
+  function renderHistory(resetPage = true) {
+    if (resetPage) historyShownCount = HISTORY_PAGE_SIZE;
     if ($('historyCountLabel')) $('historyCountLabel').textContent = state.history.length;
+    if ($('historySizeLabel')) {
+      try {
+        const bytes = new Blob([JSON.stringify(state.history)]).size;
+        $('historySizeLabel').textContent = bytes >= 1024 ? `・約${Math.round(bytes / 1024)}KB` : `・${bytes}B`;
+      } catch { $('historySizeLabel').textContent = ''; }
+    }
     const container = $('historyList');
+    const moreWrap = $('historyLoadMoreWrap');
+    const moreBtn = $('btnHistoryLoadMore');
     container.innerHTML = '';
-    if (state.history.length === 0) {
-      container.innerHTML = '<div class="empty-state">翻訳履歴はまだありません。</div>';
+
+    const filtered = getFilteredHistory();
+    if (filtered.length === 0) {
+      container.innerHTML = state.history.length === 0
+        ? '<div class="empty-state">翻訳履歴はまだありません。</div>'
+        : '<div class="empty-state">条件に一致する履歴が見つかりませんでした。</div>';
+      if (moreWrap) moreWrap.style.display = 'none';
       return;
     }
-    state.history.forEach((h, idx) => {
+
+    const visible = filtered.slice(0, historyShownCount);
+    const frag = document.createDocumentFragment();
+    visible.forEach((h) => {
       const div = document.createElement('div');
       div.className = 'history-item';
       div.innerHTML = `
@@ -11631,18 +11996,19 @@ ${pairSample}
       `;
       div.querySelector('.btn-hist-del').addEventListener('click', (e) => {
         e.stopPropagation();
-        state.history.splice(idx, 1);
-        safeStorageSet(KEYS.HISTORY, state.history);
+        const realIdx = state.history.indexOf(h);
+        if (realIdx >= 0) state.history.splice(realIdx, 1);
+        saveHistorySafely();
         markDataUpdated();
-        renderHistory();
+        renderHistory(false);
         showToast('履歴を1件削除しました');
       });
       div.addEventListener('click', () => {
         clearAttachedFile();
-        $('sourceText').value = h.source;
-        $('charCount').textContent = `${h.source.length} 文字`;
+        $('sourceText').value = h.source || '';
+        $('charCount').textContent = `${(h.source || '').length} 文字`;
         state.srcLang = h.detectedLang || 'auto';
-        state.tgtLang = h.tgtLang;
+        state.tgtLang = h.tgtLang || 'ja';
         state.tone = h.tone || 'natural';
         state.lastResult = h;
         syncLangUI();
@@ -11650,7 +12016,37 @@ ${pairSample}
         switchView('translate');
         showToast('履歴を復元しました');
       });
-      container.appendChild(div);
+      frag.appendChild(div);
+    });
+    container.appendChild(frag);
+
+    const remaining = filtered.length - visible.length;
+    if (moreWrap && moreBtn) {
+      if (remaining > 0) {
+        moreWrap.style.display = 'block';
+        moreBtn.textContent = `もっと見る（残り ${remaining} 件）`;
+      } else {
+        moreWrap.style.display = 'none';
+      }
+    }
+  }
+
+  if ($('historySearch')) {
+    $('historySearch').addEventListener('input', (e) => {
+      historySearchQuery = e.target.value.trim();
+      renderHistory(true);
+    });
+  }
+  if ($('historyLangFilter')) {
+    $('historyLangFilter').addEventListener('change', (e) => {
+      historyLangFilterVal = e.target.value;
+      renderHistory(true);
+    });
+  }
+  if ($('btnHistoryLoadMore')) {
+    $('btnHistoryLoadMore').addEventListener('click', () => {
+      historyShownCount += HISTORY_PAGE_SIZE;
+      renderHistory(false);
     });
   }
 
@@ -11658,7 +12054,8 @@ ${pairSample}
     if (!(await lfConfirm('翻訳履歴をすべて削除しますか？'))) return;
     state.history = [];
     safeStorageSet(KEYS.HISTORY, []);
-    renderHistory();
+    markDataUpdated();
+    renderHistory(true);
   });
 
   // ===== Settings & JSON Backup =====
@@ -11793,7 +12190,7 @@ ${pairSample}
     const base = getDrillFlowBaseUrl();
     const sep = base.includes('?') ? '&' : '?';
     badge.href = `${base}${sep}tab=bank`;
-    badge.textContent = `🎯 DF復習 ${dueCnt}件`;
+    badge.innerHTML = `<span class="label-full-sm">🎯 DF復習 ${dueCnt}件</span><span class="label-short-sm">🎯DF ${dueCnt}</span>`;
     badge.style.display = 'inline-flex';
   }
 
@@ -12022,7 +12419,12 @@ ${pairSample}
 
     const rollbackSnapshot = buildBackupPayload();
     if (!skipRollbackSave) {
-      const rbOk = safeStorageSet(KEYS.ROLLBACK_BACKUP, rollbackSnapshot, { silent: true });
+      let rbOk = safeStorageSet(KEYS.ROLLBACK_BACKUP, rollbackSnapshot, { silent: true });
+      if (!rbOk) {
+        // Fallback: save lightweight rollback without full history if 500-item history pushes over localStorage quota
+        const lightRollback = { ...rollbackSnapshot, history: (rollbackSnapshot.history || []).slice(0, 50) };
+        rbOk = safeStorageSet(KEYS.ROLLBACK_BACKUP, lightRollback, { silent: true });
+      }
       if (!rbOk) {
         throw new Error('復元前の退避バックアップ保存に失敗しました（保存容量不足の可能性があります）。復元を中断しました。');
       }
@@ -12050,7 +12452,8 @@ ${pairSample}
       writeSteps.push({ key: KEYS.GLOSSARY, val: data.glossary, apply: () => { state.glossary = data.glossary; } });
     }
     if (Array.isArray(data.history)) {
-      writeSteps.push({ key: KEYS.HISTORY, val: data.history, apply: () => { state.history = data.history; } });
+      const nextHistory = data.history.slice(0, HISTORY_LIMIT).map(sanitizeHistoryEntry);
+      writeSteps.push({ key: KEYS.HISTORY, val: nextHistory, apply: () => { state.history = nextHistory; } });
     }
     if (Array.isArray(data.corrHistory)) {
       writeSteps.push({ key: KEYS.CORR_HISTORY, val: data.corrHistory, apply: () => { state.corrHistory = data.corrHistory; } });
@@ -12905,8 +13308,25 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     });
   }
 
+  // ===== Nav Tabs Scroll Fade Indicator =====
+  function initNavTabsScrollFade() {
+    const wrap = $('navTabsWrap');
+    const scroller = $('navTabs');
+    if (!wrap || !scroller) return;
+    const updateFade = () => {
+      const maxScroll = scroller.scrollWidth - scroller.clientWidth;
+      wrap.classList.toggle('can-scroll-left', scroller.scrollLeft > 4);
+      wrap.classList.toggle('can-scroll-right', maxScroll > 4 && scroller.scrollLeft < maxScroll - 4);
+    };
+    scroller.addEventListener('scroll', updateFade, { passive: true });
+    window.addEventListener('resize', updateFade, { passive: true });
+    setTimeout(updateFade, 60);
+    wrap._updateFade = updateFade;
+  }
+
   // ===== Init =====
   initTheme();
+  initNavTabsScrollFade();
   initPaneResizers();
   updateTransCompareButtonUI();
   syncLangUI();
