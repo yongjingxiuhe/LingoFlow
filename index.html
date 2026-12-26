@@ -3274,8 +3274,6 @@
     line-height: 1.72;
     white-space: pre-wrap;
     word-break: break-word;
-    max-height: 320px;
-    overflow-y: auto;
   }
   .trans-cmp-actions {
     padding: 7px 10px;
@@ -3866,6 +3864,531 @@
     color: var(--primary);
     border-color: var(--primary);
   }
+
+  /* ===== Task 1: Sentence-by-Sentence Compare & Merge UI ===== */
+  .trans-compare-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .trans-cmp-seg {
+    display: inline-flex;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .trans-cmp-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s;
+  }
+  .trans-cmp-seg-btn.active {
+    background: var(--accent);
+    color: #fff;
+  }
+  .trans-cmp-bulk-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+    border-radius: 9px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    font-size: 0.76rem;
+  }
+  .trans-cmp-bulk-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .trans-cmp-body-wrap {
+    position: relative;
+  }
+  .trans-cmp-scroll-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .trans-compare-card.is-compact .trans-cmp-scroll-area {
+    max-height: 260px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+  .trans-compare-card.is-compact .trans-cmp-cand-text,
+  .trans-compare-card.is-compact .trans-cmp-body {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    overflow: hidden;
+  }
+  .trans-cmp-sent-card {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .trans-cmp-sent-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 6px 10px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    font-size: 0.74rem;
+    font-weight: 800;
+    color: var(--text-muted);
+  }
+  .trans-cmp-sent-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 8px;
+  }
+  .trans-cmp-cand-row {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+  }
+  .trans-cmp-cand-row:hover:not(.is-empty) {
+    border-color: var(--primary);
+  }
+  .trans-cmp-cand-row.selected {
+    border-color: var(--success);
+    background: var(--success-soft);
+    box-shadow: 0 0 0 1px var(--success);
+  }
+  .trans-cmp-cand-row.is-empty {
+    opacity: 0.65;
+    border-style: dashed;
+    cursor: default;
+  }
+  .trans-cmp-cand-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 5px;
+  }
+  .trans-cmp-cand-meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .trans-cmp-pick-badge {
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 99px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .trans-cmp-cand-row.selected .trans-cmp-pick-badge {
+    background: var(--success);
+    border-color: var(--success);
+    color: #fff;
+  }
+  .trans-cmp-cand-text {
+    font-family: var(--pane-font-family);
+    font-size: 0.92rem;
+    line-height: 1.68;
+    color: var(--text);
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .trans-cmp-merge-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 11px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+  .trans-cmp-merge-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .trans-cmp-merge-actions .btn-primary {
+    flex: 1 1 200px;
+    justify-content: center;
+  }
+  .trans-cmp-merge-actions .btn-outline {
+    flex: 0 1 auto;
+    justify-content: center;
+  }
+  @media (max-width: 480px) {
+    .trans-cmp-merge-actions {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .trans-cmp-merge-actions > button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* ===== Task 2: Split 2-Row Pane Header (Zero Orphan Wrap at 360px) ===== */
+  .pane-header.pane-header-split {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 5px;
+    padding: 6px 9px;
+  }
+  .pane-header-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    width: 100%;
+    min-width: 0;
+  }
+  .pane-header-row1 > span {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pane-header-row1-right {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-shrink: 0;
+  }
+  .pane-header-row2 {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 4px;
+    width: 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pane-header-row2::-webkit-scrollbar { display: none; }
+  .pane-header-row2 .mini-btn {
+    flex-shrink: 0;
+  }
+  @media (min-width: 641px) {
+    .pane-header.pane-header-split.desktop-inline {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      padding: 7px 11px;
+    }
+    .pane-header.pane-header-split.desktop-inline .pane-header-row1 {
+      width: auto;
+      flex: 1 1 auto;
+    }
+    .pane-header.pane-header-split.desktop-inline .pane-header-row2 {
+      width: auto;
+      justify-content: flex-end;
+      overflow-x: visible;
+    }
+  }
+  @media (max-width: 430px) {
+    .pane-header.pane-header-split .mini-btn {
+      padding: 3px 6px;
+      font-size: 0.71rem;
+    }
+    .pane-header-row2 {
+      gap: 3px;
+    }
+  }
+
+  /* ===== Task 3: Compact 2-Row MyDict Study Strip ===== */
+  .study-strip-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .study-strip-mastery {
+    color: var(--text-muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .study-strip-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  @media (max-width: 640px) {
+    .study-strip {
+      flex-direction: column;
+      align-items: stretch;
+      padding: 7px 9px;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 0.74rem;
+    }
+    .study-strip-metrics {
+      width: 100%;
+      flex-wrap: nowrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .study-strip-left {
+      flex-wrap: nowrap;
+      gap: 6px;
+    }
+    .streak-pill {
+      padding: 2px 7px;
+      font-size: 0.7rem;
+      white-space: nowrap;
+    }
+    .goal-mini-wrap {
+      gap: 4px;
+      font-size: 0.72rem;
+      white-space: nowrap;
+    }
+    .goal-mini-bar {
+      width: 38px;
+    }
+    .study-strip-mastery {
+      font-size: 0.71rem;
+      margin-left: auto;
+    }
+    .study-strip-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+    .study-strip-actions > button,
+    .study-strip-actions > label.mini-btn {
+      width: 100%;
+      justify-content: center;
+      padding: 5px 6px;
+      font-size: 0.73rem;
+    }
+  }
+  @media (max-width: 380px) {
+    .goal-mini-bar { display: none; }
+  }
+
+  /* ===== Multi-Provider Badge & Settings UI ===== */
+  .provider-pill-btn {
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-2, var(--bg-soft));
+    color: var(--text);
+    font-size: 0.72rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+    max-width: 195px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: border-color 0.15s, background 0.15s;
+    flex-shrink: 1;
+    min-width: 0;
+  }
+  .provider-pill-btn:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .provider-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: #3b82f6;
+  }
+  .provider-pill-btn[data-provider="gemini"] .provider-pill-dot { background: #3b82f6; }
+  .provider-pill-btn[data-provider="deepseek"] .provider-pill-dot { background: #6366f1; }
+  .provider-pill-btn[data-provider="qwen"] .provider-pill-dot { background: #f97316; }
+  .provider-pill-name {
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .provider-pill-model {
+    color: var(--text-muted);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  #activeModelLabel {
+    cursor: pointer;
+    text-decoration: underline dotted;
+    text-underline-offset: 2px;
+  }
+  #activeModelLabel:hover { color: var(--primary); }
+
+  .settings-step-card {
+    background: var(--bg-soft, rgba(127, 127, 127, 0.05));
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+  }
+  .settings-step-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+  }
+  .settings-step-title {
+    font-size: 0.84rem;
+    font-weight: 800;
+    color: var(--primary);
+  }
+  .settings-step-badge {
+    font-size: 0.68rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: rgba(59, 130, 246, 0.12);
+    color: var(--primary);
+    white-space: nowrap;
+  }
+  .settings-relay-warn {
+    margin-top: 6px;
+    padding: 7px 9px;
+    border-radius: 8px;
+    background: rgba(245, 158, 11, 0.12);
+    border: 1px solid rgba(245, 158, 11, 0.45);
+    color: var(--text);
+    font-size: 0.75rem;
+    line-height: 1.45;
+    display: none;
+  }
+  .settings-relay-warn.show { display: block; }
+  .settings-test-result {
+    display: none;
+    margin: -6px 0 12px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    font-size: 0.77rem;
+    line-height: 1.45;
+    word-break: break-word;
+  }
+  .settings-test-result.show { display: block; }
+  .settings-test-result.ok {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.45);
+    color: var(--text);
+  }
+  .settings-test-result.err {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: var(--text);
+  }
+  .settings-advanced-details {
+    margin-top: 12px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-soft, rgba(127, 127, 127, 0.04));
+    overflow: hidden;
+  }
+  .settings-advanced-details > summary {
+    padding: 9px 12px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+  }
+  .settings-advanced-details > summary::-webkit-details-marker { display: none; }
+  .settings-advanced-details > summary::after {
+    content: '▸';
+    font-size: 0.78rem;
+    transition: transform 0.15s;
+  }
+  .settings-advanced-details[open] > summary::after {
+    transform: rotate(90deg);
+  }
+  .settings-advanced-body {
+    padding: 0 12px 12px;
+    border-top: 1px solid var(--border);
+    padding-top: 10px;
+  }
+  .relay-token-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    padding: 1px 7px;
+    border-radius: 999px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .relay-token-status.saved {
+    background: rgba(16, 185, 129, 0.14);
+    color: #059669;
+  }
+  .relay-token-status.missing {
+    background: rgba(245, 158, 11, 0.16);
+    color: #b45309;
+  }
+
+  @media (max-width: 768px) {
+    .provider-pill-btn {
+      height: 26px;
+      padding: 0 6px;
+      font-size: 0.67rem;
+      max-width: 135px;
+    }
+  }
+  @media (max-width: 520px) {
+    .provider-pill-model { display: none; }
+    .provider-pill-btn {
+      max-width: 82px;
+      padding: 0 6px;
+      gap: 3px;
+    }
+  }
+  @media (max-width: 410px) {
+    .brand-title-text { display: none; }
+    .provider-pill-btn {
+      max-width: 76px;
+      font-size: 0.64rem;
+      padding: 0 5px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -3875,7 +4398,12 @@
     <div class="header-top-row">
       <div class="brand">
         <span class="logo-badge">LF</span>
-        <span>LingoFlow</span>
+        <span class="brand-title-text">LingoFlow</span>
+        <button type="button" class="provider-pill-btn" id="btnProviderBadge" data-provider="gemini" title="使用中のAIプロバイダー・モデル（タップで設定）">
+          <span class="provider-pill-dot"></span>
+          <span class="provider-pill-name" id="headerProviderName">Gemini</span>
+          <span class="provider-pill-model" id="headerProviderModel">· 2.5-flash</span>
+        </button>
       </div>
       <div class="header-actions">
         <button class="usage-pill-btn" id="btnTtsRate" title="音声読み上げ速度を切替 (0.75x / 1.0x / 1.25x)">
@@ -3982,15 +4510,19 @@
     <div class="panes">
       <!-- 左：原文 -->
       <div class="pane">
-        <div class="pane-header">
-          <span id="srcLabel">原文（自動判別）</span>
-          <div class="pane-tools">
+        <div class="pane-header pane-header-split desktop-inline">
+          <div class="pane-header-row1">
+            <span id="srcLabel">原文（自動判別）</span>
+            <div class="pane-header-row1-right">
+              <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="sourceText" title="入力欄を短く格納／展開">▴</button>
+              <button class="mini-btn" id="btnClear" title="クリア">✕</button>
+            </div>
+          </div>
+          <div class="pane-header-row2 pane-tools">
             <button class="mini-btn" id="btnLookupSrc" title="選択した単語を辞書で引く">📖辞書</button>
             <button class="mini-btn" id="btnMicSrc" title="音声入力">🎤</button>
             <button class="mini-btn" id="btnPaste">📋貼付</button>
             <button class="mini-btn" id="btnSpeakSrc" title="読み上げ">🔊</button>
-            <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="sourceText" title="入力欄を短く格納／展開">▴</button>
-            <button class="mini-btn" id="btnClear">✕</button>
           </div>
         </div>
 
@@ -4037,17 +4569,21 @@
 
       <!-- 右：訳文 -->
       <div class="pane">
-        <div class="pane-header">
-          <span id="tgtLabel">訳文（日本語）</span>
-          <div class="pane-tools">
-            <button class="mini-btn" id="btnToggleTransCompare" disabled title="同じ原文に対する複数訳文を並べて比較">⚖️比較</button>
+        <div class="pane-header pane-header-split">
+          <div class="pane-header-row1">
+            <span id="tgtLabel">訳文（日本語）</span>
+            <div class="pane-header-row1-right">
+              <button class="mini-btn" id="btnToggleTransCompare" disabled title="同じ原文に対する複数訳文を文単位で比較・合成">⚖️比較</button>
+              <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="targetArea" title="訳文欄を短く格納／展開">▴</button>
+            </div>
+          </div>
+          <div class="pane-header-row2 pane-tools">
             <button class="mini-btn" id="btnToggleParallelView" disabled title="原文と訳文をセグメント単位で並列表示">📑対訳</button>
             <button class="mini-btn" id="btnLookupTgt" title="選択した単語を辞書で引く">📖<span class="label-full">辞書で引く</span><span class="label-short">辞書</span></button>
             <button class="mini-btn" id="btnPinyinToggle" style="display:none;">拼音</button>
             <button class="mini-btn" id="btnSpeakTgt">🔊</button>
             <button class="mini-btn" id="btnCopyTgt">📄コピー</button>
             <button class="mini-btn" id="btnReverse" title="訳文を原文欄へ送って逆翻訳">↺逆翻訳</button>
-            <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="targetArea" title="訳文欄を短く格納／展開">▴</button>
           </div>
         </div>
         <div class="pane-body-wrap">
@@ -4068,21 +4604,41 @@
       </div>
     </div>
 
-    <!-- 訳文比較モードパネル（同一原文の複数モード・再翻訳結果を横並び/カード比較） -->
+    <!-- 訳文比較モードパネル（文単位比較・選択マージ / カード全体表示 切替対応） -->
     <div class="trans-compare-card" id="transCompareCard">
       <div class="trans-compare-header">
-        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="font-weight:800; font-size:0.9rem; color:var(--accent);">⚖️ 訳文比較モード</span>
           <span class="srs-tag" id="transCompareCount">0 件</span>
-          <span style="font-size:0.74rem; color:var(--text-muted);" id="transCompareHint">同じ原文でモード変更・再翻訳すると自動で候補が追加されます</span>
         </div>
-        <div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">
-          <button type="button" class="mini-btn active" id="btnToggleCompareDiff" title="基準訳文との差分をハイライト表示">🔍 差分ハイライト: ON</button>
-          <button type="button" class="mini-btn" id="btnClearCompareSnaps" style="color:var(--danger);">🗑 候補クリア</button>
-          <button type="button" class="mini-btn" id="btnCloseTransCompare">✕ 通常表示へ</button>
+        <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="mini-btn" id="btnToggleCompareCompact" title="比較エリアの表示高さを短く格納／全文表示へ切替">▴ 短くする</button>
+          <button type="button" class="mini-btn active" id="btnToggleCompareDiff" title="基準訳文との差分をハイライト表示">🔍 差分: ON</button>
+          <button type="button" class="mini-btn" id="btnClearCompareSnaps" style="color:var(--danger);" title="候補をすべてクリア">🗑 クリア</button>
+          <button type="button" class="mini-btn" id="btnCloseTransCompare">✕ 閉じる</button>
         </div>
       </div>
-      <div class="trans-compare-grid" id="transCompareGrid"></div>
+      <div class="trans-compare-controls">
+        <div class="trans-cmp-seg" id="transCompareModeSeg">
+          <button type="button" class="trans-cmp-seg-btn active" data-cmpmode="sentence">📝 文単位比較・合成</button>
+          <button type="button" class="trans-cmp-seg-btn" data-cmpmode="card">🃏 カード全体表示</button>
+        </div>
+        <span style="font-size:0.72rem; color:var(--text-muted);" id="transCompareHint">各文で好みの候補をタップし、いいとこ取りで合成できます</span>
+      </div>
+      <div class="trans-cmp-bulk-bar" id="transCompareBulkBar" style="display:none;"></div>
+      <div class="trans-cmp-body-wrap">
+        <div class="trans-cmp-scroll-area" id="transCompareScrollArea">
+          <div id="transCompareSentenceList" style="display:flex; flex-direction:column; gap:10px;"></div>
+          <div class="trans-compare-grid" id="transCompareGrid" style="display:none;"></div>
+        </div>
+        <button type="button" class="pane-resize-handle" data-resize-target="transCompareScrollArea" aria-label="比較エリアの高さを調整" title="ドラッグして比較エリアの高さを調整"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
+      </div>
+      <div class="trans-cmp-merge-bar" id="transCompareMergeBar" style="display:none;">
+        <div class="trans-cmp-merge-actions">
+          <button type="button" class="btn-primary" id="btnApplyMergedCompare">✨ 選択した文で合成してメインへ反映</button>
+          <button type="button" class="btn-outline" id="btnCopyMergedCompare">📋 合成訳文をコピー</button>
+        </div>
+      </div>
     </div>
 
     <!-- 対訳パラレルビュー（セグメント単位 原文／訳文並列表示） -->
@@ -4496,17 +5052,21 @@
 
     <div class="panes">
       <div class="pane">
-        <div class="pane-header">
-          <span id="corrInputLabel">あなたの文章（英 / 中 / 日）</span>
-          <div class="pane-tools">
+        <div class="pane-header pane-header-split desktop-inline">
+          <div class="pane-header-row1">
+            <span id="corrInputLabel">あなたの文章（英 / 中 / 日）</span>
+            <div class="pane-header-row1-right">
+              <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="corrText" title="入力欄を短く格納／展開">▴</button>
+              <button class="mini-btn" id="btnClearCorr" title="クリア">✕</button>
+            </div>
+          </div>
+          <div class="pane-header-row2 pane-tools">
             <select id="corrMicLang" style="padding:2px 5px; font-size:0.72rem;" title="音声入力の言語">
               <option value="en">🎤EN</option>
               <option value="zh">🎤ZH</option>
               <option value="ja">🎤JA</option>
             </select>
             <button class="mini-btn" id="btnMicCorr">🎤音声</button>
-            <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="corrText" title="入力欄を短く格納／展開">▴</button>
-            <button class="mini-btn" id="btnClearCorr">✕</button>
           </div>
         </div>
         <div class="pane-body-wrap">
@@ -4654,14 +5214,16 @@
   <section id="view-dictionary" class="view-section">
     <div class="study-strip" id="dictStudyStrip">
       <div class="study-strip-metrics">
-        <span class="streak-pill" id="stripStreak">🔥 0日連続</span>
-        <span class="goal-mini-wrap">
-          今日: <span id="stripGoalText">0 / 10</span>
-          <span class="goal-mini-bar"><span class="goal-mini-fill" id="stripGoalFill" style="width:0%"></span></span>
-        </span>
-        <span style="color:var(--text-muted); font-weight:600;" id="stripMasteryText">習得済 0件 (0%)</span>
+        <div class="study-strip-left">
+          <span class="streak-pill" id="stripStreak">🔥 0日連続</span>
+          <span class="goal-mini-wrap">
+            今日 <span id="stripGoalText">0/10</span>
+            <span class="goal-mini-bar"><span class="goal-mini-fill" id="stripGoalFill" style="width:0%"></span></span>
+          </span>
+        </div>
+        <span class="study-strip-mastery" id="stripMasteryText">習得済 0/0 (0%)</span>
       </div>
-      <div style="display:flex; gap:5px; flex-wrap:wrap;">
+      <div class="study-strip-actions">
         <button class="mini-btn" id="btnExportCsv" title="Anki・Excel対応CSVを書き出し">📤 Anki/CSV出力</button>
         <label class="mini-btn" style="cursor:pointer;" title="CSV/TSV単語リストを一括取込">
           📥 CSV取込
@@ -4913,29 +5475,42 @@
       <button class="mini-btn" id="btnCloseSettings">✕</button>
     </div>
 
-    <div class="form-group">
-      <label for="apiKeyInput">Gemini APIキー</label>
-      <div class="settings-api-row">
-        <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
-        <button class="mini-btn" id="btnToggleKey" title="APIキーの表示切替">👁</button>
+    <div class="settings-step-card">
+      <div class="settings-step-head">
+        <span class="settings-step-title">🤖 AIプロバイダー・API設定</span>
+        <span class="settings-step-badge" id="settingsProviderModeBadge">Google直接接続</span>
       </div>
-      <div class="help-text">※ブラウザ内（localStorage）にのみ保存され、JSONバックアップには含まれません。</div>
-    </div>
 
-    <div class="form-group">
-      <label for="modelSelect">使用モデル</label>
-      <select id="modelSelect">
-        <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite（最速・超低コスト）</option>
-        <option value="gemini-3.8-flash">gemini-3.8-flash（高精度・バランス型）</option>
-        <option value="gemini-4-hydrogen">gemini-4-hydrogen（最新・高速＆高精度）</option>
-        <option value="gemini-4-neon">gemini-4-neon（高度なニュアンス・長文向け）</option>
-        <option value="custom">カスタムモデルIDを手入力...</option>
-      </select>
-    </div>
+      <div class="form-group">
+        <label for="providerSelect">1. AIプロバイダー</label>
+        <select id="providerSelect">
+          <option value="gemini">Gemini（Google直接接続・画像/PDF/音声対応）</option>
+          <option value="deepseek">DeepSeek（専用リレー経由）</option>
+          <option value="qwen">Qwen / 阿里云百炼（専用リレー経由）</option>
+        </select>
+      </div>
 
-    <div class="form-group" id="customModelGroup" style="display:none;">
-      <label for="customModelInput">カスタムモデルID</label>
-      <input type="text" id="customModelInput" placeholder="例: gemini-3.5-flash-lite">
+      <div class="form-group">
+        <label for="modelSelect">2. 使用モデル</label>
+        <select id="modelSelect"></select>
+      </div>
+
+      <div class="form-group" id="customModelGroup" style="display:none;">
+        <label for="customModelInput">カスタムモデルID</label>
+        <input type="text" id="customModelInput" placeholder="例: gemini-2.5-flash">
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="apiKeyInput" id="apiKeyLabel">3. Gemini APIキー</label>
+        <div class="settings-api-row">
+          <input type="password" id="apiKeyInput" placeholder="AIzaSy..." autocomplete="off">
+          <button type="button" class="mini-btn" id="btnToggleKey" title="APIキーの表示切替">👁</button>
+        </div>
+        <div class="help-text" id="apiKeyHelpText">※各プロバイダーごとに個別保存されるため、切替時も他のキーは消えません（バックアップには非含有）。</div>
+        <div class="settings-relay-warn" id="relayTokenWarnHint">
+          ⚠️ リレー認証トークンが未設定です。招待リンクから開くか、最下部の「高度な設定」にアクセストークンを入力してください。
+        </div>
+      </div>
     </div>
 
     <div class="section-divider">
@@ -5002,6 +5577,7 @@
       <button class="btn-outline" id="btnTestApi">🔌 接続テスト</button>
       <button class="btn-outline" id="btnOpenUsageFromSettings" title="学習進捗とトークン使用量を開く">📊 進捗・トークン</button>
     </div>
+    <div class="settings-test-result" id="apiTestResult" role="status"></div>
 
     <div class="section-divider">
       <div class="settings-section-title neutral">☁️ Google Drive 同期 &amp; バックアップ</div>
@@ -5031,6 +5607,28 @@
       </div>
       <div class="help-text">※スマホでJSONファイルが見つからない場合は「テキスト貼付復元」をご利用ください。</div>
     </div>
+
+    <details class="settings-advanced-details" id="advancedRelayDetails">
+      <summary>🔧 高度な設定（オーナー／手動設定用）</summary>
+      <div class="settings-advanced-body">
+        <div class="form-group">
+          <label for="relayUrlInput">リレーサーバーURL（空欄時は既定URLを使用）</label>
+          <input type="url" id="relayUrlInput" placeholder="https://lingoflow-relay.YOUR_SUBDOMAIN.workers.dev" autocomplete="off">
+          <div class="help-text">※末尾スラッシュは自動正規化され、DeepSeek/Qwen の固定パスのみへ送信します。</div>
+        </div>
+        <div class="form-group" style="margin-bottom:0;">
+          <label for="relayTokenInput">
+            リレーアクセストークン（X-Relay-Token）
+            <span class="relay-token-status missing" id="relayTokenStatusBadge">未設定</span>
+          </label>
+          <div class="settings-api-row">
+            <input type="password" id="relayTokenInput" placeholder="招待リンクで自動保存／手動入力も可" autocomplete="off">
+            <button type="button" class="mini-btn" id="btnToggleRelayToken" title="トークンの表示切替">👁</button>
+          </div>
+          <div class="help-text">※招待リンク（?relay_token=...）を開くと自動保存され、URLから即座に消去されます。</div>
+        </div>
+      </div>
+    </details>
   </div>
 </div>
 
@@ -5253,11 +5851,25 @@
 
 <script>
 (() => {
+  // ===== Relay & Multi-Provider Config =====
+  // オーナー設定：デプロイ後にここを自身の Cloudflare Workers リレーURLへ差し替えてください
+  const DEFAULT_RELAY_URL = "https://lingoflow-relay.YOUR_SUBDOMAIN.workers.dev";
+  const RELAY_MAX_BODY_BYTES = 2 * 1024 * 1024; // 2MB 上限
+
   // ===== Storage Keys =====
   const KEYS = {
+    PROVIDER: 'lf_provider',
     API_KEY: 'lf_api_key',
+    API_KEY_DEEPSEEK: 'lf_api_key_deepseek',
+    API_KEY_QWEN: 'lf_api_key_qwen',
     MODEL: 'lf_model',
     CUSTOM_MODEL: 'lf_custom_model',
+    MODEL_DEEPSEEK: 'lf_model_deepseek',
+    CUSTOM_MODEL_DEEPSEEK: 'lf_custom_model_deepseek',
+    MODEL_QWEN: 'lf_model_qwen',
+    CUSTOM_MODEL_QWEN: 'lf_custom_model_qwen',
+    RELAY_TOKEN: 'lingoflow_relay_token',
+    RELAY_URL: 'lf_relay_url',
     THEME: 'lf_theme',
     DICT: 'lf_dictionary',
     EDICT_CACHE: 'lf_edict_cache',
@@ -5269,6 +5881,63 @@
     ROLLBACK_BACKUP: 'lf_rollback_backup',
     CORR_HISTORY: 'lf_corr_history',
     STUDY_LOG: 'lf_study_log'
+  };
+
+  const PROVIDER_CONFIGS = {
+    gemini: {
+      id: 'gemini',
+      name: 'Gemini',
+      modeBadge: 'Google直接接続',
+      apiKeyStorageKey: KEYS.API_KEY,
+      modelStorageKey: KEYS.MODEL,
+      customModelStorageKey: KEYS.CUSTOM_MODEL,
+      apiKeyLabel: '3. Gemini APIキー',
+      apiKeyPlaceholder: 'AIzaSy...',
+      defaultModel: 'gemini-2.5-flash',
+      relayPath: null,
+      models: [
+        { value: 'gemini-2.5-flash', label: 'gemini-2.5-flash（標準・バランス良好）' },
+        { value: 'gemini-2.5-pro', label: 'gemini-2.5-pro（翻訳高精度・長文やニュアンス重視）' },
+        { value: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite（超高速・軽量／仮訳向き）' },
+        { value: 'custom', label: 'カスタムモデルIDを手入力...' }
+      ]
+    },
+    deepseek: {
+      id: 'deepseek',
+      name: 'DeepSeek',
+      modeBadge: 'リレー経由（OpenAI互換）',
+      apiKeyStorageKey: KEYS.API_KEY_DEEPSEEK,
+      modelStorageKey: KEYS.MODEL_DEEPSEEK,
+      customModelStorageKey: KEYS.CUSTOM_MODEL_DEEPSEEK,
+      apiKeyLabel: '3. DeepSeek APIキー',
+      apiKeyPlaceholder: 'sk-...',
+      defaultModel: 'deepseek-chat',
+      relayPath: '/deepseek/chat/completions',
+      models: [
+        { value: 'deepseek-chat', label: 'deepseek-chat（標準・翻訳／辞書／添削バランス良好）' },
+        { value: 'deepseek-reasoner', label: 'deepseek-reasoner（精密な文法解説・難解な文章向け）' },
+        { value: 'custom', label: 'カスタムモデルIDを手入力...' }
+      ]
+    },
+    qwen: {
+      id: 'qwen',
+      name: 'Qwen',
+      modeBadge: 'リレー経由（OpenAI互換）',
+      apiKeyStorageKey: KEYS.API_KEY_QWEN,
+      modelStorageKey: KEYS.MODEL_QWEN,
+      customModelStorageKey: KEYS.CUSTOM_MODEL_QWEN,
+      apiKeyLabel: '3. Qwen (DashScope) APIキー',
+      apiKeyPlaceholder: 'sk-...',
+      defaultModel: 'qwen-plus',
+      relayPath: '/qwen/chat/completions',
+      models: [
+        { value: 'qwen-plus', label: 'qwen-plus（標準・中日英翻訳バランス良好）' },
+        { value: 'qwen-turbo', label: 'qwen-turbo（超高速・軽量）' },
+        { value: 'qwen-max', label: 'qwen-max（最高精度）' },
+        { value: 'qwen-mt-turbo', label: 'qwen-mt-turbo（翻訳特化モデル）' },
+        { value: 'custom', label: 'カスタムモデルIDを手入力...' }
+      ]
+    }
   };
 
   // === SHARED CORE ===
@@ -5430,7 +6099,9 @@
   }
 
   function parseGeminiJson(rawText) {
-    const raw = String(rawText || '').trim();
+    const raw = String(rawText || '')
+      .replace(/<think>[\s\S]*?<\/think>/gi, '')
+      .trim();
     if (!raw) throw new Error('Empty AI response');
 
     const direct = tryJsonParseWithCleanup(raw);
@@ -5616,6 +6287,9 @@
     compareModeOpen: false,
     compareDiffOn: true,
     compareBaseId: null,
+    compareViewMode: 'sentence', // 'sentence' | 'card'
+    compareCompact: false,
+    compareSelections: [],       // array of snap.id per sentence index
     lastResult: null,
     transQa: [],
     attachedFile: null,      // { type: 'pdf'|'docx'|'xlsx'|'pptx'|'image', name, size, file, base64? }
@@ -5771,11 +6445,51 @@ Rules:
   }
 
 
-  function getApiKey() { return (localStorage.getItem(KEYS.API_KEY) || '').trim(); }
-  function getActiveModel() {
-    const m = localStorage.getItem(KEYS.MODEL) || 'gemini-3.5-flash-lite';
-    if (m === 'custom') return (localStorage.getItem(KEYS.CUSTOM_MODEL) || 'gemini-3.5-flash-lite').trim();
-    return m;
+  function getActiveProvider() {
+    const p = (localStorage.getItem(KEYS.PROVIDER) || 'gemini').trim().toLowerCase();
+    return PROVIDER_CONFIGS[p] ? p : 'gemini';
+  }
+  function getProviderConfig(provider = getActiveProvider()) {
+    return PROVIDER_CONFIGS[provider] || PROVIDER_CONFIGS.gemini;
+  }
+  function getApiKey(provider = getActiveProvider()) {
+    const cfg = getProviderConfig(provider);
+    return (localStorage.getItem(cfg.apiKeyStorageKey) || '').trim();
+  }
+  function getActiveModel(provider = getActiveProvider()) {
+    const cfg = getProviderConfig(provider);
+    const saved = (localStorage.getItem(cfg.modelStorageKey) || '').trim();
+    if (!saved) return cfg.defaultModel;
+    if (saved === 'custom') {
+      return (localStorage.getItem(cfg.customModelStorageKey) || cfg.defaultModel).trim() || cfg.defaultModel;
+    }
+    return saved;
+  }
+  function normalizeRelayUrl(url) {
+    return String(url || '').trim().replace(/\/+$/, '');
+  }
+  function getRelayUrl() {
+    const custom = normalizeRelayUrl(localStorage.getItem(KEYS.RELAY_URL) || '');
+    return custom || normalizeRelayUrl(DEFAULT_RELAY_URL);
+  }
+  function getRelayToken() {
+    return (localStorage.getItem(KEYS.RELAY_TOKEN) || '').trim();
+  }
+  function buildRelayEndpoint(provider) {
+    const cfg = getProviderConfig(provider);
+    if (!cfg.relayPath) throw new Error('指定されたプロバイダーはリレーエンドポイントを使用しません。');
+    const base = getRelayUrl();
+    if (!base || !/^https?:\/\//i.test(base)) {
+      throw new Error('リレーURLが正しく設定されていません。設定の「高度な設定」を確認してください。');
+    }
+    return `${base}${cfg.relayPath}`;
+  }
+  function formatCompactModelName(provider, model) {
+    let m = String(model || '');
+    if (provider === 'gemini') m = m.replace(/^gemini-/, '');
+    else if (provider === 'deepseek') m = m.replace(/^deepseek-/, '');
+    else if (provider === 'qwen') m = m.replace(/^qwen-/, '');
+    return m || model;
   }
   function isDue(item) { return !item.nextReview || item.nextReview <= todayStr(); }
   function showPinyinEnabled() { return !!state.prefs.showPinyin; }
@@ -5858,7 +6572,7 @@ Rules:
     const mPct = total > 0 ? Math.round((mastered / total) * 100) : 0;
 
     if ($('stripStreak')) $('stripStreak').textContent = `🔥 ${streak}日連続`;
-    if ($('stripGoalText')) $('stripGoalText').textContent = `${todayCnt} / ${goal}`;
+    if ($('stripGoalText')) $('stripGoalText').textContent = `${todayCnt}/${goal}`;
     if ($('stripGoalFill')) $('stripGoalFill').style.width = `${pct}%`;
     if ($('stripMasteryText')) $('stripMasteryText').textContent = `習得済 ${mastered}/${total} (${mPct}%)`;
   }
@@ -5906,8 +6620,23 @@ Rules:
   }
 
   function updateStatusUI() {
-    $('apiAlertDot').style.display = getApiKey() ? 'none' : 'block';
-    $('activeModelLabel').textContent = getActiveModel().replace('gemini-', '');
+    const provider = getActiveProvider();
+    const cfg = getProviderConfig(provider);
+    const model = getActiveModel(provider);
+    const hasKey = !!getApiKey(provider);
+    const needsToken = provider !== 'gemini' && !getRelayToken();
+    $('apiAlertDot').style.display = (!hasKey || needsToken) ? 'block' : 'none';
+    const compactModel = formatCompactModelName(provider, model);
+    if ($('activeModelLabel')) {
+      $('activeModelLabel').textContent = `${cfg.name} · ${compactModel}`;
+      $('activeModelLabel').title = `使用中: ${cfg.name} / ${model}（クリックで設定）`;
+    }
+    if ($('btnProviderBadge')) {
+      $('btnProviderBadge').setAttribute('data-provider', provider);
+      $('btnProviderBadge').title = `使用中: ${cfg.name} / ${model}（タップで設定）`;
+    }
+    if ($('headerProviderName')) $('headerProviderName').textContent = cfg.name;
+    if ($('headerProviderModel')) $('headerProviderModel').textContent = `· ${compactModel}`;
     $('dictCountBadge').textContent = state.dictionary.length;
     $('glossCountBadge').textContent = state.glossary.length;
 
@@ -6323,18 +7052,174 @@ Rules:
 
   // parseGeminiJson defined in SHARED CORE
 
-  // ===== Gemini API Helper =====
+  // ===== Unified Multi-Provider API Layer (Gemini Direct / DeepSeek & Qwen via Relay) =====
+  function hasBinaryInlineParts(partsOrPrompt) {
+    if (!Array.isArray(partsOrPrompt)) return false;
+    return partsOrPrompt.some(p => p && typeof p === 'object' && (p.inline_data || p.inlineData));
+  }
+
+  function extractTextFromParts(partsOrPrompt) {
+    if (typeof partsOrPrompt === 'string') return partsOrPrompt;
+    if (Array.isArray(partsOrPrompt)) {
+      return partsOrPrompt.map(p => (p && typeof p.text === 'string' ? p.text : '')).filter(Boolean).join('\n\n');
+    }
+    return String(partsOrPrompt || '');
+  }
+
+  async function callOpenAICompatibleRelay({
+    provider,
+    model,
+    apiKey,
+    messages,
+    expectJson = false,
+    featureKey = null,
+    timeoutMs = 60000,
+    temperature = 0.2
+  }) {
+    const cfg = getProviderConfig(provider);
+    const relayToken = getRelayToken();
+    if (!relayToken) {
+      throw new Error('招待リンクから開くか、設定の「高度な設定」にアクセストークンを入力してください。');
+    }
+
+    const endpoint = buildRelayEndpoint(provider);
+    const reqMessages = messages.map(m => ({ role: m.role, content: String(m.content || '') }));
+    if (expectJson) {
+      const jsonHint = 'Return ONLY valid JSON without markdown code fences or extra commentary.';
+      if (reqMessages.length > 0 && reqMessages[0].role === 'system') {
+        if (!/valid json/i.test(reqMessages[0].content)) {
+          reqMessages[0].content = `${reqMessages[0].content}\n\n${jsonHint}`;
+        }
+      } else {
+        reqMessages.unshift({ role: 'system', content: jsonHint });
+      }
+    }
+
+    const payload = {
+      model,
+      messages: reqMessages
+    };
+    if (model !== 'deepseek-reasoner') {
+      payload.temperature = temperature;
+    }
+
+    const bodyStr = JSON.stringify(payload);
+    const bodyBytes = new Blob([bodyStr]).size;
+    if (bodyBytes > RELAY_MAX_BODY_BYTES) {
+      throw new Error('送信データが大きすぎます（上限2MB）。文章を分割してください。');
+    }
+
+    const { controller, cleanup } = createManagedAbort(timeoutMs);
+    let res;
+    try {
+      res = await fetch(endpoint, {
+        method: 'POST',
+        mode: 'cors',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`,
+          'X-Relay-Token': relayToken
+        },
+        body: bodyStr,
+        signal: controller.signal
+      });
+    } catch (err) {
+      cleanup();
+      if (err && err.name === 'AbortError') {
+        if (controller._abortReason === 'timeout') {
+          throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
+        }
+        throw new Error('処理を中止しました。');
+      }
+      throw new Error(`リレー通信エラー: ${err?.message || 'ネットワーク接続またはリレーURLを確認してください。'}`);
+    }
+
+    let data;
+    try {
+      data = await res.json().catch(() => ({}));
+    } finally {
+      cleanup();
+    }
+
+    if (!res.ok) {
+      const detail = data?.error?.message || data?.message || `HTTP ${res.status}`;
+      if (res.status === 401) {
+        throw new Error(`リレー認証エラー（401）：招待リンク（アクセストークン）または ${cfg.name} APIキーを再確認してください。(${detail})`);
+      }
+      if (res.status === 402) {
+        throw new Error(`${cfg.name} の残高不足エラー（402）です。APIクレジット残高を確認してください。`);
+      }
+      if (res.status === 403) {
+        throw new Error('許可されていないアクセス元（Origin）のためブロックされました（403）。');
+      }
+      if (res.status === 404) {
+        throw new Error(`モデル「${model}」またはリレーパスが見つかりません（404）。設定を確認してください。`);
+      }
+      if (res.status === 413) {
+        throw new Error('送信データが大きすぎます（413・データサイズ超過）。文章を分割してください。');
+      }
+      if (res.status === 429) {
+        throw new Error('アクセス集中による一時制限（429・レート制限）です。少し待ってから再試行してください。');
+      }
+      if (res.status >= 500) {
+        throw new Error(`${cfg.name} / リレーサーバーエラー (${res.status}): 時間をおいて再試行してください。`);
+      }
+      throw new Error(`${cfg.name} APIエラー (${res.status}): ${detail}`);
+    }
+
+    const choice = data?.choices?.[0];
+    const rawText = choice?.message?.content ?? '';
+    const usage = data?.usage ? {
+      promptTokenCount: Number(data.usage.prompt_tokens || 0),
+      candidatesTokenCount: Number(data.usage.completion_tokens || 0)
+    } : null;
+    if (featureKey) recordUsage(featureKey, usage);
+
+    if (!expectJson) return { text: rawText, usage };
+
+    try {
+      return { json: parseGeminiJson(rawText), usage };
+    } catch {
+      throw new Error('AIからの応答を解析できませんでした。もう一度お試しください。');
+    }
+  }
+
+  // ===== Unified Single-Turn AI Helper (Gemini / DeepSeek / Qwen) =====
   async function callGemini(partsOrPrompt, expectJson = true, featureKey = null, systemInstructionText = null, opts = {}) {
-    const apiKey = getApiKey();
+    const provider = getActiveProvider();
+    const cfg = getProviderConfig(provider);
+    const apiKey = getApiKey(provider);
     if (!apiKey) {
       openSettings();
-      throw new Error('先に設定画面から Gemini APIキー を登録してください。');
+      throw new Error(`先に設定画面から ${cfg.name} APIキー を登録してください。`);
     }
-    const model = getActiveModel();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-
+    const model = getActiveModel(provider);
     const isLongTask = featureKey === 'pdfDocx' || Array.isArray(partsOrPrompt) || (typeof partsOrPrompt === 'string' && partsOrPrompt.length > 4000);
     const timeoutMs = Number(opts.timeoutMs || (isLongTask ? 120000 : 60000));
+
+    if (provider !== 'gemini') {
+      if (hasBinaryInlineParts(partsOrPrompt)) {
+        throw new Error('この機能は現在Gemini選択時のみ利用可能です。設定からGeminiに切り替えてください。');
+      }
+      const userPrompt = extractTextFromParts(partsOrPrompt);
+      const messages = [];
+      if (systemInstructionText) {
+        messages.push({ role: 'system', content: systemInstructionText });
+      }
+      messages.push({ role: 'user', content: userPrompt });
+      return callOpenAICompatibleRelay({
+        provider,
+        model,
+        apiKey,
+        messages,
+        expectJson,
+        featureKey,
+        timeoutMs,
+        temperature: 0.2
+      });
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const parts = Array.isArray(partsOrPrompt) ? partsOrPrompt : [{ text: partsOrPrompt }];
     const body = {
       ...(systemInstructionText ? { systemInstruction: { parts: [{ text: systemInstructionText }] } } : {}),
@@ -6411,16 +7296,40 @@ Rules:
     }
   }
 
+  // ===== Unified Multi-Turn Chat AI Helper (Gemini / DeepSeek / Qwen) =====
   async function callGeminiChat(systemText, messages, featureKey = 'qa', opts = {}) {
-    const apiKey = getApiKey();
+    const provider = getActiveProvider();
+    const cfg = getProviderConfig(provider);
+    const apiKey = getApiKey(provider);
     if (!apiKey) {
       openSettings();
-      throw new Error('先に設定画面から Gemini APIキー を登録してください。');
+      throw new Error(`先に設定画面から ${cfg.name} APIキー を登録してください。`);
     }
-    const model = getActiveModel();
-    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
+    const model = getActiveModel(provider);
     const timeoutMs = Number(opts.timeoutMs || 60000);
 
+    if (provider !== 'gemini') {
+      const openaiMessages = [];
+      if (systemText) openaiMessages.push({ role: 'system', content: systemText });
+      (messages || []).forEach(m => {
+        openaiMessages.push({
+          role: m.role === 'user' ? 'user' : 'assistant',
+          content: m.text || ''
+        });
+      });
+      return callOpenAICompatibleRelay({
+        provider,
+        model,
+        apiKey,
+        messages: openaiMessages,
+        expectJson: false,
+        featureKey,
+        timeoutMs,
+        temperature: 0.35
+      });
+    }
+
+    const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const contents = messages.map(m => ({
       role: m.role === 'user' ? 'user' : 'model',
       parts: [{ text: m.text }]
@@ -13561,12 +14470,143 @@ ${pairSample}
   });
 
   // ===== Settings & JSON Backup =====
+  let settingsDraftByProvider = {};
+  let currentSettingsProvider = 'gemini';
+
+  function loadProviderDraftsFromStorage() {
+    settingsDraftByProvider = {};
+    Object.keys(PROVIDER_CONFIGS).forEach(pid => {
+      const cfg = PROVIDER_CONFIGS[pid];
+      const savedModelRaw = (localStorage.getItem(cfg.modelStorageKey) || '').trim();
+      const presetValues = cfg.models.map(m => m.value);
+      let modelSel = savedModelRaw || cfg.defaultModel;
+      let customVal = (localStorage.getItem(cfg.customModelStorageKey) || '').trim();
+      if (modelSel !== 'custom' && !presetValues.includes(modelSel)) {
+        // 既存の旧カスタム/旧既定モデルIDを安全にカスタム欄へ保持
+        customVal = modelSel;
+        modelSel = 'custom';
+      }
+      settingsDraftByProvider[pid] = {
+        apiKey: (localStorage.getItem(cfg.apiKeyStorageKey) || '').trim(),
+        model: modelSel,
+        customModel: customVal
+      };
+    });
+  }
+
+  function stashCurrentProviderDraft() {
+    if (!currentSettingsProvider || !PROVIDER_CONFIGS[currentSettingsProvider]) return;
+    settingsDraftByProvider[currentSettingsProvider] = {
+      apiKey: ($('apiKeyInput')?.value || '').trim(),
+      model: $('modelSelect')?.value || PROVIDER_CONFIGS[currentSettingsProvider].defaultModel,
+      customModel: ($('customModelInput')?.value || '').trim()
+    };
+  }
+
+  function updateRelayTokenStatusUI() {
+    const tokenVal = ($('relayTokenInput')?.value ?? getRelayToken()).trim();
+    const badge = $('relayTokenStatusBadge');
+    if (badge) {
+      badge.textContent = tokenVal ? '設定済み' : '未設定';
+      badge.className = `relay-token-status ${tokenVal ? 'saved' : 'missing'}`;
+    }
+    const warn = $('relayTokenWarnHint');
+    if (warn) {
+      const pid = $('providerSelect')?.value || getActiveProvider();
+      warn.classList.toggle('show', pid !== 'gemini' && !tokenVal);
+    }
+  }
+
+  function renderProviderFieldsInSettings(pid) {
+    const cfg = getProviderConfig(pid);
+    currentSettingsProvider = cfg.id;
+    const draft = settingsDraftByProvider[cfg.id] || {
+      apiKey: getApiKey(cfg.id),
+      model: cfg.defaultModel,
+      customModel: ''
+    };
+
+    if ($('providerSelect')) $('providerSelect').value = cfg.id;
+    if ($('settingsProviderModeBadge')) $('settingsProviderModeBadge').textContent = cfg.modeBadge;
+    if ($('apiKeyLabel')) $('apiKeyLabel').textContent = cfg.apiKeyLabel;
+    if ($('apiKeyInput')) {
+      $('apiKeyInput').type = 'password';
+      $('apiKeyInput').placeholder = cfg.apiKeyPlaceholder;
+      $('apiKeyInput').value = draft.apiKey || '';
+    }
+
+    const sel = $('modelSelect');
+    if (sel) {
+      sel.innerHTML = '';
+      cfg.models.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.value;
+        opt.textContent = m.label;
+        sel.appendChild(opt);
+      });
+      sel.value = cfg.models.some(m => m.value === draft.model) ? draft.model : cfg.defaultModel;
+    }
+    if ($('customModelInput')) {
+      $('customModelInput').placeholder = `例: ${cfg.defaultModel}`;
+      $('customModelInput').value = draft.customModel || '';
+    }
+    if ($('customModelGroup')) {
+      $('customModelGroup').style.display = sel && sel.value === 'custom' ? 'block' : 'none';
+    }
+    updateRelayTokenStatusUI();
+  }
+
+  function persistProviderSettingsFromModal() {
+    stashCurrentProviderDraft();
+    const activePid = $('providerSelect')?.value || 'gemini';
+    safeStorageSet(KEYS.PROVIDER, PROVIDER_CONFIGS[activePid] ? activePid : 'gemini');
+    Object.keys(PROVIDER_CONFIGS).forEach(pid => {
+      const cfg = PROVIDER_CONFIGS[pid];
+      const d = settingsDraftByProvider[pid];
+      if (!d) return;
+      safeStorageSet(cfg.apiKeyStorageKey, (d.apiKey || '').trim());
+      safeStorageSet(cfg.modelStorageKey, d.model || cfg.defaultModel);
+      safeStorageSet(cfg.customModelStorageKey, (d.customModel || '').trim());
+    });
+    if ($('relayUrlInput')) {
+      const cleanedUrl = normalizeRelayUrl($('relayUrlInput').value);
+      safeStorageSet(KEYS.RELAY_URL, cleanedUrl);
+    }
+    if ($('relayTokenInput')) {
+      safeStorageSet(KEYS.RELAY_TOKEN, $('relayTokenInput').value.trim());
+    }
+  }
+
+  function setApiTestResult(status, message) {
+    const box = $('apiTestResult');
+    if (!box) return;
+    if (!status) {
+      box.className = 'settings-test-result';
+      box.textContent = '';
+      return;
+    }
+    box.className = `settings-test-result show ${status}`;
+    box.textContent = message;
+  }
+
   function openSettings() {
-    $('apiKeyInput').value = getApiKey();
-    const savedModel = localStorage.getItem(KEYS.MODEL) || 'gemini-3.5-flash-lite';
-    $('modelSelect').value = savedModel;
-    $('customModelInput').value = localStorage.getItem(KEYS.CUSTOM_MODEL) || '';
-    $('customModelGroup').style.display = savedModel === 'custom' ? 'block' : 'none';
+    loadProviderDraftsFromStorage();
+    const activePid = getActiveProvider();
+    renderProviderFieldsInSettings(activePid);
+
+    if ($('relayUrlInput')) {
+      $('relayUrlInput').placeholder = DEFAULT_RELAY_URL;
+      $('relayUrlInput').value = (localStorage.getItem(KEYS.RELAY_URL) || '').trim();
+    }
+    if ($('relayTokenInput')) {
+      $('relayTokenInput').type = 'password';
+      $('relayTokenInput').value = getRelayToken();
+    }
+    if ($('advancedRelayDetails')) {
+      $('advancedRelayDetails').open = false;
+    }
+    updateRelayTokenStatusUI();
+    setApiTestResult(null, '');
 
     $('chkShowPinyin').checked = !!state.prefs.showPinyin;
     $('autoEdictThreshold').value = String(state.prefs.autoEdictThreshold ?? 2);
@@ -13583,11 +14623,29 @@ ${pairSample}
     $('settingsModal').classList.add('show');
   }
   $('btnSettings').addEventListener('click', openSettings);
+  if ($('btnProviderBadge')) $('btnProviderBadge').addEventListener('click', openSettings);
+  if ($('activeModelLabel')) $('activeModelLabel').addEventListener('click', openSettings);
   $('btnCloseSettings').addEventListener('click', () => $('settingsModal').classList.remove('show'));
   $('btnToggleKey').addEventListener('click', () => {
     const inp = $('apiKeyInput');
     inp.type = inp.type === 'password' ? 'text' : 'password';
   });
+  if ($('btnToggleRelayToken')) {
+    $('btnToggleRelayToken').addEventListener('click', () => {
+      const inp = $('relayTokenInput');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    });
+  }
+  if ($('relayTokenInput')) {
+    $('relayTokenInput').addEventListener('input', updateRelayTokenStatusUI);
+  }
+  if ($('providerSelect')) {
+    $('providerSelect').addEventListener('change', (e) => {
+      stashCurrentProviderDraft();
+      setApiTestResult(null, '');
+      renderProviderFieldsInSettings(e.target.value);
+    });
+  }
   $('modelSelect').addEventListener('change', e => {
     $('customModelGroup').style.display = e.target.value === 'custom' ? 'block' : 'none';
   });
@@ -13601,9 +14659,7 @@ ${pairSample}
   });
 
   $('btnSaveSettings').addEventListener('click', () => {
-    safeStorageSet(KEYS.API_KEY, $('apiKeyInput').value.trim());
-    safeStorageSet(KEYS.MODEL, $('modelSelect').value);
-    safeStorageSet(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
+    persistProviderSettingsFromModal();
 
     state.prefs = {
       ...defaultPrefs(),
@@ -13634,20 +14690,29 @@ ${pairSample}
   });
 
   $('btnTestApi').addEventListener('click', async () => {
-    safeStorageSet(KEYS.API_KEY, $('apiKeyInput').value.trim());
-    safeStorageSet(KEYS.MODEL, $('modelSelect').value);
-    safeStorageSet(KEYS.CUSTOM_MODEL, $('customModelInput').value.trim());
+    persistProviderSettingsFromModal();
     updateStatusUI();
+    updateRelayTokenStatusUI();
 
+    const provider = getActiveProvider();
+    const cfg = getProviderConfig(provider);
+    const model = getActiveModel(provider);
     const btn = $('btnTestApi');
-    btn.disabled = true; btn.textContent = 'テスト中...';
+    btn.disabled = true;
+    btn.textContent = 'テスト中...';
+    setApiTestResult(null, '');
     try {
       await callGemini('Reply with just "OK".', false, null);
-      showToast('✅ 接続成功！正常に利用できます');
+      const okMsg = `✅ 接続成功（${cfg.name} / ${model}）：正常に利用できます`;
+      setApiTestResult('ok', okMsg);
+      showToast(okMsg);
     } catch (err) {
+      const errMsg = `❌ 接続失敗（${cfg.name} / ${model}）：${err.message}`;
+      setApiTestResult('err', errMsg);
       showToast('❌ ' + err.message);
     } finally {
-      btn.disabled = false; btn.textContent = '接続テスト';
+      btn.disabled = false;
+      btn.textContent = '🔌 接続テスト';
     }
   });
 
@@ -14501,7 +15566,110 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     });
   }
 
-  // ===== Translation Comparison Mode (Snapshots & Diff Highlight) =====
+  // ===== Translation Comparison Mode (Sentence-by-Sentence Merge & Card View) =====
+  function splitCompareSentences(text) {
+    const raw = String(text || '').trim();
+    if (!raw) return [];
+    const paras = raw.split(/\r?\n+/).map(p => p.trim()).filter(Boolean);
+    const results = [];
+    const abbrevRe = /\b(?:Mr|Mrs|Ms|Dr|Prof|Sr|Jr|St|vs|etc|e\.g|i\.e|No|Fig|Vol|Inc|Ltd|Co|Jan|Feb|Mar|Apr|Jun|Jul|Aug|Sep|Oct|Nov|Dec)\.$/i;
+
+    paras.forEach((para, pIdx) => {
+      const tokens = [];
+      let buf = '';
+      for (let i = 0; i < para.length; i++) {
+        const ch = para[i];
+        buf += ch;
+        const next = para[i + 1] || '';
+        const isCjkEnd = /[。！？]/.test(ch);
+        const isLatEnd = /[.!?]/.test(ch);
+        if (isCjkEnd) {
+          // Consume trailing closing quotes/brackets
+          while (i + 1 < para.length && /[」』）)》"’'\]]/.test(para[i + 1])) {
+            buf += para[++i];
+          }
+          tokens.push(buf.trim());
+          buf = '';
+        } else if (isLatEnd) {
+          const prev = i > 0 ? para[i - 1] : '';
+          // Avoid splitting decimals (3.14), ellipsis (...), or common abbreviations (Mr., e.g.)
+          const isDecimal = ch === '.' && /\d/.test(prev) && /\d/.test(next);
+          const isEllipsis = ch === '.' && (next === '.' || prev === '.');
+          const isAbbrev = ch === '.' && abbrevRe.test(buf.trim());
+          const atBoundary = !next || /\s/.test(next) || /[」』）)"’'\]]/.test(next);
+          if (!isDecimal && !isEllipsis && !isAbbrev && atBoundary) {
+            while (i + 1 < para.length && /[」』）)"’'\]]/.test(para[i + 1])) {
+              buf += para[++i];
+            }
+            tokens.push(buf.trim());
+            buf = '';
+          }
+        }
+      }
+      if (buf.trim()) tokens.push(buf.trim());
+      tokens.forEach((t, tIdx) => {
+        results.push({
+          text: t,
+          breakAfter: tIdx === tokens.length - 1 && pIdx < paras.length - 1
+        });
+      });
+    });
+    return results;
+  }
+
+  function getAlignedCompareSentences(snaps) {
+    const parsed = snaps.map(s => splitCompareSentences(s.text));
+    const maxLen = parsed.reduce((mx, arr) => Math.max(mx, arr.length), 0);
+    return { parsed, maxLen };
+  }
+
+  function ensureCompareSelections(snaps, maxLen) {
+    if (!Array.isArray(state.compareSelections)) state.compareSelections = [];
+    const validIds = new Set(snaps.map(s => s.id));
+    const currentMain = (state.lastResult?.translation || '').trim();
+    const defaultSnap = snaps.find(s => s.text === currentMain) || snaps[snaps.length - 1] || snaps[0];
+    const defaultId = defaultSnap ? defaultSnap.id : null;
+
+    const nextSel = [];
+    for (let i = 0; i < maxLen; i++) {
+      const prev = state.compareSelections[i];
+      nextSel.push(prev && validIds.has(prev) ? prev : defaultId);
+    }
+    state.compareSelections = nextSel;
+    return nextSel;
+  }
+
+  function buildMergedCompareText() {
+    const snaps = state.compareSnapshots;
+    if (!snaps.length) return '';
+    const { parsed, maxLen } = getAlignedCompareSentences(snaps);
+    const selections = ensureCompareSelections(snaps, maxLen);
+    const snapIdxById = new Map(snaps.map((s, idx) => [s.id, idx]));
+
+    const pieces = [];
+    for (let i = 0; i < maxLen; i++) {
+      const selId = selections[i];
+      const sIdx = snapIdxById.has(selId) ? snapIdxById.get(selId) : 0;
+      const item = parsed[sIdx]?.[i];
+      if (!item || !item.text) continue;
+      pieces.push({
+        text: item.text,
+        breakAfter: !!item.breakAfter,
+        tgtLang: snaps[sIdx]?.tgtLang || 'ja'
+      });
+    }
+    if (!pieces.length) return '';
+    let out = '';
+    pieces.forEach((p, idx) => {
+      out += p.text;
+      if (idx < pieces.length - 1) {
+        if (p.breakAfter) out += '\n';
+        else out += (p.tgtLang === 'en' ? ' ' : '');
+      }
+    });
+    return out.trim();
+  }
+
   function updateTransCompareButtonUI() {
     const btn = $('btnToggleTransCompare');
     if (!btn) return;
@@ -14523,7 +15691,16 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     state.compareSnapshots = [];
     state.compareModeOpen = false;
     state.compareBaseId = null;
-    if ($('transCompareCard')) $('transCompareCard').classList.remove('show');
+    state.compareSelections = [];
+    state.compareCompact = false;
+    if ($('transCompareCard')) {
+      $('transCompareCard').classList.remove('show', 'is-compact');
+    }
+    if ($('transCompareScrollArea')) {
+      $('transCompareScrollArea').style.height = '';
+      $('transCompareScrollArea').style.maxHeight = '';
+    }
+    if ($('transCompareSentenceList')) $('transCompareSentenceList').innerHTML = '';
     if ($('transCompareGrid')) $('transCompareGrid').innerHTML = '';
     updateTransCompareButtonUI();
   }
@@ -14538,6 +15715,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       state.compareSource = normSrc;
       state.compareSnapshots = [];
       state.compareBaseId = null;
+      state.compareSelections = [];
       state.compareModeOpen = false;
       if ($('transCompareCard')) $('transCompareCard').classList.remove('show');
     }
@@ -14547,7 +15725,6 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       : `通常翻訳（${TONE_SHORT_LABELS[result.tone] || '自然'}）`;
     const tgtLang = result.tgtLang || 'en';
 
-    // Avoid duplicate entry if exact same text + mode + target language already recorded
     const dup = state.compareSnapshots.find(s =>
       s.text === normTgt && s.baseMode === baseMode && s.tgtLang === tgtLang
     );
@@ -14580,8 +15757,11 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
 
   function renderTransCompareView() {
     const card = $('transCompareCard');
+    const sentList = $('transCompareSentenceList');
     const grid = $('transCompareGrid');
-    if (!card || !grid) return;
+    const bulkBar = $('transCompareBulkBar');
+    const mergeBar = $('transCompareMergeBar');
+    if (!card || !sentList || !grid) return;
 
     const snaps = state.compareSnapshots;
     $('transCompareCount').textContent = `${snaps.length} 件`;
@@ -14589,8 +15769,21 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     const diffBtn = $('btnToggleCompareDiff');
     if (diffBtn) {
       diffBtn.classList.toggle('active', state.compareDiffOn);
-      diffBtn.textContent = state.compareDiffOn ? '🔍 差分ハイライト: ON' : '🔍 差分ハイライト: OFF';
+      diffBtn.textContent = state.compareDiffOn ? '🔍 差分: ON' : '🔍 差分: OFF';
     }
+    const compactBtn = $('btnToggleCompareCompact');
+    if (compactBtn) {
+      card.classList.toggle('is-compact', !!state.compareCompact);
+      compactBtn.classList.toggle('active', !!state.compareCompact);
+      compactBtn.textContent = state.compareCompact ? '▾ 全文表示' : '▴ 短くする';
+      if (!state.compareCompact && $('transCompareScrollArea')) {
+        $('transCompareScrollArea').style.height = '';
+        $('transCompareScrollArea').style.maxHeight = '';
+      }
+    }
+    document.querySelectorAll('#transCompareModeSeg .trans-cmp-seg-btn').forEach(b => {
+      b.classList.toggle('active', b.dataset.cmpmode === state.compareViewMode);
+    });
 
     if (snaps.length === 0) {
       state.compareModeOpen = false;
@@ -14602,8 +15795,116 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     if (!snaps.some(s => s.id === state.compareBaseId)) {
       state.compareBaseId = snaps[0].id;
     }
-    const baseSnap = snaps.find(s => s.id === state.compareBaseId) || snaps[0];
+    const baseIdx = Math.max(0, snaps.findIndex(s => s.id === state.compareBaseId));
+    const baseSnap = snaps[baseIdx] || snaps[0];
     const currentMainText = (state.lastResult?.translation || '').trim();
+
+    if (state.compareViewMode === 'sentence') {
+      sentList.style.display = 'flex';
+      grid.style.display = 'none';
+      const { parsed, maxLen } = getAlignedCompareSentences(snaps);
+      const selections = ensureCompareSelections(snaps, maxLen);
+
+      // Bulk selection & base selector bar
+      if (bulkBar) {
+        bulkBar.style.display = 'flex';
+        const bulkBtns = snaps.map((s, idx) => {
+          const allSel = maxLen > 0 && selections.every(id => id === s.id);
+          return `<button type="button" class="mini-btn btn-cmp-bulk${allSel ? ' active' : ''}" data-snap-id="${escapeHtml(s.id)}">すべて #${idx + 1}</button>`;
+        }).join('');
+        const uniquePicked = new Set(selections.filter(Boolean)).size;
+        const statusTxt = uniquePicked > 1
+          ? `✨ ハイブリッド選択中（${maxLen}文）`
+          : `全${maxLen}文`;
+        bulkBar.innerHTML = `
+          <div class="trans-cmp-bulk-group">
+            <span style="font-weight:700; color:var(--text-muted);">一括選択:</span>
+            ${bulkBtns}
+          </div>
+          <span style="font-weight:700; color:var(--accent);">${statusTxt}</span>
+        `;
+        bulkBar.querySelectorAll('.btn-cmp-bulk').forEach(b => {
+          b.addEventListener('click', () => {
+            const sid = b.dataset.snapId;
+            state.compareSelections = Array.from({ length: maxLen }, () => sid);
+            renderTransCompareView();
+          });
+        });
+      }
+      if (mergeBar) mergeBar.style.display = 'flex';
+
+      sentList.innerHTML = '';
+      for (let i = 0; i < maxLen; i++) {
+        const baseSeg = parsed[baseIdx]?.[i]?.text || '';
+        const cardEl = document.createElement('div');
+        cardEl.className = 'trans-cmp-sent-card';
+        const selectedId = selections[i];
+        const selIdx = snaps.findIndex(s => s.id === selectedId);
+
+        cardEl.innerHTML = `
+          <div class="trans-cmp-sent-head">
+            <span>第 ${i + 1} 文</span>
+            <span style="color:var(--success);">${selIdx >= 0 ? `✓ #${selIdx + 1} を選択中` : '未選択'}</span>
+          </div>
+          <div class="trans-cmp-sent-list"></div>
+        `;
+        const listBody = cardEl.querySelector('.trans-cmp-sent-list');
+
+        snaps.forEach((snap, sIdx) => {
+          const segObj = parsed[sIdx]?.[i] || null;
+          const segText = segObj ? segObj.text : '';
+          const isBase = snap.id === baseSnap.id;
+          const isSelected = selectedId === snap.id;
+          const row = document.createElement('div');
+          row.className = `trans-cmp-cand-row${isSelected ? ' selected' : ''}${!segText ? ' is-empty' : ''}`;
+
+          let textHtml;
+          if (!segText) {
+            textHtml = '<span style="color:var(--text-muted); font-size:0.8rem;">（対応する文なし — 前後の文に統合されています）</span>';
+          } else if (state.compareDiffOn && !isBase && baseSeg && snaps.length >= 2) {
+            textHtml = buildDiffHtml(baseSeg, segText, snap.tgtLang || 'ja');
+          } else {
+            textHtml = escapeHtml(segText);
+          }
+
+          row.innerHTML = `
+            <div class="trans-cmp-cand-top">
+              <div class="trans-cmp-cand-meta">
+                <span class="trans-cmp-mode-badge${snap.isImagePrompt ? ' img-mode' : ''}">#${sIdx + 1} ${escapeHtml(snap.modeLabel)}</span>
+                ${isBase ? '<span class="trans-cmp-base-tag">差分基準</span>' : `<button type="button" class="mini-btn btn-cmp-setbase" style="padding:1px 6px; font-size:0.66rem;">基準にする</button>`}
+              </div>
+              <span class="trans-cmp-pick-badge">${isSelected ? '✓ 採用中' : 'この文を採用'}</span>
+            </div>
+            <div class="trans-cmp-cand-text">${textHtml}</div>
+          `;
+
+          const baseBtn = row.querySelector('.btn-cmp-setbase');
+          if (baseBtn) {
+            baseBtn.addEventListener('click', (e) => {
+              e.stopPropagation();
+              state.compareBaseId = snap.id;
+              renderTransCompareView();
+            });
+          }
+          if (segText) {
+            row.addEventListener('click', () => {
+              state.compareSelections[i] = snap.id;
+              renderTransCompareView();
+            });
+          }
+          listBody.appendChild(row);
+        });
+
+        sentList.appendChild(cardEl);
+      }
+      return;
+    }
+
+    // Card-wide comparison view (full text by default, no forced truncation)
+    sentList.style.display = 'none';
+    grid.style.display = 'grid';
+    if (bulkBar) bulkBar.style.display = 'none';
+    if (mergeBar) mergeBar.style.display = 'none';
 
     grid.innerHTML = '';
     snaps.forEach((snap, idx) => {
@@ -14628,7 +15929,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
           </div>
           <span style="font-size:0.7rem; color:var(--text-muted);">${escapeHtml(snap.timestamp || '')}</span>
         </div>
-        <div class="trans-cmp-body">${buildCollapsibleHtml(bodyHtml, snap.text || '', { lines: 5, maxChars: 180 })}</div>
+        <div class="trans-cmp-body">${bodyHtml}</div>
         <div class="trans-cmp-actions">
           <div style="display:flex; gap:4px; flex-wrap:wrap;">
             <button type="button" class="mini-btn btn-cmp-copy">📋 コピー</button>
@@ -14680,6 +15981,53 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       });
 
       grid.appendChild(item);
+    });
+  }
+
+  document.querySelectorAll('#transCompareModeSeg .trans-cmp-seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.compareViewMode = btn.dataset.cmpmode === 'card' ? 'card' : 'sentence';
+      renderTransCompareView();
+    });
+  });
+
+  if ($('btnToggleCompareCompact')) {
+    $('btnToggleCompareCompact').addEventListener('click', () => {
+      state.compareCompact = !state.compareCompact;
+      renderTransCompareView();
+    });
+  }
+
+  if ($('btnApplyMergedCompare')) {
+    $('btnApplyMergedCompare').addEventListener('click', () => {
+      const merged = buildMergedCompareText();
+      if (!merged) { showToast('合成できる訳文がありません'); return; }
+      const refSnap = state.compareSnapshots[0];
+      if (!state.lastResult) {
+        state.lastResult = {
+          source: state.compareSource,
+          translation: merged,
+          pinyin: '',
+          detectedLang: state.srcLang === 'auto' ? 'ja' : state.srcLang,
+          tgtLang: refSnap?.tgtLang || state.tgtLang,
+          tone: state.tone,
+          isImagePrompt: !!refSnap?.isImagePrompt
+        };
+      } else {
+        state.lastResult.translation = merged;
+      }
+      renderTranslationResult();
+      renderTransCompareView();
+      showToast('✨ 選択した文で合成した訳文をメインへ反映しました');
+    });
+  }
+
+  if ($('btnCopyMergedCompare')) {
+    $('btnCopyMergedCompare').addEventListener('click', () => {
+      const merged = buildMergedCompareText();
+      if (!merged) { showToast('コピーできる合成訳文がありません'); return; }
+      navigator.clipboard.writeText(merged);
+      showToast('📋 合成訳文をコピーしました');
     });
   }
 
@@ -14745,7 +16093,14 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     if (!e.key) return;
     if (e.key === KEYS.THEME) {
       initTheme();
-    } else if (e.key === KEYS.API_KEY || e.key === KEYS.MODEL || e.key === KEYS.CUSTOM_MODEL) {
+    } else if (
+      e.key === KEYS.PROVIDER ||
+      e.key === KEYS.API_KEY || e.key === KEYS.API_KEY_DEEPSEEK || e.key === KEYS.API_KEY_QWEN ||
+      e.key === KEYS.MODEL || e.key === KEYS.CUSTOM_MODEL ||
+      e.key === KEYS.MODEL_DEEPSEEK || e.key === KEYS.CUSTOM_MODEL_DEEPSEEK ||
+      e.key === KEYS.MODEL_QWEN || e.key === KEYS.CUSTOM_MODEL_QWEN ||
+      e.key === KEYS.RELAY_TOKEN || e.key === KEYS.RELAY_URL
+    ) {
       updateStatusUI();
     } else if (e.key === KEYS.DICT) {
       state.dictionary = safeStorageGet(KEYS.DICT, [], true);
@@ -14837,6 +16192,30 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
   renderEdictChips();
   updateSyncStatusUI();
   renderCorrHistoryPanel();
+
+  // ===== Invite Link Relay Token Capture (Strip ONLY relay_token, keep mode=image_prompt etc.) =====
+  (function initRelayTokenFromUrl() {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (!params.has('relay_token')) return;
+      const token = (params.get('relay_token') || '').trim();
+      if (token) {
+        localStorage.setItem(KEYS.RELAY_TOKEN, token);
+      }
+      params.delete('relay_token');
+      const remaining = params.toString();
+      const cleanUrl = `${window.location.pathname}${remaining ? '?' + remaining : ''}${window.location.hash || ''}`;
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState({}, document.title, cleanUrl);
+      }
+      if (token) {
+        updateStatusUI();
+        showToast('🔑 招待リンクのアクセストークンを保存しました');
+      }
+    } catch (e) {
+      console.warn('Relay token URL capture skipped:', e);
+    }
+  })();
 
   // ===== External App URL Parameter Deep-Link Handler (SceneFlow / DrillFlow -> LingoFlow) =====
   (function handleExternalUrlParams() {
