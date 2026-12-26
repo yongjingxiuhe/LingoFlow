@@ -4389,6 +4389,458 @@
       padding: 0 5px;
     }
   }
+  /* ===== Enhancement 1: Unified Pane Header & Non-Shrinking Collapse Button ===== */
+  .pane-header.pane-header-split {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 6px;
+    padding: 7px 10px;
+  }
+  .pane-header.pane-header-split .pane-header-row1 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+  }
+  .pane-header.pane-header-split .pane-header-row1 > span {
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pane-header.pane-header-split .pane-header-row1-right {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .pane-header.pane-header-split .pane-header-row2 {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 5px;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .pane-header.pane-header-split .pane-header-row2::-webkit-scrollbar { display: none; }
+  .pane-collapse-btn {
+    flex-shrink: 0 !important;
+    min-width: 30px !important;
+    width: 30px;
+    height: 28px;
+    padding: 0 !important;
+    justify-content: center;
+    align-items: center;
+    font-size: 0.78rem;
+    line-height: 1;
+  }
+  .pane-header-row1-right .mini-btn {
+    flex-shrink: 0;
+    min-height: 28px;
+  }
+  #btnClear, #btnClearCorr {
+    min-width: 30px;
+    height: 28px;
+    padding: 0 7px;
+    justify-content: center;
+  }
+  @media (min-width: 641px) {
+    .pane-header.pane-header-split.desktop-inline {
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: wrap;
+      padding: 7px 11px;
+    }
+    .pane-header.pane-header-split.desktop-inline .pane-header-row1 {
+      width: auto;
+      flex: 1 1 200px;
+    }
+    .pane-header.pane-header-split.desktop-inline .pane-header-row2 {
+      width: auto;
+      justify-content: flex-end;
+      overflow-x: visible;
+    }
+  }
+
+  /* ===== Enhancement 2: Custom Select Trigger & Bottom-Sheet Picker ===== */
+  select.lf-native-select-hidden {
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+  .lf-select-wrap {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .lf-select-wrap.lf-select-block {
+    display: flex;
+    width: 100%;
+  }
+  .lf-select-wrap.lf-select-lang {
+    display: flex;
+    flex: 1 1 auto;
+    min-width: 78px;
+  }
+  .lf-select-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 7px 10px;
+    min-height: 36px;
+    cursor: pointer;
+    text-align: left;
+    line-height: 1.3;
+    max-width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .lf-select-wrap.lf-select-block .lf-select-trigger,
+  .lf-select-wrap.lf-select-lang .lf-select-trigger {
+    width: 100%;
+  }
+  .lf-select-wrap.lf-select-compact .lf-select-trigger {
+    padding: 4px 8px;
+    min-height: 28px;
+    font-size: 0.74rem;
+    border-radius: 6px;
+    gap: 4px;
+  }
+  .lf-select-wrap.lf-select-lang .lf-select-trigger {
+    padding: 5px 8px;
+    min-height: 32px;
+    font-size: 0.78rem;
+  }
+  .lf-select-trigger:hover,
+  .lf-select-trigger:focus-visible {
+    border-color: var(--primary);
+    outline: none;
+  }
+  .lf-select-trigger:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .lf-select-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .lf-select-caret {
+    flex-shrink: 0;
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    line-height: 1;
+  }
+
+  /* Custom Picker Sheet / Modal */
+  .lf-picker-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.52);
+    z-index: 215;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .lf-picker-backdrop.show {
+    display: flex;
+  }
+  .lf-picker-sheet {
+    width: 100%;
+    max-width: 440px;
+    max-height: 80dvh;
+    background: var(--surface);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 18px 44px rgba(15, 23, 42, 0.28);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .lf-picker-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 13px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface-2);
+    flex-shrink: 0;
+  }
+  .lf-picker-title {
+    font-size: 0.92rem;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lf-picker-close {
+    flex-shrink: 0;
+    min-width: 32px;
+    height: 32px;
+    padding: 0;
+    justify-content: center;
+  }
+  .lf-picker-list {
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 10px 12px calc(12px + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lf-picker-option {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 13px;
+    min-height: 46px;
+    border-radius: 11px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.85rem;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 0.14s, background 0.14s;
+  }
+  .lf-picker-option:hover {
+    border-color: var(--primary);
+    background: var(--surface-2);
+  }
+  .lf-picker-option.selected {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+  .lf-picker-opt-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .lf-picker-opt-main {
+    font-weight: 700;
+    line-height: 1.38;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .lf-picker-opt-sub {
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    line-height: 1.38;
+    white-space: normal;
+    word-break: break-word;
+  }
+  .lf-picker-option.selected .lf-picker-opt-sub {
+    color: var(--primary);
+    opacity: 0.88;
+  }
+  .lf-picker-check {
+    flex-shrink: 0;
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.78rem;
+    font-weight: 800;
+    background: var(--primary);
+    color: #fff;
+  }
+  @media (max-width: 640px) {
+    .lf-picker-backdrop {
+      align-items: flex-end;
+      padding: 0;
+    }
+    .lf-picker-sheet {
+      max-width: 100%;
+      max-height: 78dvh;
+      border-radius: 18px 18px 0 0;
+      border-left: none;
+      border-right: none;
+      border-bottom: none;
+    }
+  }
+
+  /* ===== Enhancement 3: Translate 3-Provider Quick Switcher & Missing-Key Guidance ===== */
+  .provider-quick-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding-top: 6px;
+    border-top: 1px dashed var(--border);
+    margin-top: 2px;
+  }
+  .provider-quick-left {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+  .provider-quick-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    white-space: nowrap;
+  }
+  .provider-seg {
+    display: inline-flex;
+    align-items: center;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 2px;
+    gap: 2px;
+  }
+  .provider-seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 4px 10px;
+    min-height: 28px;
+    border-radius: 999px;
+    font-family: inherit;
+    font-size: 0.74rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s;
+  }
+  .provider-seg-btn:hover {
+    color: var(--text);
+  }
+  .provider-seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.12);
+  }
+  .provider-seg-btn.active[data-quick-provider="gemini"] { color: #2563eb; }
+  .provider-seg-btn.active[data-quick-provider="deepseek"] { color: #4f46e5; }
+  .provider-seg-btn.active[data-quick-provider="qwen"] { color: #ea580c; }
+  [data-theme="dark"] .provider-seg-btn.active[data-quick-provider="gemini"] { color: #60a5fa; }
+  [data-theme="dark"] .provider-seg-btn.active[data-quick-provider="deepseek"] { color: #818cf8; }
+  [data-theme="dark"] .provider-seg-btn.active[data-quick-provider="qwen"] { color: #fb923c; }
+  .provider-seg-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .provider-seg-btn[data-quick-provider="gemini"] .provider-seg-dot { background: #3b82f6; }
+  .provider-seg-btn[data-quick-provider="deepseek"] .provider-seg-dot { background: #6366f1; }
+  .provider-seg-btn[data-quick-provider="qwen"] .provider-seg-dot { background: #f97316; }
+  .provider-seg-warn {
+    font-size: 0.68rem;
+    color: var(--warning);
+    line-height: 1;
+    display: none;
+  }
+  .provider-seg-btn.unconfigured .provider-seg-warn {
+    display: inline;
+  }
+  .provider-quick-model {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    font-weight: 600;
+    cursor: pointer;
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: var(--surface-2);
+    border: 1px solid transparent;
+    white-space: nowrap;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .provider-quick-model:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+  .provider-missing-banner {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 6px;
+    padding: 8px 11px;
+    border-radius: 9px;
+    background: var(--warning-soft);
+    border: 1px solid var(--warning);
+    color: var(--text);
+    font-size: 0.78rem;
+    line-height: 1.45;
+  }
+  .provider-missing-banner.show {
+    display: flex;
+  }
+  .provider-missing-banner-msg {
+    flex: 1 1 200px;
+    min-width: 0;
+    font-weight: 600;
+  }
+  .provider-missing-banner-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  @media (max-width: 480px) {
+    .provider-seg-btn {
+      padding: 4px 8px;
+      font-size: 0.72rem;
+    }
+    .provider-quick-bar {
+      gap: 6px;
+    }
+  }
 </style>
 </head>
 <body>
@@ -4402,7 +4854,7 @@
         <button type="button" class="provider-pill-btn" id="btnProviderBadge" data-provider="gemini" title="使用中のAIプロバイダー・モデル（タップで設定）">
           <span class="provider-pill-dot"></span>
           <span class="provider-pill-name" id="headerProviderName">Gemini</span>
-          <span class="provider-pill-model" id="headerProviderModel">· 2.5-flash</span>
+          <span class="provider-pill-model" id="headerProviderModel">· 3.5-flash-lite</span>
         </button>
       </div>
       <div class="header-actions">
@@ -4492,7 +4944,25 @@
           <label class="toggle-inline">
             <input type="checkbox" id="chkUseGlossary" checked> 用語集
           </label>
-          <span style="font-size:0.72rem; color:var(--text-muted);" id="activeModelLabel"></span>
+        </div>
+      </div>
+
+      <div class="provider-quick-bar" id="translateProviderBar">
+        <div class="provider-quick-left">
+          <span class="provider-quick-label">AI:</span>
+          <div class="provider-seg" id="translateProviderSeg" role="radiogroup" aria-label="AIプロバイダー切替">
+            <button type="button" class="provider-seg-btn active" data-quick-provider="gemini"><span class="provider-seg-dot"></span>Gemini<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="deepseek"><span class="provider-seg-dot"></span>DeepSeek<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="qwen"><span class="provider-seg-dot"></span>Qwen<span class="provider-seg-warn" title="未設定">!</span></button>
+          </div>
+        </div>
+        <button type="button" class="provider-quick-model" id="activeModelLabel" title="クリックでモデル・API設定を開く">Gemini · 3.5-flash-lite</button>
+      </div>
+      <div class="provider-missing-banner" id="providerMissingKeyBanner" role="status">
+        <span class="provider-missing-banner-msg" id="providerMissingKeyMsg"></span>
+        <div class="provider-missing-banner-actions">
+          <button type="button" class="mini-btn" id="btnOpenMissingProviderSettings" style="border-color:var(--primary); color:var(--primary); font-weight:700;">⚙️ 設定を開く</button>
+          <button type="button" class="mini-btn" id="btnDismissMissingProviderBanner" title="閉じる">✕</button>
         </div>
       </div>
     </div>
@@ -5052,21 +5522,21 @@
 
     <div class="panes">
       <div class="pane">
-        <div class="pane-header pane-header-split desktop-inline">
+        <div class="pane-header pane-header-split">
           <div class="pane-header-row1">
             <span id="corrInputLabel">あなたの文章（英 / 中 / 日）</span>
             <div class="pane-header-row1-right">
               <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="corrText" title="入力欄を短く格納／展開">▴</button>
-              <button class="mini-btn" id="btnClearCorr" title="クリア">✕</button>
+              <button type="button" class="mini-btn" id="btnClearCorr" title="クリア">✕</button>
             </div>
           </div>
           <div class="pane-header-row2 pane-tools">
-            <select id="corrMicLang" style="padding:2px 5px; font-size:0.72rem;" title="音声入力の言語">
+            <select id="corrMicLang" data-picker-title="音声入力の言語" style="padding:2px 5px; font-size:0.72rem;" title="音声入力の言語">
               <option value="en">🎤EN</option>
               <option value="zh">🎤ZH</option>
               <option value="ja">🎤JA</option>
             </select>
-            <button class="mini-btn" id="btnMicCorr">🎤音声</button>
+            <button type="button" class="mini-btn" id="btnMicCorr">🎤音声</button>
           </div>
         </div>
         <div class="pane-body-wrap">
@@ -5083,13 +5553,17 @@
       </div>
 
       <div class="pane">
-        <div class="pane-header">
-          <span>ネイティブ修正案</span>
-          <div class="pane-tools">
-            <button class="mini-btn" id="btnLookupCorr">📖辞書</button>
-            <button class="mini-btn" id="btnSpeakCorr">🔊</button>
-            <button class="mini-btn" id="btnCopyCorr">📄コピー</button>
-            <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="corrResultArea" title="修正案欄を短く格納／展開">▴</button>
+        <div class="pane-header pane-header-split">
+          <div class="pane-header-row1">
+            <span>ネイティブ修正案</span>
+            <div class="pane-header-row1-right">
+              <button type="button" class="mini-btn pane-collapse-btn" data-collapse-target="corrResultArea" title="修正案欄を短く格納／展開">▴</button>
+            </div>
+          </div>
+          <div class="pane-header-row2 pane-tools">
+            <button type="button" class="mini-btn" id="btnLookupCorr">📖辞書</button>
+            <button type="button" class="mini-btn" id="btnSpeakCorr">🔊</button>
+            <button type="button" class="mini-btn" id="btnCopyCorr">📄コピー</button>
           </div>
         </div>
         <div class="pane-body-wrap">
@@ -5497,7 +5971,7 @@
 
       <div class="form-group" id="customModelGroup" style="display:none;">
         <label for="customModelInput">カスタムモデルID</label>
-        <input type="text" id="customModelInput" placeholder="例: gemini-2.5-flash">
+        <input type="text" id="customModelInput" placeholder="例: gemini-3.5-flash-lite">
       </div>
 
       <div class="form-group" style="margin-bottom:0;">
@@ -5828,6 +6302,17 @@
   </div>
 </div>
 
+<!-- ==================== カスタム選択ピッカー（全select共通） ==================== -->
+<div class="lf-picker-backdrop" id="lfSelectPickerBackdrop" role="dialog" aria-modal="true" aria-labelledby="lfSelectPickerTitle">
+  <div class="lf-picker-sheet" id="lfSelectPickerSheet">
+    <div class="lf-picker-header">
+      <h3 class="lf-picker-title" id="lfSelectPickerTitle">選択してください</h3>
+      <button type="button" class="mini-btn lf-picker-close" id="btnCloseLfSelectPicker" aria-label="閉じる">✕</button>
+    </div>
+    <div class="lf-picker-list" id="lfSelectPickerList" role="listbox"></div>
+  </div>
+</div>
+
 <!-- ==================== 確認モーダル ==================== -->
 <div class="modal-backdrop" id="confirmModal" style="z-index:var(--z-confirm);">
   <div class="modal" style="max-width:420px;">
@@ -5893,12 +6378,12 @@
       customModelStorageKey: KEYS.CUSTOM_MODEL,
       apiKeyLabel: '3. Gemini APIキー',
       apiKeyPlaceholder: 'AIzaSy...',
-      defaultModel: 'gemini-2.5-flash',
+      defaultModel: 'gemini-3.5-flash-lite',
       relayPath: null,
       models: [
-        { value: 'gemini-2.5-flash', label: 'gemini-2.5-flash（標準・バランス良好）' },
-        { value: 'gemini-2.5-pro', label: 'gemini-2.5-pro（翻訳高精度・長文やニュアンス重視）' },
-        { value: 'gemini-2.5-flash-lite', label: 'gemini-2.5-flash-lite（超高速・軽量／仮訳向き）' },
+        { value: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite（普段使い・高速軽量／標準）' },
+        { value: 'gemini-3.5-flash', label: 'gemini-3.5-flash（バランス良好・高精細）' },
+        { value: 'gemini-3.5-pro', label: 'gemini-3.5-pro（最高精度・長文やニュアンス重視）' },
         { value: 'custom', label: 'カスタムモデルIDを手入力...' }
       ]
     },
@@ -6456,10 +6941,25 @@ Rules:
     const cfg = getProviderConfig(provider);
     return (localStorage.getItem(cfg.apiKeyStorageKey) || '').trim();
   }
+  function isDeprecatedGeminiPreset(modelId) {
+    return /^gemini-2\.5-/i.test(String(modelId || '').trim());
+  }
+  function migrateLegacyGeminiModel() {
+    try {
+      const saved = (localStorage.getItem(KEYS.MODEL) || '').trim();
+      if (isDeprecatedGeminiPreset(saved)) {
+        safeStorageSet(KEYS.MODEL, PROVIDER_CONFIGS.gemini.defaultModel, { silent: true });
+      }
+    } catch (_) {}
+  }
   function getActiveModel(provider = getActiveProvider()) {
     const cfg = getProviderConfig(provider);
     const saved = (localStorage.getItem(cfg.modelStorageKey) || '').trim();
     if (!saved) return cfg.defaultModel;
+    if (provider === 'gemini' && isDeprecatedGeminiPreset(saved)) {
+      safeStorageSet(cfg.modelStorageKey, cfg.defaultModel, { silent: true });
+      return cfg.defaultModel;
+    }
     if (saved === 'custom') {
       return (localStorage.getItem(cfg.customModelStorageKey) || cfg.defaultModel).trim() || cfg.defaultModel;
     }
@@ -6637,6 +7137,9 @@ Rules:
     }
     if ($('headerProviderName')) $('headerProviderName').textContent = cfg.name;
     if ($('headerProviderModel')) $('headerProviderModel').textContent = `· ${compactModel}`;
+    if (typeof syncTranslateProviderSwitcherUI === 'function') {
+      syncTranslateProviderSwitcherUI(provider);
+    }
     $('dictCountBadge').textContent = state.dictionary.length;
     $('glossCountBadge').textContent = state.glossary.length;
 
@@ -14105,6 +14608,7 @@ ${pairSample}
       `;
       listEl.appendChild(row);
     });
+    if (typeof enhanceAllSelects === 'function') enhanceAllSelects(listEl);
     $('termExtractSummary').textContent = `${terms.length}件を抽出しました（新規候補 ${newCnt}件）。編集して一括登録できます。`;
   }
 
@@ -14481,6 +14985,10 @@ ${pairSample}
       const presetValues = cfg.models.map(m => m.value);
       let modelSel = savedModelRaw || cfg.defaultModel;
       let customVal = (localStorage.getItem(cfg.customModelStorageKey) || '').trim();
+      if (pid === 'gemini' && isDeprecatedGeminiPreset(modelSel)) {
+        modelSel = cfg.defaultModel;
+        safeStorageSet(cfg.modelStorageKey, cfg.defaultModel, { silent: true });
+      }
       if (modelSel !== 'custom' && !presetValues.includes(modelSel)) {
         // 既存の旧カスタム/旧既定モデルIDを安全にカスタム欄へ保持
         customVal = modelSel;
@@ -14589,9 +15097,11 @@ ${pairSample}
     box.textContent = message;
   }
 
-  function openSettings() {
+  function openSettings(targetProvider) {
     loadProviderDraftsFromStorage();
-    const activePid = getActiveProvider();
+    const activePid = (typeof targetProvider === 'string' && PROVIDER_CONFIGS[targetProvider])
+      ? targetProvider
+      : getActiveProvider();
     renderProviderFieldsInSettings(activePid);
 
     if ($('relayUrlInput')) {
@@ -16279,6 +16789,332 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       console.warn('URL param handler skipped:', e);
     }
   })();
+  // ===== Enhancement 2: Unified Custom Select Picker Engine (Zero Native OS Pickers) =====
+  const LF_SELECT_TITLES = {
+    srcLang: '原文の言語',
+    tgtLang: '訳文の言語',
+    fileOutputMode: 'ファイル出力モード',
+    shadowPauseMult: 'ポーズ倍率',
+    corrTopicCat: 'お題カテゴリ',
+    corrMicLang: '音声入力の言語',
+    dictTagFilter: 'タグで絞り込み',
+    gLang: '対象言語',
+    historyLangFilter: '履歴の言語フィルタ',
+    providerSelect: 'AIプロバイダー',
+    modelSelect: '使用モデル',
+    autoEdictThreshold: 'My辞書 自動追加の回数',
+    ttsRateSelect: '音声読み上げ速度',
+    mLang: '言語'
+  };
+
+  var activePickerSelect = null;
+  var activePickerTrigger = null;
+
+  function getSelectPickerTitle(sel) {
+    if (!sel) return '選択してください';
+    const explicit = sel.getAttribute('data-picker-title');
+    if (explicit) return explicit;
+    if (sel.id && LF_SELECT_TITLES[sel.id]) return LF_SELECT_TITLES[sel.id];
+    if (sel.id) {
+      const lbl = document.querySelector(`label[for="${sel.id}"]`);
+      if (lbl && lbl.textContent.trim()) return lbl.textContent.trim();
+    }
+    if (sel.classList.contains('te-lang')) return '用語の対象言語';
+    const titleAttr = (sel.getAttribute('title') || '').trim();
+    if (titleAttr) return titleAttr;
+    return '選択してください';
+  }
+
+  function splitOptionLabel(rawLabel) {
+    const text = String(rawLabel || '').trim();
+    const m = text.match(/^(.+?)（([^（）]+)）$/);
+    if (m && m[1].trim() && m[2].trim()) {
+      return { main: m[1].trim(), sub: m[2].trim() };
+    }
+    return { main: text, sub: '' };
+  }
+
+  function syncCustomSelectTrigger(sel) {
+    if (!sel || !sel._lfTriggerBtn) return;
+    const btn = sel._lfTriggerBtn;
+    const labelSpan = btn.querySelector('.lf-select-label');
+    const selectedOpt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+    const displayText = selectedOpt ? selectedOpt.textContent.trim() : '';
+    if (labelSpan) labelSpan.textContent = displayText || '選択';
+    btn.disabled = !!sel.disabled;
+    btn.title = sel.title || displayText;
+    btn.setAttribute('aria-label', `${getSelectPickerTitle(sel)}: ${displayText}`);
+  }
+
+  function closeLfSelectPicker() {
+    const backdrop = $('lfSelectPickerBackdrop');
+    if (backdrop) backdrop.classList.remove('show');
+    activePickerSelect = null;
+    if (activePickerTrigger) {
+      try { activePickerTrigger.setAttribute('aria-expanded', 'false'); } catch (_) {}
+      activePickerTrigger = null;
+    }
+  }
+
+  function openLfSelectPicker(sel, triggerBtn) {
+    if (!sel || sel.disabled) return;
+    const backdrop = $('lfSelectPickerBackdrop');
+    const titleEl = $('lfSelectPickerTitle');
+    const listEl = $('lfSelectPickerList');
+    if (!backdrop || !titleEl || !listEl) return;
+
+    activePickerSelect = sel;
+    activePickerTrigger = triggerBtn || sel._lfTriggerBtn || null;
+    if (activePickerTrigger) activePickerTrigger.setAttribute('aria-expanded', 'true');
+
+    titleEl.textContent = getSelectPickerTitle(sel);
+    listEl.innerHTML = '';
+
+    const currentVal = sel.value;
+    Array.from(sel.options).forEach((opt) => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lf-picker-option' + (opt.value === currentVal ? ' selected' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', opt.value === currentVal ? 'true' : 'false');
+      if (opt.disabled) btn.disabled = true;
+
+      const parsed = splitOptionLabel(opt.textContent);
+      const textWrap = document.createElement('span');
+      textWrap.className = 'lf-picker-opt-text';
+
+      const mainEl = document.createElement('span');
+      mainEl.className = 'lf-picker-opt-main';
+      mainEl.textContent = parsed.main;
+      textWrap.appendChild(mainEl);
+
+      if (parsed.sub) {
+        const subEl = document.createElement('span');
+        subEl.className = 'lf-picker-opt-sub';
+        subEl.textContent = parsed.sub;
+        textWrap.appendChild(subEl);
+      }
+
+      btn.appendChild(textWrap);
+
+      if (opt.value === currentVal) {
+        const chk = document.createElement('span');
+        chk.className = 'lf-picker-check';
+        chk.setAttribute('aria-hidden', 'true');
+        chk.textContent = '✓';
+        btn.appendChild(chk);
+      }
+
+      btn.addEventListener('click', () => {
+        const prev = sel.value;
+        sel.value = opt.value;
+        syncCustomSelectTrigger(sel);
+        closeLfSelectPicker();
+        if (prev !== opt.value) {
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      });
+
+      listEl.appendChild(btn);
+    });
+
+    backdrop.classList.add('show');
+    const selectedBtn = listEl.querySelector('.lf-picker-option.selected');
+    if (selectedBtn && typeof selectedBtn.scrollIntoView === 'function') {
+      requestAnimationFrame(() => selectedBtn.scrollIntoView({ block: 'nearest' }));
+    }
+  }
+
+  function enhanceSelect(sel) {
+    if (!sel || sel.tagName !== 'SELECT' || sel.dataset.lfEnhanced === '1') return;
+    sel.dataset.lfEnhanced = '1';
+
+    const wrap = document.createElement('span');
+    wrap.className = 'lf-select-wrap';
+
+    const inFormGroup = !!sel.closest('.form-group, .glossary-form');
+    const inLangSelectors = !!sel.closest('.lang-selectors');
+    if (inLangSelectors) {
+      wrap.classList.add('lf-select-lang');
+    } else if (inFormGroup) {
+      wrap.classList.add('lf-select-block');
+    } else {
+      wrap.classList.add('lf-select-compact');
+    }
+
+    const trigger = document.createElement('button');
+    trigger.type = 'button';
+    trigger.className = 'lf-select-trigger';
+    trigger.setAttribute('aria-haspopup', 'listbox');
+    trigger.setAttribute('aria-expanded', 'false');
+    trigger.innerHTML = '<span class="lf-select-label"></span><span class="lf-select-caret" aria-hidden="true">▾</span>';
+
+    sel.parentNode.insertBefore(wrap, sel);
+    wrap.appendChild(sel);
+    wrap.appendChild(trigger);
+
+    sel.classList.add('lf-native-select-hidden');
+    sel.setAttribute('tabindex', '-1');
+    sel.setAttribute('aria-hidden', 'true');
+    sel._lfTriggerBtn = trigger;
+
+    // Hook programmatic .value assignments so custom trigger always stays synced
+    const nativeDesc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value');
+    if (nativeDesc && nativeDesc.get && nativeDesc.set) {
+      try {
+        Object.defineProperty(sel, 'value', {
+          configurable: true,
+          get() { return nativeDesc.get.call(this); },
+          set(v) {
+            nativeDesc.set.call(this, v);
+            syncCustomSelectTrigger(this);
+          }
+        });
+      } catch (_) {}
+    }
+
+    // Observe dynamic option list or disabled-state mutations
+    const mo = new MutationObserver(() => syncCustomSelectTrigger(sel));
+    mo.observe(sel, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
+
+    sel.addEventListener('change', () => syncCustomSelectTrigger(sel));
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openLfSelectPicker(sel, trigger);
+    });
+
+    if (sel.id) {
+      const assocLabel = document.querySelector(`label[for="${sel.id}"]`);
+      if (assocLabel && assocLabel.dataset.lfPickerBound !== '1') {
+        assocLabel.dataset.lfPickerBound = '1';
+        assocLabel.addEventListener('click', (e) => {
+          e.preventDefault();
+          openLfSelectPicker(sel, trigger);
+        });
+      }
+    }
+
+    syncCustomSelectTrigger(sel);
+  }
+
+  function enhanceAllSelects(root = document) {
+    if (!root || !root.querySelectorAll) return;
+    root.querySelectorAll('select').forEach(enhanceSelect);
+  }
+
+  if ($('btnCloseLfSelectPicker')) {
+    $('btnCloseLfSelectPicker').addEventListener('click', closeLfSelectPicker);
+  }
+  if ($('lfSelectPickerBackdrop')) {
+    $('lfSelectPickerBackdrop').addEventListener('click', (e) => {
+      if (e.target === $('lfSelectPickerBackdrop')) closeLfSelectPicker();
+    });
+  }
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && $('lfSelectPickerBackdrop')?.classList.contains('show')) {
+      closeLfSelectPicker();
+    }
+  });
+
+  // ===== Enhancement 3: Translate 3-Provider Direct Quick Switcher =====
+  var missingProviderBannerDismissedFor = '';
+
+  function isProviderConfigured(pid) {
+    const hasKey = !!getApiKey(pid);
+    const hasRelay = pid === 'gemini' || !!getRelayToken();
+    return hasKey && hasRelay;
+  }
+
+  function updateMissingProviderBanner(pid, forceShow = false) {
+    const banner = $('providerMissingKeyBanner');
+    const msgEl = $('providerMissingKeyMsg');
+    const openBtn = $('btnOpenMissingProviderSettings');
+    if (!banner || !msgEl || !openBtn) return;
+
+    const cfg = getProviderConfig(pid);
+    const hasKey = !!getApiKey(pid);
+    const needsToken = pid !== 'gemini' && !getRelayToken();
+
+    if (hasKey && !needsToken) {
+      banner.classList.remove('show');
+      missingProviderBannerDismissedFor = '';
+      return;
+    }
+
+    if (!forceShow && missingProviderBannerDismissedFor === pid) {
+      banner.classList.remove('show');
+      return;
+    }
+
+    if (!hasKey && needsToken) {
+      msgEl.textContent = `⚠️ ${cfg.name} のAPIキーとリレー認証トークンが未設定です。設定画面で登録するとすぐに利用できます。`;
+    } else if (!hasKey) {
+      msgEl.textContent = `⚠️ ${cfg.name} のAPIキーが未設定です。設定画面でAPIキーを登録してください。`;
+    } else {
+      msgEl.textContent = `⚠️ ${cfg.name} の利用にはリレー認証トークンが必要です。招待リンクから開くか設定画面で入力してください。`;
+    }
+    openBtn.textContent = `⚙️ ${cfg.name} を設定`;
+    openBtn.dataset.targetProvider = pid;
+    banner.classList.add('show');
+  }
+
+  function syncTranslateProviderSwitcherUI(activePid = getActiveProvider()) {
+    const seg = $('translateProviderSeg');
+    if (!seg) return;
+    seg.querySelectorAll('.provider-seg-btn').forEach(btn => {
+      const pid = btn.getAttribute('data-quick-provider');
+      const isActive = pid === activePid;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-checked', isActive ? 'true' : 'false');
+      const configured = isProviderConfigured(pid);
+      btn.classList.toggle('unconfigured', !configured);
+    });
+    updateMissingProviderBanner(activePid, false);
+  }
+
+  function switchActiveProviderQuick(pid) {
+    if (!PROVIDER_CONFIGS[pid]) return;
+    const prev = getActiveProvider();
+    safeStorageSet(KEYS.PROVIDER, pid);
+    missingProviderBannerDismissedFor = '';
+    updateStatusUI();
+
+    const cfg = getProviderConfig(pid);
+    const model = getActiveModel(pid);
+    if (!isProviderConfigured(pid)) {
+      updateMissingProviderBanner(pid, true);
+      showToast(`⚠️ ${cfg.name} は未設定です。案内バーの「設定」からAPIキーを登録してください`);
+    } else if (prev !== pid) {
+      showToast(`AIプロバイダーを ${cfg.name}（${formatCompactModelName(pid, model)}）に切り替えました`);
+    }
+  }
+
+  if ($('translateProviderSeg')) {
+    $('translateProviderSeg').querySelectorAll('.provider-seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const pid = btn.getAttribute('data-quick-provider');
+        if (pid) switchActiveProviderQuick(pid);
+      });
+    });
+  }
+  if ($('btnOpenMissingProviderSettings')) {
+    $('btnOpenMissingProviderSettings').addEventListener('click', () => {
+      const targetPid = $('btnOpenMissingProviderSettings').dataset.targetProvider || getActiveProvider();
+      openSettings(targetPid);
+    });
+  }
+  if ($('btnDismissMissingProviderBanner')) {
+    $('btnDismissMissingProviderBanner').addEventListener('click', () => {
+      missingProviderBannerDismissedFor = getActiveProvider();
+      if ($('providerMissingKeyBanner')) $('providerMissingKeyBanner').classList.remove('show');
+    });
+  }
+
+  // Run legacy Gemini 2.5 migration, sync UI, and enhance all <select> elements on load
+  migrateLegacyGeminiModel();
+  updateStatusUI();
+  enhanceAllSelects(document);
 })();
 </script>
 </body>
