@@ -4841,6 +4841,175 @@
       gap: 6px;
     }
   }
+
+  /* ===== Round 2 Fix 1: Translate Toolbar Actions 1-Row Fit on Mobile (360px-412px) ===== */
+  .toolbar-actions-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .toolbar-actions-row .mini-btn,
+  .toolbar-actions-row .toggle-inline {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  @media (max-width: 640px) {
+    .toolbar-actions-row {
+      display: flex !important;
+      width: 100%;
+      flex-wrap: nowrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar-actions-row::-webkit-scrollbar { display: none; }
+    .toolbar-actions-row .mini-btn {
+      padding: 4px 6px;
+      font-size: 0.7rem;
+      gap: 2px;
+      min-height: 28px;
+    }
+    .toolbar-actions-row .toggle-inline {
+      font-size: 0.71rem;
+      gap: 3px;
+      padding: 2px 2px;
+    }
+    .toolbar-actions-row .toggle-inline input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+  }
+  @media (max-width: 380px) {
+    .toolbar-actions-row {
+      gap: 3px;
+    }
+    .toolbar-actions-row .mini-btn {
+      padding: 3px 5px;
+      font-size: 0.67rem;
+    }
+    .toolbar-actions-row .toggle-inline {
+      font-size: 0.67rem;
+      gap: 2px;
+    }
+  }
+
+  /* ===== Round 2 Fix 2: Strict 3-Zone Flex Compare Card (Zero Overlap / Zero Clipping) ===== */
+  .trans-compare-card {
+    flex-direction: column;
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+  }
+  .trans-compare-card.show {
+    display: flex !important;
+  }
+  .trans-compare-header,
+  .trans-compare-controls,
+  .trans-cmp-bulk-bar {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 2;
+    background: var(--surface);
+  }
+  .trans-cmp-bulk-bar {
+    background: var(--surface-2);
+  }
+  .trans-cmp-body-wrap {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+    position: relative;
+    z-index: 1;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .trans-cmp-scroll-area {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1 1 auto;
+    min-height: 110px;
+    max-height: 62vh;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    padding: 8px;
+    box-sizing: border-box;
+  }
+  .trans-compare-card.is-compact .trans-cmp-scroll-area {
+    max-height: 240px;
+    overflow-y: auto;
+    padding: 8px;
+  }
+  .trans-cmp-resize-footer {
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 6px 2px 10px;
+    min-height: 28px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+    position: relative;
+    z-index: 2;
+  }
+  .trans-cmp-resize-hint {
+    font-size: 0.69rem;
+    color: var(--text-muted);
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .trans-cmp-resize-footer .pane-resize-handle {
+    position: static;
+    width: 32px;
+    height: 24px;
+    padding: 3px 6px;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    opacity: 0.85;
+  }
+  .trans-cmp-merge-bar {
+    flex-shrink: 0;
+    position: relative;
+    z-index: 3;
+    background: var(--surface);
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ===== Round 2 Fix 3: Universal Provider Quick Switcher Bars ===== */
+  .provider-quick-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 7px 10px;
+    margin-bottom: 8px;
+    box-shadow: var(--shadow);
+  }
+  .provider-quick-card .provider-quick-bar {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+  }
+  .provider-picker-settings-opt {
+    margin-top: 4px;
+    border-style: dashed;
+    border-color: var(--primary);
+    color: var(--primary);
+    justify-content: center;
+  }
 </style>
 </head>
 <body>
@@ -4851,7 +5020,7 @@
       <div class="brand">
         <span class="logo-badge">LF</span>
         <span class="brand-title-text">LingoFlow</span>
-        <button type="button" class="provider-pill-btn" id="btnProviderBadge" data-provider="gemini" title="使用中のAIプロバイダー・モデル（タップで設定）">
+        <button type="button" class="provider-pill-btn" id="btnProviderBadge" data-provider="gemini" title="使用中のAIプロバイダー・モデル（タップで切替・設定）">
           <span class="provider-pill-dot"></span>
           <span class="provider-pill-name" id="headerProviderName">Gemini</span>
           <span class="provider-pill-model" id="headerProviderModel">· 3.5-flash-lite</span>
@@ -4928,13 +5097,13 @@
           </div>
           <button class="pill-btn img-prompt-pill" id="btnToggleImagePromptMode" title="画像生成AI（FLUX/Imagen/Gemini等）向けの英語プロンプト専用翻訳に切替">🎨 画像プロンプト</button>
         </div>
-        <div class="toolbar-group">
+        <div class="toolbar-actions-row">
           <label class="mini-btn mobile-only-inline" style="cursor:pointer; color:var(--accent); border-color:var(--accent);">
             📷 撮影翻訳
             <input type="file" id="cameraImgInput" accept="image/*" capture="environment" style="display:none;">
           </label>
           <label class="mini-btn mobile-only-inline" style="cursor:pointer; color:var(--accent); border-color:var(--accent);">
-            🖼️ 画像/スクショ
+            🖼️ 画像
             <input type="file" id="galleryImgInput" accept="image/*" style="display:none;">
           </label>
           <label class="mini-btn" style="cursor:pointer; color:var(--primary); border-color:var(--primary);">
@@ -4949,20 +5118,19 @@
 
       <div class="provider-quick-bar" id="translateProviderBar">
         <div class="provider-quick-left">
-          <span class="provider-quick-label">AI:</span>
-          <div class="provider-seg" id="translateProviderSeg" role="radiogroup" aria-label="AIプロバイダー切替">
+          <div class="provider-seg js-provider-seg" id="translateProviderSeg" role="radiogroup" aria-label="AIプロバイダー切替">
             <button type="button" class="provider-seg-btn active" data-quick-provider="gemini"><span class="provider-seg-dot"></span>Gemini<span class="provider-seg-warn" title="未設定">!</span></button>
             <button type="button" class="provider-seg-btn" data-quick-provider="deepseek"><span class="provider-seg-dot"></span>DeepSeek<span class="provider-seg-warn" title="未設定">!</span></button>
             <button type="button" class="provider-seg-btn" data-quick-provider="qwen"><span class="provider-seg-dot"></span>Qwen<span class="provider-seg-warn" title="未設定">!</span></button>
           </div>
         </div>
-        <button type="button" class="provider-quick-model" id="activeModelLabel" title="クリックでモデル・API設定を開く">Gemini · 3.5-flash-lite</button>
+        <button type="button" class="provider-quick-model js-provider-model-btn" id="activeModelLabel" title="クリックでモデル・API設定を開く">Gemini · 3.5-flash-lite</button>
       </div>
-      <div class="provider-missing-banner" id="providerMissingKeyBanner" role="status">
-        <span class="provider-missing-banner-msg" id="providerMissingKeyMsg"></span>
+      <div class="provider-missing-banner js-provider-missing-banner" id="providerMissingKeyBanner" role="status">
+        <span class="provider-missing-banner-msg js-provider-missing-msg" id="providerMissingKeyMsg"></span>
         <div class="provider-missing-banner-actions">
-          <button type="button" class="mini-btn" id="btnOpenMissingProviderSettings" style="border-color:var(--primary); color:var(--primary); font-weight:700;">⚙️ 設定を開く</button>
-          <button type="button" class="mini-btn" id="btnDismissMissingProviderBanner" title="閉じる">✕</button>
+          <button type="button" class="mini-btn js-open-missing-settings" id="btnOpenMissingProviderSettings" style="border-color:var(--primary); color:var(--primary); font-weight:700;">⚙️ 設定を開く</button>
+          <button type="button" class="mini-btn js-dismiss-missing-banner" id="btnDismissMissingProviderBanner" title="閉じる">✕</button>
         </div>
       </div>
     </div>
@@ -5101,7 +5269,10 @@
           <div id="transCompareSentenceList" style="display:flex; flex-direction:column; gap:10px;"></div>
           <div class="trans-compare-grid" id="transCompareGrid" style="display:none;"></div>
         </div>
-        <button type="button" class="pane-resize-handle" data-resize-target="transCompareScrollArea" aria-label="比較エリアの高さを調整" title="ドラッグして比較エリアの高さを調整"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
+        <div class="trans-cmp-resize-footer">
+          <span class="trans-cmp-resize-hint">↕ 右端をドラッグして高さを調整</span>
+          <button type="button" class="pane-resize-handle" data-resize-target="transCompareScrollArea" aria-label="比較エリアの高さを調整" title="ドラッグして比較エリアの高さを調整"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="6" y1="14" x2="14" y2="6"/><line x1="10" y1="14" x2="14" y2="10"/></svg></button>
+        </div>
       </div>
       <div class="trans-cmp-merge-bar" id="transCompareMergeBar" style="display:none;">
         <div class="trans-cmp-merge-actions">
@@ -5126,7 +5297,26 @@
       <div class="parallel-list" id="parallelList"></div>
     </div>
 
-    <!-- Step 2: 解説トリガーバー -->
+    <!-- Step 2: プロバイダー切替＆解説トリガーバー -->
+    <div class="provider-quick-card" id="step2ProviderBarWrap">
+      <div class="provider-quick-bar" id="step2ProviderBar">
+        <div class="provider-quick-left">
+          <div class="provider-seg js-provider-seg" role="radiogroup" aria-label="AIプロバイダー切替">
+            <button type="button" class="provider-seg-btn active" data-quick-provider="gemini"><span class="provider-seg-dot"></span>Gemini<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="deepseek"><span class="provider-seg-dot"></span>DeepSeek<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="qwen"><span class="provider-seg-dot"></span>Qwen<span class="provider-seg-warn" title="未設定">!</span></button>
+          </div>
+        </div>
+        <button type="button" class="provider-quick-model js-provider-model-btn" title="クリックでモデル・API設定を開く">Gemini · 3.5-flash-lite</button>
+      </div>
+      <div class="provider-missing-banner js-provider-missing-banner" role="status">
+        <span class="provider-missing-banner-msg js-provider-missing-msg"></span>
+        <div class="provider-missing-banner-actions">
+          <button type="button" class="mini-btn js-open-missing-settings" style="border-color:var(--primary); color:var(--primary); font-weight:700;">⚙️ 設定を開く</button>
+          <button type="button" class="mini-btn js-dismiss-missing-banner" title="閉じる">✕</button>
+        </div>
+      </div>
+    </div>
     <div class="analysis-bar">
       <div style="display:flex; gap:7px; flex-wrap:wrap; align-items:center;">
         <button class="btn-accent" id="btnAnalyze" disabled>✨ 文法・語彙を解説する（Step 2）</button>
@@ -5238,6 +5428,23 @@
         </div>
       </div>
       <div class="edict-chips" id="edictChipsArea"></div>
+      <div class="provider-quick-bar" id="edictProviderBar">
+        <div class="provider-quick-left">
+          <div class="provider-seg js-provider-seg" role="radiogroup" aria-label="AIプロバイダー切替">
+            <button type="button" class="provider-seg-btn active" data-quick-provider="gemini"><span class="provider-seg-dot"></span>Gemini<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="deepseek"><span class="provider-seg-dot"></span>DeepSeek<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="qwen"><span class="provider-seg-dot"></span>Qwen<span class="provider-seg-warn" title="未設定">!</span></button>
+          </div>
+        </div>
+        <button type="button" class="provider-quick-model js-provider-model-btn" title="クリックでモデル・API設定を開く">Gemini · 3.5-flash-lite</button>
+      </div>
+      <div class="provider-missing-banner js-provider-missing-banner" role="status">
+        <span class="provider-missing-banner-msg js-provider-missing-msg"></span>
+        <div class="provider-missing-banner-actions">
+          <button type="button" class="mini-btn js-open-missing-settings" style="border-color:var(--primary); color:var(--primary); font-weight:700;">⚙️ 設定を開く</button>
+          <button type="button" class="mini-btn js-dismiss-missing-banner" title="閉じる">✕</button>
+        </div>
+      </div>
     </div>
 
     <div class="edict-card" id="edictCard">
@@ -5508,6 +5715,23 @@
           <button class="mini-btn" id="btnCorrPromptGen" style="color:var(--accent); border-color:var(--accent);">🎲 お題を出す</button>
         </div>
         <span class="corr-auto-badge" id="corrAutoLangBadge"><span class="label-full-sm">✨ 英 / 中 / 日 自動判別</span><span class="label-short-sm">✨英中日自動</span></span>
+      </div>
+      <div class="provider-quick-bar" id="correctProviderBar">
+        <div class="provider-quick-left">
+          <div class="provider-seg js-provider-seg" role="radiogroup" aria-label="AIプロバイダー切替">
+            <button type="button" class="provider-seg-btn active" data-quick-provider="gemini"><span class="provider-seg-dot"></span>Gemini<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="deepseek"><span class="provider-seg-dot"></span>DeepSeek<span class="provider-seg-warn" title="未設定">!</span></button>
+            <button type="button" class="provider-seg-btn" data-quick-provider="qwen"><span class="provider-seg-dot"></span>Qwen<span class="provider-seg-warn" title="未設定">!</span></button>
+          </div>
+        </div>
+        <button type="button" class="provider-quick-model js-provider-model-btn" title="クリックでモデル・API設定を開く">Gemini · 3.5-flash-lite</button>
+      </div>
+      <div class="provider-missing-banner js-provider-missing-banner" role="status">
+        <span class="provider-missing-banner-msg js-provider-missing-msg"></span>
+        <div class="provider-missing-banner-actions">
+          <button type="button" class="mini-btn js-open-missing-settings" style="border-color:var(--primary); color:var(--primary); font-weight:700;">⚙️ 設定を開く</button>
+          <button type="button" class="mini-btn js-dismiss-missing-banner" title="閉じる">✕</button>
+        </div>
       </div>
     </div>
 
@@ -6381,9 +6605,9 @@
       defaultModel: 'gemini-3.5-flash-lite',
       relayPath: null,
       models: [
-        { value: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite（普段使い・高速軽量／標準）' },
-        { value: 'gemini-3.5-flash', label: 'gemini-3.5-flash（バランス良好・高精細）' },
-        { value: 'gemini-3.5-pro', label: 'gemini-3.5-pro（最高精度・長文やニュアンス重視）' },
+        { value: 'gemini-3.5-flash-lite', label: 'gemini-3.5-flash-lite（標準・普段使い・高速軽量）' },
+        { value: 'gemini-helium', label: 'gemini-helium（バランス良好・高精細／長文・画像・PDF・添削）' },
+        { value: 'gemini-4-neon', label: 'gemini-4-neon（最高精度・難解ニュアンス重視）' },
         { value: 'custom', label: 'カスタムモデルIDを手入力...' }
       ]
     },
@@ -6396,11 +6620,11 @@
       customModelStorageKey: KEYS.CUSTOM_MODEL_DEEPSEEK,
       apiKeyLabel: '3. DeepSeek APIキー',
       apiKeyPlaceholder: 'sk-...',
-      defaultModel: 'deepseek-chat',
+      defaultModel: 'deepseek-flash',
       relayPath: '/deepseek/chat/completions',
       models: [
-        { value: 'deepseek-chat', label: 'deepseek-chat（標準・翻訳／辞書／添削バランス良好）' },
-        { value: 'deepseek-reasoner', label: 'deepseek-reasoner（精密な文法解説・難解な文章向け）' },
+        { value: 'deepseek-flash', label: 'deepseek-flash（標準・普段使い・高速・超低コスト）' },
+        { value: 'deepseek-v4-pro', label: 'deepseek-v4-pro（最高精度・精密な文法解説／難解文向け）' },
         { value: 'custom', label: 'カスタムモデルIDを手入力...' }
       ]
     },
@@ -6413,13 +6637,12 @@
       customModelStorageKey: KEYS.CUSTOM_MODEL_QWEN,
       apiKeyLabel: '3. Qwen (DashScope) APIキー',
       apiKeyPlaceholder: 'sk-...',
-      defaultModel: 'qwen-plus',
+      defaultModel: 'qwen4-max',
       relayPath: '/qwen/chat/completions',
       models: [
-        { value: 'qwen-plus', label: 'qwen-plus（標準・中日英翻訳バランス良好）' },
-        { value: 'qwen-turbo', label: 'qwen-turbo（超高速・軽量）' },
-        { value: 'qwen-max', label: 'qwen-max（最高精度）' },
-        { value: 'qwen-mt-turbo', label: 'qwen-mt-turbo（翻訳特化モデル）' },
+        { value: 'qwen3.8-flash', label: 'qwen3.8-flash（超高速・低コスト／辞書・短文向け）' },
+        { value: 'qwen3.7-plus', label: 'qwen3.7-plus（バランス良好／日常の中日英翻訳）' },
+        { value: 'qwen4-max', label: 'qwen4-max（標準・最新フラッグシップ・最高精度）' },
         { value: 'custom', label: 'カスタムモデルIDを手入力...' }
       ]
     }
@@ -6941,22 +7164,34 @@ Rules:
     const cfg = getProviderConfig(provider);
     return (localStorage.getItem(cfg.apiKeyStorageKey) || '').trim();
   }
-  function isDeprecatedGeminiPreset(modelId) {
-    return /^gemini-2\.5-/i.test(String(modelId || '').trim());
+  const DEPRECATED_MODELS_BY_PROVIDER = {
+    gemini: new Set(['gemini-3.5-flash', 'gemini-3.5-pro', 'gemini-2.5-flash', 'gemini-2.5-pro', 'gemini-2.5-flash-lite', 'gemini-2.0-flash', 'gemini-1.5-flash', 'gemini-1.5-pro']),
+    deepseek: new Set(['deepseek-chat', 'deepseek-reasoner']),
+    qwen: new Set(['qwen-turbo', 'qwen-plus', 'qwen-max', 'qwen-mt-turbo'])
+  };
+  function isDeprecatedPresetModel(provider, modelId) {
+    const m = String(modelId || '').trim().toLowerCase();
+    if (!m || m === 'custom') return false;
+    if (provider === 'gemini' && /^gemini-2\.5-/i.test(m)) return true;
+    const set = DEPRECATED_MODELS_BY_PROVIDER[provider];
+    return !!(set && set.has(m));
   }
-  function migrateLegacyGeminiModel() {
+  function migrateLegacyProviderModels() {
     try {
-      const saved = (localStorage.getItem(KEYS.MODEL) || '').trim();
-      if (isDeprecatedGeminiPreset(saved)) {
-        safeStorageSet(KEYS.MODEL, PROVIDER_CONFIGS.gemini.defaultModel, { silent: true });
-      }
+      Object.keys(PROVIDER_CONFIGS).forEach(pid => {
+        const cfg = PROVIDER_CONFIGS[pid];
+        const saved = (localStorage.getItem(cfg.modelStorageKey) || '').trim();
+        if (isDeprecatedPresetModel(pid, saved)) {
+          safeStorageSet(cfg.modelStorageKey, cfg.defaultModel, { silent: true });
+        }
+      });
     } catch (_) {}
   }
   function getActiveModel(provider = getActiveProvider()) {
     const cfg = getProviderConfig(provider);
     const saved = (localStorage.getItem(cfg.modelStorageKey) || '').trim();
     if (!saved) return cfg.defaultModel;
-    if (provider === 'gemini' && isDeprecatedGeminiPreset(saved)) {
+    if (isDeprecatedPresetModel(provider, saved)) {
       safeStorageSet(cfg.modelStorageKey, cfg.defaultModel, { silent: true });
       return cfg.defaultModel;
     }
@@ -7127,13 +7362,13 @@ Rules:
     const needsToken = provider !== 'gemini' && !getRelayToken();
     $('apiAlertDot').style.display = (!hasKey || needsToken) ? 'block' : 'none';
     const compactModel = formatCompactModelName(provider, model);
-    if ($('activeModelLabel')) {
-      $('activeModelLabel').textContent = `${cfg.name} · ${compactModel}`;
-      $('activeModelLabel').title = `使用中: ${cfg.name} / ${model}（クリックで設定）`;
-    }
+    document.querySelectorAll('.js-provider-model-btn').forEach(el => {
+      el.textContent = `${cfg.name} · ${compactModel}`;
+      el.title = `使用中: ${cfg.name} / ${model}（タップで設定）`;
+    });
     if ($('btnProviderBadge')) {
       $('btnProviderBadge').setAttribute('data-provider', provider);
-      $('btnProviderBadge').title = `使用中: ${cfg.name} / ${model}（タップで設定）`;
+      $('btnProviderBadge').title = `使用中: ${cfg.name} / ${model}（タップで切替・設定）`;
     }
     if ($('headerProviderName')) $('headerProviderName').textContent = cfg.name;
     if ($('headerProviderModel')) $('headerProviderModel').textContent = `· ${compactModel}`;
@@ -7602,7 +7837,7 @@ Rules:
       model,
       messages: reqMessages
     };
-    if (model !== 'deepseek-reasoner') {
+    if (!/reasoner/i.test(String(model || ''))) {
       payload.temperature = temperature;
     }
 
@@ -14985,7 +15220,7 @@ ${pairSample}
       const presetValues = cfg.models.map(m => m.value);
       let modelSel = savedModelRaw || cfg.defaultModel;
       let customVal = (localStorage.getItem(cfg.customModelStorageKey) || '').trim();
-      if (pid === 'gemini' && isDeprecatedGeminiPreset(modelSel)) {
+      if (isDeprecatedPresetModel(pid, modelSel)) {
         modelSel = cfg.defaultModel;
         safeStorageSet(cfg.modelStorageKey, cfg.defaultModel, { silent: true });
       }
@@ -15133,7 +15368,7 @@ ${pairSample}
     $('settingsModal').classList.add('show');
   }
   $('btnSettings').addEventListener('click', openSettings);
-  if ($('btnProviderBadge')) $('btnProviderBadge').addEventListener('click', openSettings);
+  if ($('btnProviderBadge')) $('btnProviderBadge').addEventListener('click', () => { if (typeof openHeaderProviderPicker === 'function') openHeaderProviderPicker(); else openSettings(); });
   if ($('activeModelLabel')) $('activeModelLabel').addEventListener('click', openSettings);
   $('btnCloseSettings').addEventListener('click', () => $('settingsModal').classList.remove('show'));
   $('btnToggleKey').addEventListener('click', () => {
@@ -15161,9 +15396,9 @@ ${pairSample}
   });
 
   $('btnPresetLimits').addEventListener('click', () => {
-    const m = $('modelSelect').value;
-    if (m.includes('lite')) { $('limitRpdInput').value = 500; $('limitTpmInput').value = 250000; }
-    else if (m.includes('flash') || m.includes('hydrogen')) { $('limitRpdInput').value = 20; $('limitTpmInput').value = 250000; }
+    const m = String($('modelSelect').value || '').toLowerCase();
+    if (m.includes('lite') || m.includes('flash')) { $('limitRpdInput').value = 500; $('limitTpmInput').value = 250000; }
+    else if (m.includes('helium') || m.includes('plus')) { $('limitRpdInput').value = 100; $('limitTpmInput').value = 250000; }
     else { $('limitRpdInput').value = 25; $('limitTpmInput').value = 125000; }
     showToast('選択中モデルの無料枠目安を入力しました');
   });
@@ -16059,7 +16294,11 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
         const minH = window.innerWidth <= 768 ? 110 : 120;
         const nextH = Math.max(minH, Math.round(startH + (e.clientY - startY)));
         targetEl.style.height = `${nextH}px`;
-        targetEl.style.maxHeight = 'none';
+        targetEl.style.maxHeight = `${nextH}px`;
+        if (targetId === 'transCompareScrollArea') {
+          targetEl.style.flex = 'none';
+          targetEl.style.overflowY = 'auto';
+        }
         targetEl.dataset.manualHeight = String(nextH);
       });
 
@@ -16209,6 +16448,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     if ($('transCompareScrollArea')) {
       $('transCompareScrollArea').style.height = '';
       $('transCompareScrollArea').style.maxHeight = '';
+      $('transCompareScrollArea').style.flex = '';
     }
     if ($('transCompareSentenceList')) $('transCompareSentenceList').innerHTML = '';
     if ($('transCompareGrid')) $('transCompareGrid').innerHTML = '';
@@ -16289,6 +16529,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       if (!state.compareCompact && $('transCompareScrollArea')) {
         $('transCompareScrollArea').style.height = '';
         $('transCompareScrollArea').style.maxHeight = '';
+        $('transCompareScrollArea').style.flex = '';
       }
     }
     document.querySelectorAll('#transCompareModeSeg .trans-cmp-seg-btn').forEach(b => {
@@ -17017,7 +17258,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     }
   });
 
-  // ===== Enhancement 3: Translate 3-Provider Direct Quick Switcher =====
+  // ===== Enhancement 3 (Round 2): Universal 3-Provider Direct Quick Switcher Across All Tabs =====
   var missingProviderBannerDismissedFor = '';
 
   function isProviderConfigured(pid) {
@@ -17027,42 +17268,47 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
   }
 
   function updateMissingProviderBanner(pid, forceShow = false) {
-    const banner = $('providerMissingKeyBanner');
-    const msgEl = $('providerMissingKeyMsg');
-    const openBtn = $('btnOpenMissingProviderSettings');
-    if (!banner || !msgEl || !openBtn) return;
+    const banners = document.querySelectorAll('.js-provider-missing-banner');
+    if (!banners.length) return;
 
     const cfg = getProviderConfig(pid);
     const hasKey = !!getApiKey(pid);
     const needsToken = pid !== 'gemini' && !getRelayToken();
 
     if (hasKey && !needsToken) {
-      banner.classList.remove('show');
+      banners.forEach(b => b.classList.remove('show'));
       missingProviderBannerDismissedFor = '';
       return;
     }
 
     if (!forceShow && missingProviderBannerDismissedFor === pid) {
-      banner.classList.remove('show');
+      banners.forEach(b => b.classList.remove('show'));
       return;
     }
 
+    let msgText = '';
     if (!hasKey && needsToken) {
-      msgEl.textContent = `⚠️ ${cfg.name} のAPIキーとリレー認証トークンが未設定です。設定画面で登録するとすぐに利用できます。`;
+      msgText = `⚠️ ${cfg.name} のAPIキーとリレー認証トークンが未設定です。設定画面で登録するとすぐに利用できます。`;
     } else if (!hasKey) {
-      msgEl.textContent = `⚠️ ${cfg.name} のAPIキーが未設定です。設定画面でAPIキーを登録してください。`;
+      msgText = `⚠️ ${cfg.name} のAPIキーが未設定です。設定画面でAPIキーを登録してください。`;
     } else {
-      msgEl.textContent = `⚠️ ${cfg.name} の利用にはリレー認証トークンが必要です。招待リンクから開くか設定画面で入力してください。`;
+      msgText = `⚠️ ${cfg.name} の利用にはリレー認証トークンが必要です。招待リンクから開くか設定画面で入力してください。`;
     }
-    openBtn.textContent = `⚙️ ${cfg.name} を設定`;
-    openBtn.dataset.targetProvider = pid;
-    banner.classList.add('show');
+
+    banners.forEach(b => {
+      const msgEl = b.querySelector('.js-provider-missing-msg');
+      const openBtn = b.querySelector('.js-open-missing-settings');
+      if (msgEl) msgEl.textContent = msgText;
+      if (openBtn) {
+        openBtn.textContent = `⚙️ ${cfg.name} を設定`;
+        openBtn.dataset.targetProvider = pid;
+      }
+      b.classList.add('show');
+    });
   }
 
   function syncTranslateProviderSwitcherUI(activePid = getActiveProvider()) {
-    const seg = $('translateProviderSeg');
-    if (!seg) return;
-    seg.querySelectorAll('.provider-seg-btn').forEach(btn => {
+    document.querySelectorAll('.js-provider-seg .provider-seg-btn').forEach(btn => {
       const pid = btn.getAttribute('data-quick-provider');
       const isActive = pid === activePid;
       btn.classList.toggle('active', isActive);
@@ -17090,29 +17336,97 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
     }
   }
 
-  if ($('translateProviderSeg')) {
-    $('translateProviderSeg').querySelectorAll('.provider-seg-btn').forEach(btn => {
+  function openHeaderProviderPicker() {
+    const backdrop = $('lfSelectPickerBackdrop');
+    const titleEl = $('lfSelectPickerTitle');
+    const listEl = $('lfSelectPickerList');
+    if (!backdrop || !titleEl || !listEl) { openSettings(); return; }
+
+    activePickerSelect = null;
+    activePickerTrigger = $('btnProviderBadge') || null;
+    titleEl.textContent = 'AIプロバイダーを切替';
+    listEl.innerHTML = '';
+
+    const activePid = getActiveProvider();
+    Object.keys(PROVIDER_CONFIGS).forEach(pid => {
+      const cfg = PROVIDER_CONFIGS[pid];
+      const model = getActiveModel(pid);
+      const configured = isProviderConfigured(pid);
+      const isSel = pid === activePid;
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lf-picker-option' + (isSel ? ' selected' : '');
+      btn.setAttribute('role', 'option');
+      btn.setAttribute('aria-selected', isSel ? 'true' : 'false');
+
+      const textWrap = document.createElement('span');
+      textWrap.className = 'lf-picker-opt-text';
+
+      const mainEl = document.createElement('span');
+      mainEl.className = 'lf-picker-opt-main';
+      mainEl.textContent = `${cfg.name}（${model}）`;
+      textWrap.appendChild(mainEl);
+
+      const subEl = document.createElement('span');
+      subEl.className = 'lf-picker-opt-sub';
+      subEl.textContent = configured ? `${cfg.modeBadge}・設定済み` : `${cfg.modeBadge}・⚠️ APIキーまたはトークン未設定`;
+      textWrap.appendChild(subEl);
+
+      btn.appendChild(textWrap);
+      if (isSel) {
+        const chk = document.createElement('span');
+        chk.className = 'lf-picker-check';
+        chk.setAttribute('aria-hidden', 'true');
+        chk.textContent = '✓';
+        btn.appendChild(chk);
+      }
+
       btn.addEventListener('click', () => {
-        const pid = btn.getAttribute('data-quick-provider');
-        if (pid) switchActiveProviderQuick(pid);
+        closeLfSelectPicker();
+        switchActiveProviderQuick(pid);
       });
+      listEl.appendChild(btn);
     });
-  }
-  if ($('btnOpenMissingProviderSettings')) {
-    $('btnOpenMissingProviderSettings').addEventListener('click', () => {
-      const targetPid = $('btnOpenMissingProviderSettings').dataset.targetProvider || getActiveProvider();
-      openSettings(targetPid);
+
+    const settingsBtn = document.createElement('button');
+    settingsBtn.type = 'button';
+    settingsBtn.className = 'lf-picker-option provider-picker-settings-opt';
+    settingsBtn.textContent = '⚙️ モデル変更・APIキー詳細設定を開く';
+    settingsBtn.addEventListener('click', () => {
+      closeLfSelectPicker();
+      openSettings();
     });
-  }
-  if ($('btnDismissMissingProviderBanner')) {
-    $('btnDismissMissingProviderBanner').addEventListener('click', () => {
-      missingProviderBannerDismissedFor = getActiveProvider();
-      if ($('providerMissingKeyBanner')) $('providerMissingKeyBanner').classList.remove('show');
-    });
+    listEl.appendChild(settingsBtn);
+
+    backdrop.classList.add('show');
   }
 
-  // Run legacy Gemini 2.5 migration, sync UI, and enhance all <select> elements on load
-  migrateLegacyGeminiModel();
+  document.querySelectorAll('.js-provider-seg .provider-seg-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const pid = btn.getAttribute('data-quick-provider');
+      if (pid) switchActiveProviderQuick(pid);
+    });
+  });
+  document.querySelectorAll('.js-provider-model-btn').forEach(btn => {
+    if (btn.id === 'activeModelLabel') return; // already bound to openSettings
+    btn.addEventListener('click', () => openSettings());
+  });
+  document.querySelectorAll('.js-open-missing-settings').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const targetPid = btn.dataset.targetProvider || getActiveProvider();
+      openSettings(targetPid);
+    });
+  });
+  document.querySelectorAll('.js-dismiss-missing-banner').forEach(btn => {
+    btn.addEventListener('click', () => {
+      missingProviderBannerDismissedFor = getActiveProvider();
+      document.querySelectorAll('.js-provider-missing-banner').forEach(b => b.classList.remove('show'));
+    });
+  });
+
+  // Run legacy model migration for all 3 providers, sync UI, and enhance all <select> elements on load
+  migrateLegacyProviderModels();
   updateStatusUI();
   enhanceAllSelects(document);
 })();
