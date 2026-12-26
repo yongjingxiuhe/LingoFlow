@@ -532,6 +532,12 @@
     border-color: var(--danger);
     animation: pulse 1.2s infinite;
   }
+  .mini-btn.transcribing {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: var(--primary);
+    cursor: wait;
+  }
   @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.65; } }
 
   :root {
@@ -977,6 +983,54 @@
   }
   .dict-card.mastered { border-left: 4px solid var(--success); }
   .dict-card.due { border-left: 4px solid var(--warning); }
+  .dict-card.is-expandable {
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .dict-card.is-expandable:hover {
+    border-color: var(--primary);
+  }
+  .dict-card-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-top: 2px;
+    align-self: flex-start;
+    user-select: none;
+  }
+  .dict-card.is-expanded .dict-card-toggle {
+    color: var(--primary);
+  }
+  .dict-card-details {
+    display: none;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 7px;
+    margin-top: 2px;
+    border-top: 1px dashed var(--border);
+  }
+  .dict-card.is-expanded .dict-card-details {
+    display: flex;
+  }
+  .dict-example-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+  .dict-example-row .vocab-example {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+  }
+  .dict-example-row .btn-d-ex-speak {
+    flex-shrink: 0;
+    padding: 3px 6px;
+    font-size: 0.76rem;
+    margin-top: 1px;
+  }
   .lang-tag {
     font-size: 0.68rem;
     font-weight: 700;
@@ -5944,6 +5998,7 @@
       </div>
       <div style="display:flex; gap:5px; flex-wrap:wrap;">
         <button class="btn-outline" id="btnLaunchDrillMyVocab" style="padding:6px 10px; font-size:0.78rem; border-color:var(--accent); color:var(--accent);" title="復習待ち・絞り込み中の英語語彙をDrillFlowへ送って演習">🎯 <span class="label-full">復習対象を DrillFlow で演習</span><span class="label-short">DF演習</span></button>
+        <button class="btn-outline" id="btnToggleDictExpandAll" style="padding:6px 10px; font-size:0.78rem;" title="詳細（メモ・例文）の一括展開／格納">▾ すべて展開</button>
         <button class="btn-outline" id="btnAddManual" style="padding:6px 10px; font-size:0.78rem;">＋追加</button>
         <button class="btn-primary" id="btnFlashcardMode" style="padding:6px 11px; font-size:0.78rem;">🃏暗記</button>
         <button class="btn-accent" id="btnQuizMode" style="padding:6px 11px; font-size:0.78rem;">🧠クイズ</button>
@@ -6904,7 +6959,8 @@
       termExtract: { reqs: 0, inTok: 0, outTok: 0 },
       retranslate: { reqs: 0, inTok: 0, outTok: 0 },
       quickDict:   { reqs: 0, inTok: 0, outTok: 0 },
-      pronEval:    { reqs: 0, inTok: 0, outTok: 0 }
+      pronEval:    { reqs: 0, inTok: 0, outTok: 0 },
+      voiceInput:  { reqs: 0, inTok: 0, outTok: 0 }
     },
     recentMinute: []
   });
@@ -7013,6 +7069,7 @@
     lastCorrAnalysis: null,
     corrFixFilter: 'all',
     corrQa: [],
+    dictExpandedIds: new Set(),
     currentEdict: null,
     edictNavStack: [],
     edictJaMode: 'ja-en',    // 'ja-en' | 'ja-zh'
@@ -7104,6 +7161,7 @@ Rules:
     retranslate: 'セグメント個別再翻訳',
     quickDict: 'ミニポップアップ辞書',
     pronEval: 'AI発音チェック（録音）',
+    voiceInput: '音声入力（Gemini文字起こし）',
     df_toeic: 'DrillFlow: TOEIC問題生成',
     df_roleplay: 'DrillFlow: 英会話ロールプレイ',
     df_mock: 'DrillFlow: 模擬テスト',
@@ -7567,7 +7625,7 @@ Rules:
 
   function switchView(viewName) {
     stopShadowing(true);
-    if (activeRec) { try { activeRec.stop(); } catch {} }
+    stopVoiceInput(true);
     hideSelectionPopup();
     document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('active', b.dataset.view === viewName));
     document.querySelectorAll('.view-section').forEach(s => s.classList.toggle('active', s.id === `view-${viewName}`));
@@ -7580,13 +7638,269 @@ Rules:
     btn.addEventListener('click', () => switchView(btn.dataset.view));
   });
 
-  // ===== Speech Recognition & TTS =====
+  // ===== Speech Recognition, MediaRecorder Voice Input & TTS =====
   const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
   let activeRec = null;
+  const voiceRecState = {
+    isRecording: false,
+    isTranscribing: false,
+    cancelled: false,
+    mediaRecorder: null,
+    mediaStream: null,
+    audioChunks: [],
+    recordedMime: '',
+    recTimerId: null,
+    recStartAt: 0,
+    btnEl: null,
+    origHtml: ''
+  };
+
+  function isAndroidBrowser() {
+    return /Android/i.test(navigator.userAgent || '');
+  }
+
+  function releaseVoiceStream() {
+    if (voiceRecState.recTimerId) {
+      clearInterval(voiceRecState.recTimerId);
+      voiceRecState.recTimerId = null;
+    }
+    if (voiceRecState.mediaStream) {
+      try { voiceRecState.mediaStream.getTracks().forEach(t => t.stop()); } catch {}
+      voiceRecState.mediaStream = null;
+    }
+  }
+
+  function resetVoiceButtonUI() {
+    if (voiceRecState.btnEl) {
+      voiceRecState.btnEl.classList.remove('recording', 'transcribing');
+      voiceRecState.btnEl.disabled = false;
+      if (voiceRecState.origHtml) voiceRecState.btnEl.innerHTML = voiceRecState.origHtml;
+    }
+    voiceRecState.btnEl = null;
+    voiceRecState.origHtml = '';
+  }
+
+  function stopVoiceInput(discard = false) {
+    if (activeRec) {
+      try { activeRec.stop(); } catch {}
+      activeRec = null;
+    }
+    if (voiceRecState.isRecording) {
+      voiceRecState.cancelled = !!discard;
+      if (voiceRecState.mediaRecorder && voiceRecState.mediaRecorder.state === 'recording') {
+        try { voiceRecState.mediaRecorder.stop(); } catch {}
+      } else {
+        voiceRecState.isRecording = false;
+        releaseVoiceStream();
+        resetVoiceButtonUI();
+      }
+    } else if (discard) {
+      releaseVoiceStream();
+      if (!voiceRecState.isTranscribing) resetVoiceButtonUI();
+    }
+  }
+
+  function appendVoiceTranscript(targetTextarea, transcript, onInputCb) {
+    const clean = String(transcript || '').trim();
+    if (!clean) return false;
+    const cur = targetTextarea.value;
+    const sep = !cur ? '' : (/[\s\n]$/.test(cur) || /^[。、，．,.!?！？]/.test(clean) ? '' : ' ');
+    targetTextarea.value = cur + sep + clean;
+    if (onInputCb) onInputCb();
+    return true;
+  }
+
+  async function transcribeAudioWithGemini(blob, mimeType, langCode) {
+    const base64 = await blobToBase64Data(blob);
+    const cleanMime = String(mimeType || blob.type || 'audio/webm').split(';')[0] || 'audio/webm';
+    const langHintMap = {
+      ja: '日本語',
+      en: '英語',
+      zh: '中国語（簡体字または繁体字、話された通り）',
+      'zh-CN': '中国語（簡体字）',
+      'zh-TW': '中国語（繁体字）',
+      auto: '日本語・英語・中国語など話された言語'
+    };
+    const langHint = langHintMap[langCode] || '話された言語';
+    const promptText = `添付された音声を正確に文字起こししてください。想定言語: ${langHint}。
+ルール:
+- 話された内容のテキストのみを出力してください（前置き・解説・引用符・Markdown装飾は一切不要）。
+- 適切な句読点を補ってください。
+- 無音または聞き取れない場合は空文字のみを返してください。`;
+    const parts = [
+      { inlineData: { mimeType: cleanMime, data: base64 } },
+      { text: promptText }
+    ];
+    const { text } = await callGemini(parts, false, 'voiceInput', null, {
+      forceProvider: 'gemini',
+      timeoutMs: 60000
+    });
+    return String(text || '').trim().replace(/^["「『]+|["」』]+$/g, '').trim();
+  }
+
+  async function startMediaRecorderVoiceInput(btnEl, targetTextarea, langCode, onInputCb) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === 'undefined') {
+      showToast('この環境ではマイク録音（MediaRecorder）が利用できません（HTTPS環境・Chromeでお試しください）');
+      return;
+    }
+    if (!getApiKey('gemini')) {
+      openSettings('gemini');
+      showToast('音声入力の文字起こしには Gemini APIキー が必要です。設定画面から登録してください。');
+      return;
+    }
+
+    stopSpeech();
+    voiceRecState.cancelled = false;
+    voiceRecState.audioChunks = [];
+
+    let stream;
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    } catch (err) {
+      const name = err?.name || '';
+      if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
+        showToast('マイク権限が拒否されています。Chromeのサイト設定からマイクを許可してください。');
+      } else if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
+        showToast('利用可能なマイクが見つかりません。端末のマイク設定をご確認ください。');
+      } else if (name === 'NotReadableError' || name === 'TrackStartError') {
+        showToast('マイクが他のアプリで使用中のため録音を開始できません。');
+      } else {
+        showToast('マイク起動エラー: ' + (err?.message || name || '不明なエラー'));
+      }
+      return;
+    }
+
+    let mr;
+    let selectedMime = '';
+    try {
+      selectedMime = pickRecorderMimeType();
+      mr = selectedMime ? new MediaRecorder(stream, { mimeType: selectedMime }) : new MediaRecorder(stream);
+    } catch (err) {
+      try { stream.getTracks().forEach(t => t.stop()); } catch {}
+      showToast('録音初期化エラー: ' + (err?.message || 'この端末の音声形式に対応していません'));
+      return;
+    }
+
+    voiceRecState.mediaStream = stream;
+    voiceRecState.mediaRecorder = mr;
+    voiceRecState.recordedMime = mr.mimeType || selectedMime || 'audio/webm';
+    voiceRecState.isRecording = true;
+    voiceRecState.recStartAt = Date.now();
+    voiceRecState.btnEl = btnEl;
+    voiceRecState.origHtml = btnEl.innerHTML;
+
+    btnEl.classList.add('recording');
+    const updateRecLabel = () => {
+      const sec = Math.floor((Date.now() - voiceRecState.recStartAt) / 1000);
+      const mm = Math.floor(sec / 60);
+      const ss = String(sec % 60).padStart(2, '0');
+      btnEl.textContent = `⏹ ${mm}:${ss}`;
+      if (sec >= 90 && voiceRecState.mediaRecorder && voiceRecState.mediaRecorder.state === 'recording') {
+        showToast('最大録音時間（90秒）に達したため自動停止しました');
+        try { voiceRecState.mediaRecorder.stop(); } catch {}
+      }
+    };
+    updateRecLabel();
+    voiceRecState.recTimerId = setInterval(updateRecLabel, 500);
+
+    mr.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) voiceRecState.audioChunks.push(ev.data);
+    };
+
+    mr.onerror = (ev) => {
+      voiceRecState.isRecording = false;
+      releaseVoiceStream();
+      resetVoiceButtonUI();
+      showToast('録音エラー: ' + (ev?.error?.message || ev?.name || '録音に失敗しました'));
+    };
+
+    mr.onstop = async () => {
+      voiceRecState.isRecording = false;
+      releaseVoiceStream();
+      const targetBtn = voiceRecState.btnEl;
+      const origHtml = voiceRecState.origHtml;
+      if (targetBtn) targetBtn.classList.remove('recording');
+
+      if (voiceRecState.cancelled) {
+        voiceRecState.cancelled = false;
+        voiceRecState.audioChunks = [];
+        resetVoiceButtonUI();
+        return;
+      }
+
+      const chunks = voiceRecState.audioChunks.slice();
+      voiceRecState.audioChunks = [];
+      const blob = new Blob(chunks, { type: voiceRecState.recordedMime || 'audio/webm' });
+
+      if (!blob || blob.size < 200) {
+        resetVoiceButtonUI();
+        showToast('録音データが短すぎるため文字起こしできませんでした。もう一度お試しください。');
+        return;
+      }
+
+      voiceRecState.isTranscribing = true;
+      if (targetBtn) {
+        targetBtn.classList.add('transcribing');
+        targetBtn.disabled = true;
+        targetBtn.innerHTML = '<span class="spinner"></span> 変換中';
+      }
+      showToast('⏳ Geminiで音声を文字起こし中...');
+
+      try {
+        const transcript = await transcribeAudioWithGemini(blob, voiceRecState.recordedMime, langCode);
+        if (appendVoiceTranscript(targetTextarea, transcript, onInputCb)) {
+          showToast('🎤 音声を文字起こししました');
+        } else {
+          showToast('音声を聞き取れませんでした。もう一度はっきり話してお試しください。');
+        }
+      } catch (err) {
+        showToast('文字起こしエラー: ' + (err?.message || '通信に失敗しました'));
+      } finally {
+        voiceRecState.isTranscribing = false;
+        if (targetBtn) {
+          targetBtn.classList.remove('recording', 'transcribing');
+          targetBtn.disabled = false;
+          targetBtn.innerHTML = origHtml;
+        }
+        voiceRecState.btnEl = null;
+        voiceRecState.origHtml = '';
+      }
+    };
+
+    try {
+      mr.start(250);
+      showToast('🎤 録音中... 話し終えたら ⏹ をタップしてください');
+    } catch (err) {
+      voiceRecState.isRecording = false;
+      releaseVoiceStream();
+      resetVoiceButtonUI();
+      showToast('録音開始エラー: ' + (err?.message || '録音を開始できませんでした'));
+    }
+  }
 
   function toggleVoiceInput(btnEl, targetTextarea, langCode, onInputCb) {
-    if (!SpeechRec) { showToast('このブラウザは音声入力に対応していません'); return; }
-    if (activeRec) { activeRec.stop(); return; }
+    if (voiceRecState.isTranscribing) {
+      showToast('文字起こし処理中です。しばらくお待ちください...');
+      return;
+    }
+    if (voiceRecState.isRecording) {
+      if (voiceRecState.mediaRecorder && voiceRecState.mediaRecorder.state === 'recording') {
+        try { voiceRecState.mediaRecorder.stop(); } catch {}
+      }
+      return;
+    }
+    if (activeRec) {
+      try { activeRec.stop(); } catch {}
+      return;
+    }
+
+    // Android Chrome (ColorOS含む) は SpeechRecognition が無反応/abortedになりやすいため
+    // 既存の MediaRecorder + Gemini文字起こし方式を直接使用する
+    if (isAndroidBrowser() || !SpeechRec) {
+      startMediaRecorderVoiceInput(btnEl, targetTextarea, langCode, onInputCb);
+      return;
+    }
+
     const rec = new SpeechRec();
     const map = { ja: 'ja-JP', en: 'en-US', zh: 'zh-CN', auto: 'ja-JP' };
     rec.lang = map[langCode] || 'en-US';
@@ -7595,23 +7909,42 @@ Rules:
 
     activeRec = rec;
     btnEl.classList.add('recording');
-    const origText = btnEl.textContent;
+    const origHtml = btnEl.innerHTML;
     btnEl.textContent = '⏹';
 
     rec.onresult = (e) => {
       const transcript = Array.from(e.results).map(r => r[0].transcript).join('');
-      const cur = targetTextarea.value;
-      targetTextarea.value = cur ? (cur + (cur.endsWith(' ') ? '' : ' ') + transcript) : transcript;
-      if (onInputCb) onInputCb();
-      showToast('音声を入力しました');
+      if (appendVoiceTranscript(targetTextarea, transcript, onInputCb)) {
+        showToast('音声を入力しました');
+      }
     };
-    rec.onerror = (e) => showToast('音声認識エラー: ' + e.error);
+    rec.onerror = (e) => {
+      const code = e?.error || 'unknown';
+      if (code === 'aborted' || code === 'service-not-allowed' || code === 'network') {
+        showToast(`ブラウザ音声認識エラー (${code})。録音→Gemini文字起こしに切り替えます...`);
+        activeRec = null;
+        btnEl.classList.remove('recording');
+        btnEl.innerHTML = origHtml;
+        startMediaRecorderVoiceInput(btnEl, targetTextarea, langCode, onInputCb);
+        return;
+      }
+      showToast('音声認識エラー: ' + code);
+    };
     rec.onend = () => {
+      if (activeRec === rec) {
+        activeRec = null;
+        btnEl.classList.remove('recording');
+        btnEl.innerHTML = origHtml;
+      }
+    };
+    try {
+      rec.start();
+    } catch (err) {
       activeRec = null;
       btnEl.classList.remove('recording');
-      btnEl.textContent = origText;
-    };
-    rec.start();
+      btnEl.innerHTML = origHtml;
+      startMediaRecorderVoiceInput(btnEl, targetTextarea, langCode, onInputCb);
+    }
   }
 
   $('btnMicSrc').addEventListener('click', () => {
@@ -7647,7 +7980,7 @@ Rules:
     try {
       const list = window.speechSynthesis.getVoices() || [];
       if (list.length > 0) ttsVoicesCache = list;
-      return ttsVoicesCache;
+      return list.length > 0 ? list : ttsVoicesCache;
     } catch {
       return [];
     }
@@ -7668,22 +8001,85 @@ Rules:
     }
   }
 
+  function normalizeTtsLocale(langCode) {
+    const raw = String(langCode || '').trim().replace(/_/g, '-').toLowerCase();
+    if (!raw) return 'en-US';
+    if (raw === 'zh' || raw.startsWith('zh-')) {
+      if (raw.includes('tw') || raw.includes('hk') || raw.includes('mo') || raw.includes('hant')) {
+        return 'zh-TW';
+      }
+      return 'zh-CN';
+    }
+    if (raw === 'ja' || raw.startsWith('ja-')) return 'ja-JP';
+    if (raw === 'en' || raw.startsWith('en-')) {
+      if (raw.includes('gb') || raw.includes('uk')) return 'en-GB';
+      return 'en-US';
+    }
+    return 'en-US';
+  }
+
+  function stripJapaneseTranslationForTts(text, targetLocale) {
+    const orig = String(text || '').trim();
+    if (!orig) return '';
+    if (!targetLocale.startsWith('zh') && !targetLocale.startsWith('en')) return orig;
+    const kanaRe = /[぀-ゟ゠-ヿ]/;
+    if (!kanaRe.test(orig)) return orig;
+
+    // 括弧内の日本語訳を除去
+    let cleaned = orig
+      .replace(/（[^）]*[぀-ゟ゠-ヿ][^）]*）/g, ' ')
+      .replace(/\([^)]*[぀-ゟ゠-ヿ][^)]*\)/g, ' ')
+      .trim();
+
+    // 改行・スラッシュ・ダッシュ等で分割し、さらに文単位でかな混在セグメントを除外
+    const segments = cleaned.split(/\r?\n|(?:\s*[\/｜|—–]\s*)/);
+    const kept = [];
+    for (const seg of segments) {
+      const trimmedSeg = seg.trim();
+      if (!trimmedSeg) continue;
+      if (!kanaRe.test(trimmedSeg)) {
+        kept.push(trimmedSeg);
+        continue;
+      }
+      const sentences = trimmedSeg.match(/[^。！？.!?]+[。！？.!?]?/g) || [trimmedSeg];
+      for (const s of sentences) {
+        const st = s.trim();
+        if (st && !kanaRe.test(st)) kept.push(st);
+      }
+    }
+
+    const joined = kept.join(targetLocale.startsWith('zh') ? '' : ' ').replace(/\s+/g, ' ').trim();
+    return joined || orig;
+  }
+
   function pickStableVoice(targetLocale) {
     const voices = loadTtsVoices();
     if (!voices.length) return null;
     const norm = (s) => String(s || '').replace(/_/g, '-').toLowerCase();
     const target = norm(targetLocale);
     const prefix = target.split('-')[0];
+    const isPrefixMatch = (v) => {
+      const vl = norm(v.lang);
+      return vl === prefix || vl.startsWith(prefix + '-');
+    };
 
     // 1. ローカル音声 (localService === true) の完全一致を最優先
     const exactLocal = voices.find(v => v.localService && norm(v.lang) === target);
     if (exactLocal) return exactLocal;
 
-    // 2. ローカル音声の言語プレフィックス一致
-    const prefixLocal = voices.find(v => v.localService && norm(v.lang).startsWith(prefix + '-'));
+    // 2. ネットワーク音声含む完全一致（Android ChromeのGoogle中国語音声など）
+    const exactAny = voices.find(v => norm(v.lang) === target);
+    if (exactAny) return exactAny;
+
+    // 3. ローカル音声の言語プレフィックス一致
+    const prefixLocal = voices.find(v => v.localService && isPrefixMatch(v));
     if (prefixLocal) return prefixLocal;
 
-    // 3. ローカル音声が見つからない場合は voice を強制指定せず端末既定 (u.lang のみ) に任せる
+    // 4. ネットワーク音声含む言語プレフィックス一致
+    const prefixAny = voices.find(v => isPrefixMatch(v));
+    if (prefixAny) return prefixAny;
+
+    // 5. 該当言語の音声がない場合は他言語のvoiceを絶対に割り当てず、null (u.lang のみ) にする
     return null;
   }
 
@@ -7695,8 +8091,8 @@ Rules:
     }
     if (!('speechSynthesis' in window)) { showToast('音声読み上げ非対応ブラウザです'); return; }
 
-    const map = { ja: 'ja-JP', en: 'en-US', 'en-US': 'en-US', 'en-GB': 'en-GB', zh: 'zh-CN', 'zh-TW': 'zh-TW' };
-    const targetLocale = map[langCode] || 'en-US';
+    const targetLocale = normalizeTtsLocale(langCode);
+    const spokenText = opts.rawText ? cleanText : stripJapaneseTranslationForTts(cleanText, targetLocale);
     const rate = Number(state.prefs.ttsRate || 1.0);
 
     const synth = window.speechSynthesis;
@@ -7709,12 +8105,12 @@ Rules:
 
     const runSpeak = (useVoice) => {
       if (mySeq !== ttsSpeakSeq) return;
-      const u = new SpeechSynthesisUtterance(cleanText);
+      const u = new SpeechSynthesisUtterance(spokenText);
       u.lang = targetLocale;
       u.rate = rate;
 
       const selectedVoice = useVoice ? pickStableVoice(targetLocale) : null;
-      if (selectedVoice) u.voice = selectedVoice;
+      u.voice = selectedVoice || null;
 
       ttsActiveUtterance = u;
 
@@ -7749,10 +8145,25 @@ Rules:
     };
 
     const delayMs = wasBusy ? 120 : 40;
-    ttsSpeakTimer = setTimeout(() => {
-      ttsSpeakTimer = null;
-      runSpeak(true);
-    }, delayMs);
+    const voicesNow = loadTtsVoices();
+    if (voicesNow.length === 0 && typeof synth.addEventListener === 'function') {
+      let launched = false;
+      const launchOnce = () => {
+        if (launched || mySeq !== ttsSpeakSeq) return;
+        launched = true;
+        try { synth.removeEventListener('voiceschanged', launchOnce); } catch {}
+        if (ttsSpeakTimer) { clearTimeout(ttsSpeakTimer); ttsSpeakTimer = null; }
+        loadTtsVoices();
+        runSpeak(true);
+      };
+      try { synth.addEventListener('voiceschanged', launchOnce); } catch {}
+      ttsSpeakTimer = setTimeout(launchOnce, Math.max(delayMs, 250));
+    } else {
+      ttsSpeakTimer = setTimeout(() => {
+        ttsSpeakTimer = null;
+        runSpeak(true);
+      }, delayMs);
+    }
   }
 
   // ===== XML Sanitization & Robust JSON Parser =====
@@ -7924,14 +8335,14 @@ Rules:
 
   // ===== Unified Single-Turn AI Helper (Gemini / DeepSeek / Qwen) =====
   async function callGemini(partsOrPrompt, expectJson = true, featureKey = null, systemInstructionText = null, opts = {}) {
-    const provider = getActiveProvider();
+    const provider = opts.forceProvider || getActiveProvider();
     const cfg = getProviderConfig(provider);
     const apiKey = getApiKey(provider);
     if (!apiKey) {
-      openSettings();
+      openSettings(provider);
       throw new Error(`先に設定画面から ${cfg.name} APIキー を登録してください。`);
     }
-    const model = getActiveModel(provider);
+    const model = opts.modelOverride || getActiveModel(provider);
     const isLongTask = featureKey === 'pdfDocx' || Array.isArray(partsOrPrompt) || (typeof partsOrPrompt === 'string' && partsOrPrompt.length > 4000);
     const timeoutMs = Number(opts.timeoutMs || (isLongTask ? 120000 : 60000));
 
@@ -10842,7 +11253,7 @@ ${targetText.slice(0, 2500)}
 
   function pickRecorderMimeType() {
     if (typeof MediaRecorder === 'undefined') return '';
-    const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'];
+    const candidates = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'];
     for (const m of candidates) {
       try { if (MediaRecorder.isTypeSupported(m)) return m; } catch {}
     }
@@ -13936,10 +14347,29 @@ ${baseText}
     });
   }
 
+  function syncDictExpandAllBtn(list) {
+    const btn = $('btnToggleDictExpandAll');
+    if (!btn) return;
+    const expandable = (list || []).filter(item =>
+      (item.note && String(item.note).trim()) || (item.example && String(item.example).trim())
+    );
+    if (expandable.length === 0) {
+      btn.textContent = '▾ すべて展開';
+      btn.disabled = true;
+      btn.style.opacity = '0.5';
+      return;
+    }
+    btn.disabled = false;
+    btn.style.opacity = '';
+    const allExpanded = expandable.every(item => state.dictExpandedIds.has(item.id));
+    btn.textContent = allExpanded ? '▴ すべて格納' : '▾ すべて展開';
+  }
+
   function renderDictionary() {
     refreshDictTagOptions();
     renderStudyStrip();
     const list = getFilteredDict();
+    syncDictExpandAllBtn(list);
     const container = $('dictList');
     container.innerHTML = '';
     if (list.length === 0) {
@@ -13949,8 +14379,13 @@ ${baseText}
     list.forEach(item => {
       const due = isDue(item);
       const showRead = !(item.lang === 'zh' && !showPinyinEnabled()) && item.reading;
+      const hasNote = Boolean(item.note && String(item.note).trim());
+      const hasExample = Boolean(item.example && String(item.example).trim());
+      const hasDetails = hasNote || hasExample;
+      const isExpanded = hasDetails && state.dictExpandedIds.has(item.id);
+
       const card = document.createElement('div');
-      card.className = `dict-card ${item.srsLevel >= 5 ? 'mastered' : (due ? 'due' : '')}`;
+      card.className = `dict-card ${item.srsLevel >= 5 ? 'mastered' : (due ? 'due' : '')}${hasDetails ? ' is-expandable' : ''}${isExpanded ? ' is-expanded' : ''}`;
       card.innerHTML = `
         <div style="display:flex; justify-content:space-between; align-items:center; gap:5px;">
           <div style="display:flex; gap:4px; align-items:center; flex-wrap:wrap;">
@@ -13968,27 +14403,75 @@ ${baseText}
         <div style="font-size:1.02rem; font-weight:800;">${escapeHtml(item.word)}</div>
         ${showRead ? `<div style="font-size:0.82rem; color:var(--primary); font-weight:600;">${escapeHtml(item.reading)}</div>` : ''}
         <div style="font-size:0.9rem; font-weight:600;">${escapeHtml(item.meaning)}</div>
-        ${item.note ? `<div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(item.note)}</div>` : ''}
-        ${item.example ? `<div class="vocab-example">${escapeHtml(item.example)}</div>` : ''}
         ${(item.tags && item.tags.length > 0) ? `<div class="dict-tags-row">${item.tags.map(t => `<span class="dict-tag-chip" data-tag="${escapeHtml(t)}">#${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+        ${hasDetails ? `<div class="dict-card-toggle" aria-expanded="${isExpanded ? 'true' : 'false'}">${isExpanded ? '閉じる ▴' : '詳細を見る ▾'}</div>` : ''}
+        ${hasDetails ? `<div class="dict-card-details">
+          ${hasNote ? `<div style="font-size:0.8rem; color:var(--text-muted);">${escapeHtml(item.note)}</div>` : ''}
+          ${hasExample ? `<div class="dict-example-row">
+            <div class="vocab-example">${escapeHtml(item.example)}</div>
+            <button class="mini-btn btn-d-ex-speak" title="例文を読み上げ">🔊</button>
+          </div>` : ''}
+        </div>` : ''}
       `;
-      card.querySelector('.btn-d-edict').addEventListener('click', () => jumpToEdict(item.word));
-      card.querySelector('.btn-d-edit').addEventListener('click', () => openManualDictModal(item));
-      card.querySelector('.btn-d-speak').addEventListener('click', () => speakText(item.word, item.lang));
+
+      if (hasDetails) {
+        card.addEventListener('click', () => {
+          const nextExpanded = !state.dictExpandedIds.has(item.id);
+          if (nextExpanded) state.dictExpandedIds.add(item.id);
+          else state.dictExpandedIds.delete(item.id);
+          card.classList.toggle('is-expanded', nextExpanded);
+          const toggleEl = card.querySelector('.dict-card-toggle');
+          if (toggleEl) {
+            toggleEl.textContent = nextExpanded ? '閉じる ▴' : '詳細を見る ▾';
+            toggleEl.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+          }
+          syncDictExpandAllBtn(getFilteredDict());
+        });
+      }
+
+      card.querySelector('.btn-d-edict').addEventListener('click', (e) => { e.stopPropagation(); jumpToEdict(item.word); });
+      card.querySelector('.btn-d-edit').addEventListener('click', (e) => { e.stopPropagation(); openManualDictModal(item); });
+      card.querySelector('.btn-d-speak').addEventListener('click', (e) => { e.stopPropagation(); speakText(item.word, item.lang); });
+      const exSpeakBtn = card.querySelector('.btn-d-ex-speak');
+      if (exSpeakBtn) {
+        exSpeakBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakText(item.example, item.lang);
+        });
+      }
       card.querySelectorAll('.dict-tag-chip').forEach(chip => {
-        chip.addEventListener('click', () => {
+        chip.addEventListener('click', (e) => {
+          e.stopPropagation();
           state.dictTagFilter = chip.dataset.tag;
           $('dictTagFilter').value = chip.dataset.tag;
           renderDictionary();
         });
       });
-      card.querySelector('.btn-d-del').addEventListener('click', async () => {
+      card.querySelector('.btn-d-del').addEventListener('click', async (e) => {
+        e.stopPropagation();
         if (!(await lfConfirm(`「${item.word}」を削除しますか？`))) return;
+        state.dictExpandedIds.delete(item.id);
         state.dictionary = state.dictionary.filter(d => d.id !== item.id);
         saveDictionary({ deletedIds: [item.id] });
         renderDictionary();
       });
       container.appendChild(card);
+    });
+  }
+
+  if ($('btnToggleDictExpandAll')) {
+    $('btnToggleDictExpandAll').addEventListener('click', () => {
+      const list = getFilteredDict();
+      const expandable = list.filter(item =>
+        (item.note && String(item.note).trim()) || (item.example && String(item.example).trim())
+      );
+      if (expandable.length === 0) return;
+      const allExpanded = expandable.every(item => state.dictExpandedIds.has(item.id));
+      expandable.forEach(item => {
+        if (allExpanded) state.dictExpandedIds.delete(item.id);
+        else state.dictExpandedIds.add(item.id);
+      });
+      renderDictionary();
     });
   }
 
@@ -16835,7 +17318,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
   function cleanupOnPageExit() {
     abortAllPendingRequests();
     stopShadowing(true);
-    if (activeRec) { try { activeRec.stop(); } catch {} activeRec = null; }
+    stopVoiceInput(true);
   }
   window.addEventListener('pagehide', cleanupOnPageExit);
   window.addEventListener('beforeunload', cleanupOnPageExit);
