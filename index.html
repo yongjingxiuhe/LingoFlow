@@ -5613,7 +5613,7 @@
       <div class="settings-advanced-body">
         <div class="form-group">
           <label for="relayUrlInput">リレーサーバーURL（空欄時は既定URLを使用）</label>
-          <input type="url" id="relayUrlInput" placeholder="https://lingoflow-relay.YOUR_SUBDOMAIN.workers.dev" autocomplete="off">
+          <input type="url" id="relayUrlInput" placeholder="https://lingoflow-relay.yongjingxiuhe.workers.dev" autocomplete="off">
           <div class="help-text">※末尾スラッシュは自動正規化され、DeepSeek/Qwen の固定パスのみへ送信します。</div>
         </div>
         <div class="form-group" style="margin-bottom:0;">
@@ -5853,7 +5853,7 @@
 (() => {
   // ===== Relay & Multi-Provider Config =====
   // オーナー設定：デプロイ後にここを自身の Cloudflare Workers リレーURLへ差し替えてください
-  const DEFAULT_RELAY_URL = "https://lingoflow-relay.YOUR_SUBDOMAIN.workers.dev";
+  const DEFAULT_RELAY_URL = "https://lingoflow-relay.yongjingxiuhe.workers.dev";
   const RELAY_MAX_BODY_BYTES = 2 * 1024 * 1024; // 2MB 上限
 
   // ===== Storage Keys =====
