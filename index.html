@@ -7686,7 +7686,7 @@ Rules:
       state.usage.today = { reqs: 0, inTok: 0, outTok: 0 };
     }
     const inTok = Number(usageMeta?.promptTokenCount || 0);
-    const outTok = Number(usageMeta?.candidatesTokenCount || 0);
+    const outTok = getEffectiveOutTokens(usageMeta);
 
     state.usage.today.reqs += 1;
     state.usage.today.inTok += inTok;
@@ -8513,6 +8513,36 @@ Rules:
     return String(partsOrPrompt || '');
   }
 
+  function getEffectiveOutTokens(usageMeta) {
+    if (!usageMeta) return 0;
+    const cand = Number(usageMeta.candidatesTokenCount || 0);
+    const thoughts = Number(usageMeta.thoughtsTokenCount || 0);
+    return usageMeta.thoughtsIncludedInCandidates ? cand : (cand + thoughts);
+  }
+
+  function formatOutTokenLabel(usageMeta) {
+    if (!usageMeta) return '0';
+    const out = getEffectiveOutTokens(usageMeta);
+    const thoughts = Number(usageMeta.thoughtsTokenCount || 0);
+    return thoughts > 0 ? `${fmtNum(out)} (思考 ${fmtNum(thoughts)})` : fmtNum(out);
+  }
+
+  function buildGeminiThinkingConfig(model, opts = {}) {
+    if (opts.disableThinking === false || opts.thinkingConfig === null) return null;
+    if (opts.thinkingConfig && typeof opts.thinkingConfig === 'object') return opts.thinkingConfig;
+    const m = String(model || '').toLowerCase();
+    if (/gemini-2\.5/.test(m)) {
+      return { thinkingBudget: 0 };
+    }
+    if (/(?:gemini-4-neon|gemini-4-carbon|gemini-4-hydrogen|gemini-4-argon|gemini-3(?:\.\d+)?-pro)/.test(m)) {
+      return { thinkingLevel: 'LOW' };
+    }
+    if (/(?:gemini-helium|gemini-3|gemini-4)/.test(m)) {
+      return { thinkingLevel: 'MINIMAL' };
+    }
+    return null;
+  }
+
   async function callOpenAICompatibleRelay({
     provider,
     model,
@@ -8550,9 +8580,11 @@ Rules:
     if (!/reasoner/i.test(String(model || ''))) {
       payload.temperature = temperature;
     }
-    // Suppress Qwen3.x / Qwen4 default internal thinking tokens for fast structured responses
+    // Suppress default internal thinking tokens for fast structured responses (Qwen & DeepSeek)
     if (provider === 'qwen' && disableThinking && !/(?:thinking|qwq)/i.test(String(model || ''))) {
       payload.enable_thinking = false;
+    } else if (provider === 'deepseek' && disableThinking && !/reasoner/i.test(String(model || ''))) {
+      payload.thinking = { type: 'disabled' };
     }
 
     async function sendRelayRequest(reqPayload) {
@@ -8595,10 +8627,11 @@ Rules:
     }
 
     let { res, data } = await sendRelayRequest(payload);
-    // Safe fallback: if a Qwen model rejects enable_thinking with HTTP 400, retry once without it
-    if (!res.ok && res.status === 400 && payload.enable_thinking === false) {
+    // Safe fallback: if a model rejects thinking-control params with HTTP 400, retry once without them
+    if (!res.ok && res.status === 400 && (payload.enable_thinking === false || payload.thinking)) {
       const fallbackPayload = { ...payload };
       delete fallbackPayload.enable_thinking;
+      delete fallbackPayload.thinking;
       ({ res, data } = await sendRelayRequest(fallbackPayload));
     }
 
@@ -8632,7 +8665,9 @@ Rules:
     const rawText = choice?.message?.content ?? '';
     const usage = data?.usage ? {
       promptTokenCount: Number(data.usage.prompt_tokens || 0),
-      candidatesTokenCount: Number(data.usage.completion_tokens || 0)
+      candidatesTokenCount: Number(data.usage.completion_tokens || 0),
+      thoughtsTokenCount: Number(data.usage.completion_tokens_details?.reasoning_tokens || 0),
+      thoughtsIncludedInCandidates: true
     } : null;
     if (featureKey) recordUsage(featureKey, usage);
 
@@ -8682,41 +8717,56 @@ Rules:
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
     const parts = Array.isArray(partsOrPrompt) ? partsOrPrompt : [{ text: partsOrPrompt }];
+    const thinkingConfig = buildGeminiThinkingConfig(model, opts);
     const body = {
       ...(systemInstructionText ? { systemInstruction: { parts: [{ text: systemInstructionText }] } } : {}),
       contents: [{ role: 'user', parts }],
       safetySettings: GEMINI_SAFETY_SETTINGS,
       generationConfig: {
         temperature: 0.2,
-        ...(expectJson ? { responseMimeType: 'application/json' } : {})
+        ...(expectJson ? { responseMimeType: 'application/json' } : {}),
+        ...(thinkingConfig ? { thinkingConfig } : {})
       }
     };
 
-    const { controller, cleanup } = createManagedAbort(timeoutMs);
-    let res;
-    try {
-      res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(body),
-        signal: controller.signal
-      });
-    } catch (err) {
-      cleanup();
-      if (err && err.name === 'AbortError') {
-        if (controller._abortReason === 'timeout') {
-          throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
+    async function sendGeminiRequest(reqBody) {
+      const { controller, cleanup } = createManagedAbort(timeoutMs);
+      let resp;
+      try {
+        resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify(reqBody),
+          signal: controller.signal
+        });
+      } catch (err) {
+        cleanup();
+        if (err && err.name === 'AbortError') {
+          if (controller._abortReason === 'timeout') {
+            throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
+          }
+          throw new Error('処理を中止しました。');
         }
-        throw new Error('処理を中止しました。');
+        throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
       }
-      throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
+      let respData;
+      try {
+        respData = await resp.json().catch(() => ({}));
+      } finally {
+        cleanup();
+      }
+      return { res: resp, data: respData };
     }
 
-    let data;
-    try {
-      data = await res.json().catch(() => ({}));
-    } finally {
-      cleanup();
+    let { res, data } = await sendGeminiRequest(body);
+    // Safe fallback: if a Gemini model rejects thinkingConfig with HTTP 400, retry once without it
+    if (!res.ok && res.status === 400 && body.generationConfig?.thinkingConfig) {
+      const fallbackBody = {
+        ...body,
+        generationConfig: { ...body.generationConfig }
+      };
+      delete fallbackBody.generationConfig.thinkingConfig;
+      ({ res, data } = await sendGeminiRequest(fallbackBody));
     }
 
     if (!res.ok) {
@@ -8745,7 +8795,14 @@ Rules:
       }
       showToast(`⚠️ 応答の一部が制限された可能性があります (${finishReason || blockReason})`);
     }
-    const usage = data?.usageMetadata || null;
+    const rawUsage = data?.usageMetadata || null;
+    const usage = rawUsage ? {
+      ...rawUsage,
+      promptTokenCount: Number(rawUsage.promptTokenCount || 0),
+      candidatesTokenCount: Number(rawUsage.candidatesTokenCount || 0),
+      thoughtsTokenCount: Number(rawUsage.thoughtsTokenCount || 0),
+      thoughtsIncludedInCandidates: false
+    } : null;
     if (featureKey) recordUsage(featureKey, usage);
 
     if (!expectJson) return { text: rawText, usage };
@@ -8796,38 +8853,54 @@ Rules:
       parts: [{ text: m.text }]
     }));
 
+    const thinkingConfig = buildGeminiThinkingConfig(model, opts);
     const body = {
       systemInstruction: { parts: [{ text: systemText }] },
       contents,
       safetySettings: GEMINI_SAFETY_SETTINGS,
-      generationConfig: { temperature: 0.35 }
+      generationConfig: {
+        temperature: 0.35,
+        ...(thinkingConfig ? { thinkingConfig } : {})
+      }
     };
 
-    const { controller, cleanup } = createManagedAbort(timeoutMs);
-    let res;
-    try {
-      res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
-        body: JSON.stringify(body),
-        signal: controller.signal
-      });
-    } catch (err) {
-      cleanup();
-      if (err && err.name === 'AbortError') {
-        if (controller._abortReason === 'timeout') {
-          throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
+    async function sendGeminiChatRequest(reqBody) {
+      const { controller, cleanup } = createManagedAbort(timeoutMs);
+      let resp;
+      try {
+        resp = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+          body: JSON.stringify(reqBody),
+          signal: controller.signal
+        });
+      } catch (err) {
+        cleanup();
+        if (err && err.name === 'AbortError') {
+          if (controller._abortReason === 'timeout') {
+            throw new Error(`通信がタイムアウトしました（${Math.round(timeoutMs / 1000)}秒）。ネットワーク状況を確認して再試行してください。`);
+          }
+          throw new Error('処理を中止しました。');
         }
-        throw new Error('処理を中止しました。');
+        throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
       }
-      throw new Error(`通信エラー: ${err?.message || 'ネットワーク接続を確認してください。'}`);
+      let respData;
+      try {
+        respData = await resp.json().catch(() => ({}));
+      } finally {
+        cleanup();
+      }
+      return { res: resp, data: respData };
     }
 
-    let data;
-    try {
-      data = await res.json().catch(() => ({}));
-    } finally {
-      cleanup();
+    let { res, data } = await sendGeminiChatRequest(body);
+    if (!res.ok && res.status === 400 && body.generationConfig?.thinkingConfig) {
+      const fallbackBody = {
+        ...body,
+        generationConfig: { ...body.generationConfig }
+      };
+      delete fallbackBody.generationConfig.thinkingConfig;
+      ({ res, data } = await sendGeminiChatRequest(fallbackBody));
     }
 
     if (!res.ok) {
@@ -8855,7 +8928,14 @@ Rules:
         throw new Error(`Geminiの安全フィルタにより回答が制限されました (${finishReason || blockReason})。`);
       }
     }
-    const usage = data?.usageMetadata || null;
+    const rawUsage = data?.usageMetadata || null;
+    const usage = rawUsage ? {
+      ...rawUsage,
+      promptTokenCount: Number(rawUsage.promptTokenCount || 0),
+      candidatesTokenCount: Number(rawUsage.candidatesTokenCount || 0),
+      thoughtsTokenCount: Number(rawUsage.thoughtsTokenCount || 0),
+      thoughtsIncludedInCandidates: false
+    } : null;
     if (featureKey) recordUsage(featureKey, usage);
     return { text: rawText, usage };
   }
@@ -9189,7 +9269,7 @@ ${targetForceRule}${glossaryRule}${extraForceRule}${retryNote}
       const { json, usage } = await callGemini(userPrompt, true, 'translate', systemInstruction);
       if (usage) {
         totalIn += Number(usage.promptTokenCount || 0);
-        totalOut += Number(usage.candidatesTokenCount || 0);
+        totalOut += getEffectiveOutTokens(usage);
       }
       (json.items || []).forEach(it => {
         const idNum = Number(it.id);
@@ -10219,7 +10299,7 @@ ${zhRule}${glossaryRule}${extraNote}
       const { json, usage } = await callGemini(parts, true, 'pdfDocx', systemInstruction);
       if (usage) {
         totalIn += Number(usage.promptTokenCount || 0);
-        totalOut += Number(usage.candidatesTokenCount || 0);
+        totalOut += getEffectiveOutTokens(usage);
       }
       if (i === 0) {
         mergedDoc.detectedLang = json.detectedLang || (state.srcLang === 'auto' ? 'en' : state.srcLang);
@@ -10562,7 +10642,7 @@ ${zhRule}${glossaryRule}${extraNote}
         renderTranslationResult();
         recordCompareSnapshot(state.lastResult);
         addHistory(state.lastResult);
-        if (usage) $('tokenInfo').textContent = `プロンプト翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+        if (usage) $('tokenInfo').textContent = `プロンプト翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
         return;
       }
 
@@ -10645,7 +10725,7 @@ ${TRANSLATION_GUARDRAIL_RULES}
       renderTranslationResult();
       recordCompareSnapshot(state.lastResult);
       addHistory(state.lastResult);
-      if (usage) $('tokenInfo').textContent = `翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('tokenInfo').textContent = `翻訳: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -10794,7 +10874,7 @@ ${pinRule}
     try {
       const { json, usage } = await callGemini(prompt, true, 'analyze');
       renderAnalysis(json);
-      if (usage) $('tokenInfo').textContent = `解説: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('tokenInfo').textContent = `解説: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -11030,7 +11110,7 @@ ${targetText.slice(0, 2500)}
       if (chunks.length === 0) throw new Error('チャンク分割データを取得できませんでした');
       state.lastSlashData = { lang: json.lang || targetLang, chunks };
       renderSlashReading(state.lastSlashData);
-      if (usage) $('tokenInfo').textContent = `スラッシュ読解: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('tokenInfo').textContent = `スラッシュ読解: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -12494,7 +12574,7 @@ ${pinRule}
       if (pushHistory) pushEdictNav(entry.query);
       else updateEdictNavBar();
       renderCompareResult(json, getEdictGroupLookupCount(getEdictGroupKey(entry)), entry);
-      if (usage) $('edictTokenInfo').textContent = `2語比較: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('edictTokenInfo').textContent = `2語比較: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -12738,7 +12818,7 @@ ${pinRule}
       entry.ts = Date.now();
       saveEdictCache();
       renderEdictJaZhView(entry);
-      if (usage) $('edictTokenInfo').textContent = `日中: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('edictTokenInfo').textContent = `日中: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
       showToast(`🇨🇳「${query}」の日中辞典データを保存しました`);
     } catch (err) {
       $('edJaZhMainBody').innerHTML = `<div class="empty-state">日中辞典の取得に失敗しました: ${escapeHtml(err.message)}<br><button class="btn-primary" id="btnRetryJaZh" style="margin-top:10px;">再試行する</button></div>`;
@@ -13188,7 +13268,7 @@ ${pinRule}
       } else {
         if (json.lang === 'ja') state.edictJaMode = 'ja-en';
         renderEdictResult(json, groupCnt, entry);
-        if (usage) $('edictTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+        if (usage) $('edictTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
       }
       if (!skipCountIncrement) checkAutoAddEdict(entry);
     } catch (err) {
@@ -13489,7 +13569,7 @@ Return ONLY valid JSON in this exact structure:
       entry.monoModel = activeModel;
       saveEdictCache();
       renderEdictMonoPanel();
-      if (usage) $('edictTokenInfo').textContent = `${isZh ? '中中' : '英英'}: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('edictTokenInfo').textContent = `${isZh ? '中中' : '英英'}: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
       showToast(isZh ? '✅ 中中定義を取得・キャッシュしました' : '✅ 英英定義（Collins & Longman）を取得・キャッシュしました');
     } catch (err) {
       renderEdictMonoPanel();
@@ -14440,7 +14520,7 @@ ${corrText}
       renderCorrStep2Result(json);
       switchCorrSubtab('syntax');
       if (usage) {
-        $('corrTokenInfo').textContent = `Step2: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+        $('corrTokenInfo').textContent = `Step2: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
       }
       showToast('✅ 構文解析＆文法詳細を生成しました');
     } catch (err) {
@@ -14684,7 +14764,7 @@ ${text}
       if ($('btnPronPracticeCorr')) $('btnPronPracticeCorr').disabled = false;
       if ($('corrQuickRewriteBar')) $('corrQuickRewriteBar').classList.add('show');
       saveCorrHistoryEntry(text, json, state.corrDetectedLang);
-      if (usage) $('corrTokenInfo').textContent = `Step1: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('corrTokenInfo').textContent = `Step1: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -14738,7 +14818,7 @@ ${baseText}
         if (json.note) state.lastCorr.jpMeaning = `${cfg.label}: ${json.note}`;
         state.corrFixStates = (state.lastCorr.fixes || []).map(() => true);
         renderCorrResultPane();
-        if (usage) $('corrTokenInfo').textContent = `調整(${cfg.label}): 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+        if (usage) $('corrTokenInfo').textContent = `調整(${cfg.label}): 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
         showToast(`✨ 「${cfg.label}」に調整しました`);
       } catch (err) {
         showToast(err.message || 'リライトに失敗しました');
@@ -15469,7 +15549,7 @@ ${wordsText}
 
     try {
       const { json, usage } = await callGemini(prompt, true, 'quiz');
-      if (usage) $('quizTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('quizTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
       state.quizQuestions = json.questions || [];
       state.quizIndex = 0; state.quizScore = 0;
       if (state.quizQuestions.length === 0) throw new Error('クイズを生成できませんでした');
@@ -15505,7 +15585,7 @@ ${wordsText}`;
 
     try {
       const { json, usage } = await callGemini(prompt, true, 'writingDrill');
-      if (usage) $('quizTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('quizTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
       state.writingItems = json.items || [];
       state.writingIndex = 0;
       state.writingPassed = 0;
@@ -15585,7 +15665,7 @@ ${wordsText}`;
   "comment": "良かった点と改善点の簡潔な日本語フィードバック（2〜3文）"
 }`;
         const { json, usage } = await callGemini(gPrompt, true, 'writingDrill');
-        if (usage) $('quizTokenInfo').textContent = `採点: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+        if (usage) $('quizTokenInfo').textContent = `採点: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
         const v = json.verdict || (json.score >= 80 ? 'pass' : (json.score >= 55 ? 'partial' : 'fail'));
         const vLabel = v === 'pass' ? '✅ 合格！' : (v === 'partial' ? '🟡 おしい！' : '❌ もう一度確認');
         if (v === 'pass') {
@@ -15984,7 +16064,7 @@ ${pairSample}
       state.extractedTerms = terms;
       renderTermExtractModal(terms);
       $('termExtractModal').classList.add('show');
-      if (usage) $('tokenInfo').textContent = `用語抽出: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $('tokenInfo').textContent = `用語抽出: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
     } catch (err) {
       showToast(err.message);
     } finally {
@@ -17382,7 +17462,7 @@ ${state.corrDetectedLang === 'ja' ? '日本語については基礎的な文法�
       list.push({ role: 'model', text: text || '回答を取得できませんでした。' });
       renderQaMessages(cfg.msgId, list);
       if (cfg.onSave) cfg.onSave();
-      if (usage) $(cfg.tokId).textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
+      if (usage) $(cfg.tokId).textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${formatOutTokenLabel(usage)}`;
     } catch (err) {
       list.pop();
       renderQaMessages(cfg.msgId, list);
