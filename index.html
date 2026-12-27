@@ -3208,6 +3208,67 @@
     flex-wrap: wrap;
     align-items: center;
   }
+  .edict-provider-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.68rem;
+    font-weight: 700;
+    line-height: 1.25;
+    padding: 2px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-alt);
+    color: var(--text-muted);
+    max-width: 100%;
+    min-width: 0;
+    vertical-align: middle;
+  }
+  .edict-provider-badge > span:last-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .edict-provider-badge .provider-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    background: var(--text-muted);
+  }
+  .edict-provider-badge[data-provider="gemini"] {
+    background: rgba(37, 99, 235, 0.08);
+    border-color: rgba(37, 99, 235, 0.25);
+    color: #1d4ed8;
+  }
+  .edict-provider-badge[data-provider="gemini"] .provider-pill-dot { background: #2563eb; }
+  .edict-provider-badge[data-provider="deepseek"] {
+    background: rgba(124, 58, 237, 0.08);
+    border-color: rgba(124, 58, 237, 0.25);
+    color: #6d28d9;
+  }
+  .edict-provider-badge[data-provider="deepseek"] .provider-pill-dot { background: #7c3aed; }
+  .edict-provider-badge[data-provider="qwen"] {
+    background: rgba(13, 148, 136, 0.09);
+    border-color: rgba(13, 148, 136, 0.28);
+    color: #0f766e;
+  }
+  .edict-provider-badge[data-provider="qwen"] .provider-pill-dot { background: #0d9488; }
+  [data-theme="dark"] .edict-provider-badge[data-provider="gemini"] { color: #93c5fd; border-color: rgba(147, 197, 253, 0.3); }
+  [data-theme="dark"] .edict-provider-badge[data-provider="deepseek"] { color: #c4b5fd; border-color: rgba(196, 181, 253, 0.3); }
+  [data-theme="dark"] .edict-provider-badge[data-provider="qwen"] { color: #5eead4; border-color: rgba(94, 234, 212, 0.3); }
+  .edict-chip-provider-dot {
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+    flex-shrink: 0;
+  }
+  .edict-chip-provider-dot[data-provider="gemini"] { background: #2563eb; }
+  .edict-chip-provider-dot[data-provider="deepseek"] { background: #7c3aed; }
+  .edict-chip-provider-dot[data-provider="qwen"] { background: #0d9488; }
 
   @media (max-width: 768px) {
     .edict-ja-mode-bar { padding: 7px 10px; gap: 6px; }
@@ -5626,6 +5687,7 @@
             <span class="lang-tag" id="edLangTag">EN</span>
             <span class="edict-headword" id="edHeadword">-</span>
             <span class="srs-tag" id="edLookupBadge">1回目</span>
+            <span class="edict-provider-badge" id="edProviderBadge" style="display:none;"><span class="provider-pill-dot"></span><span id="edProviderBadgeText"></span></span>
           </div>
           <div class="edict-phonetic" id="edPhonetic"></div>
           <div class="ed-syllables" id="edSyllables" style="display:none;"></div>
@@ -5768,6 +5830,7 @@
             <span class="lang-tag" id="cmpLangTag">EN</span>
             <span class="badge-level">⚖️ 2語徹底比較</span>
             <span class="srs-tag" id="cmpLookupBadge">1回目</span>
+            <span class="edict-provider-badge" id="cmpProviderBadge" style="display:none;"><span class="provider-pill-dot"></span><span id="cmpProviderBadgeText"></span></span>
           </div>
           <div class="compare-title-row">
             <button class="compare-word-btn word-a" id="cmpWordABtn" title="タップで辞書へジャンプ">-</button>
@@ -10984,15 +11047,61 @@ ${targetText.slice(0, 2500)}
     pop.classList.add('show');
   }
 
+  function getDictCacheScope(provider = getActiveProvider(), model = null) {
+    const p = (provider && PROVIDER_CONFIGS[provider]) ? provider : getActiveProvider();
+    const m = String(model || getActiveModel(p) || '').trim();
+    return { provider: p, model: m };
+  }
+
+  function buildEdictCacheKey(word, dictLangOrMode, provider, model) {
+    const normWord = String(word || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    const langPart = String(dictLangOrMode || 'auto').trim().toLowerCase();
+    const scope = getDictCacheScope(provider, model);
+    return `${normWord}|${langPart}|${scope.provider}|${scope.model}`;
+  }
+
+  function isMatchingEdictEntryProvider(entry, provider, model) {
+    if (!entry || !entry.provider || !entry.model) return false;
+    return entry.provider === provider && entry.model === model;
+  }
+
+  function formatProviderModelBadgeText(provider, model) {
+    if (!provider && !model) return '保存済キャッシュ';
+    const cfg = PROVIDER_CONFIGS[provider];
+    const pName = cfg ? cfg.name : String(provider || 'AI');
+    let mText = String(model || '').trim();
+    if (provider === 'gemini' && /^gemini-/i.test(mText)) {
+      mText = mText.replace(/^gemini-/i, '');
+    }
+    return mText ? `${pName} · ${mText}` : pName;
+  }
+
+  function updateEdictProviderBadge(badgeId, textId, provider, model) {
+    const badge = $(badgeId);
+    const textEl = $(textId);
+    if (!badge || !textEl) return;
+    const hasMeta = !!(provider || model);
+    const label = formatProviderModelBadgeText(provider, model);
+    badge.dataset.provider = hasMeta ? (provider || 'legacy') : 'legacy';
+    textEl.textContent = label;
+    badge.title = hasMeta
+      ? `生成AI: ${PROVIDER_CONFIGS[provider]?.name || provider} (${model || ''})`
+      : '以前のバージョンで保存されたキャッシュデータ';
+    badge.style.display = 'inline-flex';
+  }
+
   function findLocalQuickDictEntry(word) {
     const key = String(word || '').trim().toLowerCase();
     if (!key) return null;
+    const { provider, model } = getDictCacheScope();
+    const lang = guessShortLang(word);
+    const memKey = buildEdictCacheKey(word, lang, provider, model);
     // 1. My Dictionary match
     const dictHit = (state.dictionary || []).find(d => String(d.word || '').trim().toLowerCase() === key);
     if (dictHit) {
       return {
         word: dictHit.word,
-        lang: dictHit.lang || guessShortLang(dictHit.word),
+        lang: dictHit.lang || lang,
         pos: (dictHit.tags && dictHit.tags.length) ? dictHit.tags.slice(0, 2).join(', ') : '',
         reading: dictHit.reading || '',
         meaning: dictHit.meaning || '',
@@ -11003,33 +11112,38 @@ ${targetText.slice(0, 2500)}
         alreadyInDict: true
       };
     }
-    // 2. E-Dictionary cache match
+    // 2. E-Dictionary cache match (scoped to active provider + model)
     const edHit = (state.edictCache || []).find(c => {
       if (c.isCompare) return false;
+      if (!isMatchingEdictEntryProvider(c, provider, model)) return false;
+      const w0 = String(c.query || '').trim().toLowerCase();
       const w1 = String(c.word || '').trim().toLowerCase();
       const w2 = String(c.data?.headword || '').trim().toLowerCase();
-      return w1 === key || w2 === key;
+      return w0 === key || w1 === key || w2 === key;
     });
     if (edHit && edHit.data) {
       const d = edHit.data;
       const firstMean = Array.isArray(d.meanings) && d.meanings[0] ? d.meanings[0] : null;
       const firstEx = Array.isArray(d.examples) && d.examples[0] ? d.examples[0] : null;
       return {
-        word: d.headword || edHit.word,
-        lang: d.lang || guessShortLang(d.headword || edHit.word),
+        word: d.headword || edHit.query || edHit.word,
+        lang: d.lang || guessShortLang(d.headword || edHit.query || edHit.word),
         pos: firstMean?.pos || d.pos || '',
         reading: d.reading || d.phonetic || d.pinyin || '',
-        meaning: firstMean?.jp || d.coreMeaning || d.summary || '',
+        meaning: firstMean?.jp || d.shortMeaning || d.coreMeaning || d.summary || '',
         nuance: d.nuance || d.coreMeaning || '',
-        example: firstEx?.text || firstEx?.en || firstEx?.zh || '',
-        exampleJp: firstEx?.jp || '',
-        sourceBadge: '⚡ キャッシュ（0 tok）',
+        example: firstEx?.sentence || firstEx?.text || firstEx?.en || firstEx?.zh || '',
+        exampleJp: firstEx?.translation || firstEx?.jp || '',
+        sourceBadge: `⚡ ${formatProviderModelBadgeText(provider, model)}（0 tok）`,
         alreadyInDict: false
       };
     }
-    // 3. Session memory cache
-    if (quickDictMemCache.has(key)) {
-      return { ...quickDictMemCache.get(key), sourceBadge: '⚡ キャッシュ（0 tok）' };
+    // 3. Session memory cache (scoped to active provider + model)
+    if (quickDictMemCache.has(memKey)) {
+      return {
+        ...quickDictMemCache.get(memKey),
+        sourceBadge: `⚡ ${formatProviderModelBadgeText(provider, model)}（0 tok）`
+      };
     }
     return null;
   }
@@ -11117,6 +11231,8 @@ ${targetText.slice(0, 2500)}
   "example": "短い実用例文（1文）",
   "exampleJp": "例文の日本語訳"
 }`;
+    const { provider: activeProvider, model: activeModel } = getDictCacheScope();
+    const memKey = buildEdictCacheKey(word, lang, activeProvider, activeModel);
     try {
       const { json } = await callGemini(prompt, true, 'quickDict');
       if (mySeq !== miniDictReqSeq || !miniDictExpanded) return;
@@ -11129,9 +11245,11 @@ ${targetText.slice(0, 2500)}
         nuance: json.nuance || '',
         example: json.example || '',
         exampleJp: json.exampleJp || '',
-        sourceBadge: '✨ ミニ辞書'
+        provider: activeProvider,
+        model: activeModel,
+        sourceBadge: `✨ ${formatProviderModelBadgeText(activeProvider, activeModel)}`
       };
-      quickDictMemCache.set(word.toLowerCase(), entry);
+      quickDictMemCache.set(memKey, entry);
       renderMiniDictEntry(entry);
     } catch (err) {
       if (mySeq !== miniDictReqSeq || !miniDictExpanded) return;
@@ -11793,7 +11911,11 @@ ${pronState.text}
       const hasMono = !!entry.monolingual;
       const hasJaZh = !!entry.jaZhData;
       const cmpIcon = entry.isCompare ? '⚖️' : '';
-      chip.innerHTML = `${entry.pinned ? '📌' : ''}${cmpIcon}${escapeHtml(entry.query)}${hasJaZh ? ' 🇨🇳' : ''}${hasMono ? ' 🌐' : ''}${hasQa ? ' 💬' : ''} <span class="chip-cnt">${entry.lookupCount || 1}</span>${state.edictChipManage ? '<span class="edict-chip-del" title="履歴から削除">×</span>' : ''}`;
+      const pDot = entry.provider ? `<span class="edict-chip-provider-dot" data-provider="${escapeHtml(entry.provider)}"></span>` : '';
+      chip.title = entry.provider
+        ? `${entry.query}（${formatProviderModelBadgeText(entry.provider, entry.model)}）`
+        : `${entry.query}（保存済キャッシュ）`;
+      chip.innerHTML = `${pDot}${entry.pinned ? '📌' : ''}${cmpIcon}${escapeHtml(entry.query)}${hasJaZh ? ' 🇨🇳' : ''}${hasMono ? ' 🌐' : ''}${hasQa ? ' 💬' : ''} <span class="chip-cnt">${entry.lookupCount || 1}</span>${state.edictChipManage ? '<span class="edict-chip-del" title="履歴から削除">×</span>' : ''}`;
       chip.addEventListener('click', () => {
         if (state.edictChipManage) {
           state.edictCache = state.edictCache.filter(x => x !== entry);
@@ -11803,7 +11925,7 @@ ${pronState.text}
         }
         $('edictInput').value = entry.query;
         const preferJaZh = state.edictChipFilter === 'jazh' && !!entry.jaZhData;
-        runEdictSearch(entry.query, { forceJaMode: preferJaZh ? 'ja-zh' : null });
+        runEdictSearch(entry.query, { forceJaMode: preferJaZh ? 'ja-zh' : null, restoreEntry: entry });
       });
       area.appendChild(chip);
     });
@@ -11864,14 +11986,25 @@ ${pronState.text}
   }
 
   async function runCompareSearch(wordA, wordB, opts = {}) {
-    const { pushHistory = true, forceRefresh = false } = opts;
+    const { pushHistory = true, forceRefresh = false, restoreEntry = null } = opts;
     const normQuery = `${wordA} vs ${wordB}`;
     const revQuery = `${wordB} vs ${wordA}`;
+    const { provider: activeProvider, model: activeModel } = getDictCacheScope();
+    const isZhGuess = /[\u4e00-\u9fff]/.test(wordA + wordB) && !/[\u3040-\u30ff]/.test(wordA + wordB);
+    const cmpLangGuess = isZhGuess ? 'zh' : 'en';
+    const cmpCacheKey = buildEdictCacheKey(normQuery, `cmp-${cmpLangGuess}`, activeProvider, activeModel);
+    const cmpRevCacheKey = buildEdictCacheKey(revQuery, `cmp-${cmpLangGuess}`, activeProvider, activeModel);
 
     if (!forceRefresh) {
-      const cached = state.edictCache.find(x =>
-        x.isCompare && (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase())
-      );
+      const cached = (restoreEntry && restoreEntry.isCompare)
+        ? restoreEntry
+        : state.edictCache.find(x =>
+            x.isCompare && (
+              x.cacheKey === cmpCacheKey || x.cacheKey === cmpRevCacheKey ||
+              (isMatchingEdictEntryProvider(x, activeProvider, activeModel) &&
+                (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase()))
+            )
+          );
       if (cached) {
         cached.lookupCount = (cached.lookupCount || 1) + 1;
         cached.ts = Date.now();
@@ -11879,8 +12012,8 @@ ${pronState.text}
         state.currentEdict = cached;
         if (pushHistory) pushEdictNav(cached.query);
         else updateEdictNavBar();
-        renderCompareResult(cached.data, cached.lookupCount);
-        $('edictTokenInfo').textContent = '比較キャッシュ (0 tok)';
+        renderCompareResult(cached.data, cached.lookupCount, cached);
+        $('edictTokenInfo').textContent = `比較キャッシュ (${formatProviderModelBadgeText(cached.provider, cached.model)} / 0 tok)`;
         return;
       }
     }
@@ -11937,11 +12070,22 @@ ${pinRule}
 
     try {
       const { json, usage } = await callGemini(prompt, true, 'edictCompare');
-      const existing = state.edictCache.find(x =>
-        x.isCompare && (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase())
-      );
+      const finalLang = json.lang || cmpLangGuess;
+      const finalQuery = `${json.wordA || wordA} vs ${json.wordB || wordB}`;
+      const finalCacheKey = buildEdictCacheKey(finalQuery, `cmp-${finalLang}`, activeProvider, activeModel);
+      const matchSameCompare = (x) =>
+        x.isCompare && (
+          x.cacheKey === finalCacheKey || x.cacheKey === cmpCacheKey || x.cacheKey === cmpRevCacheKey ||
+          (isMatchingEdictEntryProvider(x, activeProvider, activeModel) &&
+            (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase()))
+        );
+      const existing = state.edictCache.find(matchSameCompare);
       const entry = {
-        query: `${json.wordA || wordA} vs ${json.wordB || wordB}`,
+        query: finalQuery,
+        cacheKey: finalCacheKey,
+        dictLang: `cmp-${finalLang}`,
+        provider: activeProvider,
+        model: activeModel,
         isCompare: true,
         data: json,
         monolingual: null,
@@ -11950,15 +12094,13 @@ ${pinRule}
         qaHistory: existing && Array.isArray(existing.qaHistory) ? existing.qaHistory : [],
         ts: Date.now()
       };
-      state.edictCache = state.edictCache.filter(x =>
-        !(x.isCompare && (x.query.toLowerCase() === normQuery.toLowerCase() || x.query.toLowerCase() === revQuery.toLowerCase()))
-      );
+      state.edictCache = state.edictCache.filter(x => !matchSameCompare(x));
       state.edictCache.unshift(entry);
       saveEdictCache();
       state.currentEdict = entry;
       if (pushHistory) pushEdictNav(entry.query);
       else updateEdictNavBar();
-      renderCompareResult(json, entry.lookupCount);
+      renderCompareResult(json, entry.lookupCount, entry);
       if (usage) $('edictTokenInfo').textContent = `2語比較: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
     } catch (err) {
       showToast(err.message);
@@ -11968,7 +12110,7 @@ ${pinRule}
     }
   }
 
-  function renderCompareResult(d, lookupCount = 1) {
+  function renderCompareResult(d, lookupCount = 1, entryMeta = state.currentEdict) {
     $('edictEmpty').style.display = 'none';
     $('edictCard').classList.remove('show');
     $('edictCompareCard').classList.add('show');
@@ -11980,6 +12122,7 @@ ${pinRule}
     const wB = d.wordB || '';
     $('cmpLangTag').textContent = lang.toUpperCase();
     $('cmpLookupBadge').textContent = `${lookupCount}回目`;
+    updateEdictProviderBadge('cmpProviderBadge', 'cmpProviderBadgeText', entryMeta?.provider, entryMeta?.model);
     $('cmpWordABtn').textContent = `📖 ${fmt(wA)}`;
     $('cmpWordBBtn').textContent = `📖 ${fmt(wB)}`;
     $('cmpWordABtn').onclick = () => jumpToEdict(wA);
@@ -12111,11 +12254,14 @@ ${pinRule}
     }
   }
 
-  async function runEdictJaZhFetch(entry, forceRefresh = false) {
+  async function runEdictJaZhFetch(entry, forceRefresh = false, opts = {}) {
     if (!entry) return;
-    if (entry.jaZhData && !forceRefresh) {
+    const { allowAnyProvider = false } = opts;
+    const { provider: activeProvider, model: activeModel } = getDictCacheScope();
+    const jaZhMatchesActive = !!(entry.jaZhProvider === activeProvider && entry.jaZhModel === activeModel);
+    if (entry.jaZhData && !forceRefresh && (allowAnyProvider || jaZhMatchesActive)) {
       renderEdictJaZhView(entry);
-      $('edictTokenInfo').textContent = '日中キャッシュ (0 tok)';
+      $('edictTokenInfo').textContent = `日中キャッシュ (${formatProviderModelBadgeText(entry.jaZhProvider || entry.provider, entry.jaZhModel || entry.model)} / 0 tok)`;
       return;
     }
 
@@ -12192,6 +12338,8 @@ ${pinRule}
     try {
       const { json, usage } = await callGemini(prompt, true, 'edictJaZh');
       entry.jaZhData = json;
+      entry.jaZhProvider = activeProvider;
+      entry.jaZhModel = activeModel;
       entry.ts = Date.now();
       saveEdictCache();
       renderEdictJaZhView(entry);
@@ -12225,6 +12373,7 @@ ${pinRule}
     $('edLangTag').textContent = '日→中';
     $('edHeadword').textContent = `${fmt(primaryZh)}  ← ${jz.jaWord || entry.query}`;
     $('edLookupBadge').textContent = `${entry.lookupCount || 1}回目`;
+    updateEdictProviderBadge('edProviderBadge', 'edProviderBadgeText', entry.jaZhProvider || entry.provider, entry.jaZhModel || entry.model);
 
     if (showPin && jz.primaryPinyin) {
       $('edPhonetic').textContent = jz.primaryPinyin;
@@ -12492,7 +12641,7 @@ ${pinRule}
   $('btnJaModeZh').addEventListener('click', () => switchEdictJaMode('ja-zh'));
 
   async function runEdictSearch(forceWord, opts = {}) {
-    const { pushHistory = true, forceJaMode = null } = opts;
+    const { pushHistory = true, forceJaMode = null, restoreEntry = null } = opts;
     const query = (typeof forceWord === 'string' ? forceWord : $('edictInput').value).trim();
     if (!query) { showToast('調べる単語・フレーズを入力してください'); return; }
 
@@ -12501,12 +12650,23 @@ ${pinRule}
     // Detect "A vs B" comparison query
     const cmp = parseCompareQuery(query);
     if (cmp) {
-      await runCompareSearch(cmp.wordA, cmp.wordB, { pushHistory });
+      await runCompareSearch(cmp.wordA, cmp.wordB, { pushHistory, restoreEntry });
       return;
     }
 
     const qLower = query.toLowerCase();
-    const cached = state.edictCache.find(x => !x.isCompare && (x.query || '').trim().toLowerCase() === qLower);
+    const { provider: activeProvider, model: activeModel } = getDictCacheScope();
+    const dictLangGuess = guessShortLang(query);
+    const cacheKey = buildEdictCacheKey(query, dictLangGuess, activeProvider, activeModel);
+
+    const cached = (restoreEntry && !restoreEntry.isCompare)
+      ? restoreEntry
+      : state.edictCache.find(x =>
+          !x.isCompare && (
+            x.cacheKey === cacheKey ||
+            ((x.query || '').trim().toLowerCase() === qLower && isMatchingEdictEntryProvider(x, activeProvider, activeModel))
+          )
+        );
     if (cached) {
       cached.lookupCount = (cached.lookupCount || 1) + 1;
       cached.ts = Date.now();
@@ -12518,16 +12678,16 @@ ${pinRule}
       const isJa = cached.data?.lang === 'ja' || !!cached.jaZhData;
       if (isJa && (forceJaMode === 'ja-zh' || (forceJaMode === null && state.edictJaMode === 'ja-zh'))) {
         state.edictJaMode = 'ja-zh';
-        if (cached.jaZhData) {
+        if (cached.jaZhData && (restoreEntry || (cached.jaZhProvider === activeProvider && cached.jaZhModel === activeModel))) {
           renderEdictJaZhView(cached);
-          $('edictTokenInfo').textContent = '日中キャッシュ (0 tok)';
+          $('edictTokenInfo').textContent = `日中キャッシュ (${formatProviderModelBadgeText(cached.jaZhProvider || cached.provider, cached.jaZhModel || cached.model)} / 0 tok)`;
         } else {
-          await runEdictJaZhFetch(cached, false);
+          await runEdictJaZhFetch(cached, false, { allowAnyProvider: !!restoreEntry });
         }
       } else {
         if (isJa) state.edictJaMode = 'ja-en';
-        renderEdictResult(cached.data, cached.lookupCount);
-        $('edictTokenInfo').textContent = 'キャッシュ (0 tok)';
+        renderEdictResult(cached.data, cached.lookupCount, cached);
+        $('edictTokenInfo').textContent = `キャッシュ (${formatProviderModelBadgeText(cached.provider, cached.model)} / 0 tok)`;
       }
       checkAutoAddEdict(cached);
       return;
@@ -12586,19 +12746,34 @@ ${pinRule}
 
     try {
       const { json, usage } = await callGemini(prompt, true, 'edict');
-      const prevEntry = state.edictCache.find(x => !x.isCompare && (x.query || '').trim().toLowerCase() === qLower);
+      const finalLang = json.lang || dictLangGuess;
+      const finalCacheKey = buildEdictCacheKey(query, finalLang, activeProvider, activeModel);
+      const matchSameScope = (x) =>
+        !x.isCompare && (
+          x.cacheKey === finalCacheKey || x.cacheKey === cacheKey ||
+          ((x.query || '').trim().toLowerCase() === qLower && isMatchingEdictEntryProvider(x, activeProvider, activeModel))
+        );
+      const prevEntry = state.edictCache.find(matchSameScope);
       const entry = {
         query,
+        cacheKey: finalCacheKey,
+        dictLang: finalLang,
+        provider: activeProvider,
+        model: activeModel,
         isCompare: false,
         data: json,
         jaZhData: prevEntry?.jaZhData || null,
+        jaZhProvider: prevEntry?.jaZhProvider || null,
+        jaZhModel: prevEntry?.jaZhModel || null,
         monolingual: prevEntry?.monolingual || null,
+        monoProvider: prevEntry?.monoProvider || null,
+        monoModel: prevEntry?.monoModel || null,
         pinned: prevEntry ? !!prevEntry.pinned : false,
         lookupCount: prevEntry ? (prevEntry.lookupCount || 1) + 1 : 1,
         qaHistory: Array.isArray(prevEntry?.qaHistory) ? prevEntry.qaHistory : [],
         ts: Date.now()
       };
-      state.edictCache = state.edictCache.filter(x => !( !x.isCompare && (x.query || '').trim().toLowerCase() === qLower ));
+      state.edictCache = state.edictCache.filter(x => !matchSameScope(x));
       state.edictCache.unshift(entry);
       saveEdictCache();
       state.currentEdict = entry;
@@ -12610,7 +12785,7 @@ ${pinRule}
         await runEdictJaZhFetch(entry, false);
       } else {
         if (json.lang === 'ja') state.edictJaMode = 'ja-en';
-        renderEdictResult(json, entry.lookupCount);
+        renderEdictResult(json, entry.lookupCount, entry);
         if (usage) $('edictTokenInfo').textContent = `入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
       }
       checkAutoAddEdict(entry);
@@ -12824,7 +12999,9 @@ ${pinRule}
     const entry = state.currentEdict;
     const d = entry?.data;
     if (!d) return;
-    if (entry.monolingual && !forceRefresh) {
+    const { provider: activeProvider, model: activeModel } = getDictCacheScope();
+    const monoMatchesActive = !!(entry.monoProvider === activeProvider && entry.monoModel === activeModel);
+    if (entry.monolingual && !forceRefresh && (!entry.monoProvider || monoMatchesActive)) {
       renderEdictMonoPanel();
       return;
     }
@@ -12906,6 +13083,8 @@ Return ONLY valid JSON in this exact structure:
     try {
       const { json, usage } = await callGemini(prompt, true, 'edictMono');
       entry.monolingual = json;
+      entry.monoProvider = activeProvider;
+      entry.monoModel = activeModel;
       saveEdictCache();
       renderEdictMonoPanel();
       if (usage) $('edictTokenInfo').textContent = `${isZh ? '中中' : '英英'}: 入 ${fmtNum(usage.promptTokenCount)} / 出 ${fmtNum(usage.candidatesTokenCount)}`;
@@ -12916,7 +13095,7 @@ Return ONLY valid JSON in this exact structure:
     }
   }
 
-  function renderEdictResult(d, lookupCount = 1) {
+  function renderEdictResult(d, lookupCount = 1, entryMeta = state.currentEdict) {
     $('edictEmpty').style.display = 'none';
     $('edictCompareCard').classList.remove('show');
     $('edictCard').classList.add('show');
@@ -12934,6 +13113,7 @@ Return ONLY valid JSON in this exact structure:
     $('edLangTag').textContent = lang === 'ja' ? '和→英' : lang.toUpperCase();
     $('edHeadword').textContent = fmt(d.headword || '');
     $('edLookupBadge').textContent = `${lookupCount}回目`;
+    updateEdictProviderBadge('edProviderBadge', 'edProviderBadgeText', entryMeta?.provider, entryMeta?.model);
     const hideZhPhonetic = isZh && !showPinyinEnabled();
     $('edPhonetic').textContent = hideZhPhonetic ? '' : (d.phonetic || '');
     $('edPhonetic').style.display = (!hideZhPhonetic && d.phonetic) ? 'block' : 'none';
